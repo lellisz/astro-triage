@@ -18,6 +18,7 @@ import {
   compareLabels,
   controls,
   galaxiesLabels as L_gal,
+  glossaryHref,
   methodLabels,
   overviewLabels as L_ov,
   skyLabels as L_sky,
@@ -694,10 +695,6 @@ describe("A8 Metodo: todos os campos do method.json aparecem", () => {
       expect(text).toContain(l.text);
       expect(text).toContain(l.original);
     }
-    for (const g of method.glossary) {
-      expect(text, g.term).toContain(g.term);
-      if (g.definition) expect(text).toContain(g.definition);
-    }
     for (const s of method.sources) expect(text).toContain(s);
   });
 
@@ -732,15 +729,19 @@ describe("A8 Metodo: todos os campos do method.json aparecem", () => {
     expect(text).not.toMatch(/dispersão por objeto/i);
   });
 
-  it("details/summary para leitura, regras e limitacoes; original aninhado so se difere", () => {
+  it("details/summary para leitura, regras e limitacoes; um so bloco de originais se algum difere", () => {
     for (const id of ["leitura", "regras", "limitacoes"]) {
       expect(html, id).toMatch(new RegExp(`<details[^>]*id="${id}"`));
     }
     const differing = method.limitations.filter((l) => l.original !== l.text).length;
-    expect(differing).toBeGreaterThan(0);
-    expect(count(html, "<details")).toBe(3 + differing);
-    expect(count(html, "<summary")).toBe(3 + differing);
-    expect(count(html, /<summary[^>]*>[^<]+<\/summary>/g)).toBe(3 + differing);
+    expect(differing).toBeGreaterThan(1);
+    expect(count(html, "<details")).toBe(3 + 1);
+    expect(count(html, "<summary")).toBe(3 + 1);
+    expect(count(html, /<summary[^>]*>[^<]+<\/summary>/g)).toBe(3 + 1);
+    // nenhum original difere: o bloco some
+    const same = clone(method);
+    same.limitations = same.limitations.map((l) => ({ text: l.text, original: l.text }));
+    expect(count(withMethod(same), "<details")).toBe(3);
     // com usage preenchido a secao volta (o componente nao a esconde por engano)
     const withUsage = withMethod({ ...clone(method), usage: ["USO-XYZ"] });
     expect(withUsage).toMatch(/<details[^>]*id="uso"/);
@@ -1045,5 +1046,46 @@ describe("Tarefas 40b, 40c e validacao: Visao geral tecnica", () => {
     const none = textOf(renderToStaticMarkup(<OverviewTechnical figures={FIGS} technical={tech} />));
     expect(none).not.toContain(L_ov.validationTitle);
     expect(none).not.toContain(`${L_ov.validationPrior}: P2`);
+  });
+});
+
+describe("B10 Metodo, Glossario e Mapa sem repeticao", () => {
+  const render = (search: string): string => {
+    store.pages = { meta, method };
+    nav.search = search;
+    const out = renderToStaticMarkup(<MethodPage />);
+    nav.search = "";
+    return out;
+  };
+
+  it("o Metodo simples troca o glossario embutido por um link para /glossario/", () => {
+    const html = render("");
+    const text = textOf(html);
+    expect(method.glossary.length).toBeGreaterThan(3);
+    for (const g of method.glossary) if (g.definition) expect(text, g.term).not.toContain(g.definition);
+    expect(html).not.toContain("<dt");
+    // Sem o next.config no vitest, o Link sai sem a barra final; o build (trailingSlash) a mantem.
+    const href = glossaryHref.replace(/\/$/, "");
+    const link = html.match(new RegExp(`<a[^>]*href="${href}/?"[^>]*>([^<]+)</a>`));
+    expect(link, "link para o glossario").not.toBeNull();
+    expect(link![1]).toBe(methodLabels.glossaryLink);
+  });
+
+  it("'Texto original' aparece uma vez por bloco, nos dois modos", () => {
+    for (const search of ["", "tecnico=1"]) {
+      const html = render(search);
+      expect(count(html, /<details[^>]*id="limitacoes"/g)).toBe(1);
+      expect(count(textOf(html), "Texto original"), search).toBe(1);
+    }
+  });
+
+  it("Mapa: a frase sobre o centro da regiao aparece uma vez so", () => {
+    for (const search of ["", "tecnico=1"]) {
+      nav.search = search;
+      const text = textOf(renderToStaticMarkup(<SkyView meta={meta} sky={sky} />));
+      nav.search = "";
+      expect(text).toContain(sky.texts.position_note);
+      expect(count(text, /centro d[aeo] (uma )?regi[aã]o/gi), search).toBe(1);
+    }
   });
 });

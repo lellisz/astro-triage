@@ -34,6 +34,8 @@ function Items({ items }: { items: string[] }) {
 
 function Technical({ technical, open }: { technical: TechnicalMethod; open: boolean }) {
   const { reading, usage, rule_lines: rules, limitations } = technical;
+  // Um bloco "Texto original" por secao, com todos os originais: um por item repetia o titulo.
+  const originals = limitations.filter((l) => l.original !== l.text).map((l) => l.original);
   return (
     <section className={styles.panel} aria-labelledby="detalhes">
       <h2 id="detalhes" className={styles.panelTitle}>
@@ -56,18 +58,16 @@ function Technical({ technical, open }: { technical: TechnicalMethod; open: bool
       ) : null}
       {limitations.length > 0 ? (
         <Disclosure id="limitacoes" title={text.limitations} open={open}>
-          <ul className={styles.list}>
-            {limitations.map((item, i) => (
-              <li key={`${i}-${item.text}`}>
-                {item.text}
-                {item.original !== item.text ? (
-                  <Details summary={text.original} className={styles.nested}>
-                    <p className={styles.muted}>{item.original}</p>
-                  </Details>
-                ) : null}
-              </li>
-            ))}
-          </ul>
+          <Items items={limitations.map((item) => item.text)} />
+          {originals.length > 0 ? (
+            <Details summary={text.original} className={styles.nested}>
+              <ul className={`${styles.list} ${styles.muted}`}>
+                {originals.map((item, i) => (
+                  <li key={`${i}-${item}`}>{item}</li>
+                ))}
+              </ul>
+            </Details>
+          ) : null}
         </Disclosure>
       ) : null}
     </section>

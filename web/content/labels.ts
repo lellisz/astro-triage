@@ -216,7 +216,6 @@ export const skyMapLabels = {
   tooltipRegion: "Detalhes da região",
   legendTitle: "Escala de cinza",
   legendRing: "Anel vazio: região abaixo do piso, sem taxa",
-  legendCenter: "Cada marcador é o centro de uma região.",
   atLeast: "≥",
   ringLegendAria: "Símbolo de região abaixo do piso",
   howLabel: "Como ler:",
@@ -324,6 +323,8 @@ export const compareLabels = {
 export const methodLabels = {
   how: "Como o experimento foi feito",
   glossary: "Glossário",
+  glossaryLead: "As siglas e os termos técnicos do painel estão explicados em linguagem simples na página",
+  glossaryLink: "Glossário",
   links: "Referências",
   sources: "Fontes dos dados",
   reading: "Como ler os resultados",

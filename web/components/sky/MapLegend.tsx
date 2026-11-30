@@ -51,7 +51,6 @@ export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelo
           {labels.legendRing}
         </span>
       ) : null}
-      <span>{labels.legendCenter}</span>
       <p className={styles.howText}>
         <strong>{labels.howLabel}</strong> {howText}
       </p>

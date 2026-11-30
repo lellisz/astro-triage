@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { Kpi } from "@/components/kit/Kpi";
 import { MethodView, SimpleNotice } from "@/components/pages/MethodView";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { methodLabels as text, pages } from "@/content/labels";
+import { glossaryHref, methodLabels as text, pages } from "@/content/labels";
 import { loadPage } from "@/lib/data";
 import type { Cls, Method, Num } from "@/lib/schema";
 import styles from "@/components/pages/method.module.css";
@@ -118,14 +119,9 @@ export default function MethodPage() {
         <h2 id="glossario" className={styles.panelTitle}>
           {text.glossary}
         </h2>
-        <dl className={styles.glossary}>
-          {method.glossary.map((entry) => (
-            <div key={entry.term} className={styles.term}>
-              <dt className={styles.termName}>{entry.term}</dt>
-              {entry.definition ? <dd className={styles.termDef}>{entry.definition}</dd> : null}
-            </div>
-          ))}
-        </dl>
+        <p>
+          {text.glossaryLead} <Link href={glossaryHref}>{text.glossaryLink}</Link>.
+        </p>
       </section>
 
       {links.length > 0 ? (
