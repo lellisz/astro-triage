@@ -32,7 +32,6 @@ EXPECTED_IDS = {
     "taxa-por-g",
     "taxa-por-z-galaxy",
     "taxa-por-z-qso",
-    "confusao",
     "cmd-taxa",
     "quasar-pureza",
     "quasar-completude",
@@ -44,7 +43,6 @@ EXPECTED_IDS = {
     "pureza-sistemas",
     # simple mode (lay reader): one quasar summary per meta.states item
     "taxa-por-g-simples",
-    "confusao-simples",
     "quasar-resumo-as-shipped-p2",
     "quasar-resumo-prior-matched-p1",
     "quasar-resumo-prior-matched-p2",
@@ -323,8 +321,8 @@ def test_5_no_invented_number_in_any_text(svgs, allowed):
 
 
 def test_5_scan_flags_a_planted_number(svgs, allowed):
-    planted = svgs["confusao"].replace(">Classe prevista<", ">Classe prevista 97,3%<", 1)
-    assert planted != svgs["confusao"]
+    planted = svgs["calibracao"].replace(">Calibração perfeita<", ">Calibração perfeita 97,3%<", 1)
+    assert planted != svgs["calibracao"]
     texts = _texts(planted)
     ticks = _ticks(texts)
     toks = [tok for i, (_, t) in enumerate(texts) if i not in ticks for tok in _tokens(t)]
@@ -353,8 +351,6 @@ def _source_values(p: dict[str, dict]) -> dict[str, list[str]]:
         "taxa-por-g": rates([r for s in g["error_by_g"]["series"] for r in s["rows"]]),
         "taxa-por-z-galaxy": rates(zs["GALAXY"]["rows"]),
         "taxa-por-z-qso": rates(zs["QSO"]["rows"]),
-        "confusao": [cell["share"]["text"] for r in g["confusion"]["rows"] for cell in r["cells"]
-                     if not cell["below_floor"] and _rep(cell["share"])],
         "cmd-taxa": [g["cmd"]["n_outside"]["text"]],
         "quasar-pureza": [r["purity"]["text"] for r in o["rows"] if _rep(r["purity"])],
         "quasar-completude": [r["completeness"]["text"] for r in o["rows"] if _rep(r["completeness"])],
@@ -367,8 +363,6 @@ def _source_values(p: dict[str, dict]) -> dict[str, list[str]]:
         "ganho-lgbm-noind": [i["gain"]["text"] for i in models["lgbm-noind"]["importance"]],
         "pureza-sistemas": [_pt(r["median"] * 100, 2) + "%" for r in c["purity"]],
         "taxa-por-g-simples": rates([r for s in g["error_by_g"]["series"] for r in s["rows"]]),
-        "confusao-simples": [cell["share"]["text"] for r in g["confusion"]["rows"] for cell in r["cells"]
-                             if not cell["below_floor"] and _rep(cell["share"])],
         **{f"quasar-resumo-{r['rule']}-{r['prior']}".replace("_", "-").lower():
            [r["purity"]["text"], r["completeness"]["text"]] for r in o["rows"]},
         "galaxia-erros-simples": [r["rate"]["text"] for r in ga["error_rows"] if _rep(r["rate"])],
@@ -436,7 +430,7 @@ BARE_NUM = re.compile(r"^[+\-−]?\d+(?:,\d+)?%?$")
 SEG = re.compile(r'<path d="M ([\d.]+) ([\d.]+) \s*L ([\d.]+) ([\d.]+) \s*" style="([^"]*)"')
 
 # Figures that must have a numeric axis (lines, calibration, heat map and every bar chart).
-AXIS_FIGS = EXPECTED_IDS - {"confusao", "confusao-simples"}
+AXIS_FIGS = EXPECTED_IDS
 
 
 def _ptbr(t: str) -> float:

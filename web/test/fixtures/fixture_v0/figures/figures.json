@@ -10,16 +10,6 @@
    "caption": "Taxa de erro no diagrama cor-magnitude. LightGBM completo · célula de magnitude G por cor BP-RP. fixture_v0.",
    "title": "Taxa de erro no diagrama cor-magnitude"
   },
-  "confusao": {
-   "aria_label": "Matriz de confusão: Estrela prevista como Estrela: 40,0%, n = 6, IC 95%: 19,8% a 64,3%; Estrela prevista como Galáxia: 40,0%, n = 6, IC 95%: 19,8% a 64,3%; Estrela prevista como Quasar: n/a, n = n/a, n/a; Galáxia prevista como Estrela: 46,7%, n = 7, IC 95%: 24,8% a 69,9%; Galáxia prevista como Galáxia: n/a, n = n/a, n/a; Galáxia prevista como Quasar: 33,3%, n = 5, IC 95%: 15,2% a 58,3%; Quasar prevista como Estrela: 46,7%, n = 7, IC 95%: 24,8% a 69,9%; Quasar prevista como Galáxia: n/a, n = n/a, n/a; Quasar prevista como Quasar: n/a, n = n/a, n/a",
-   "caption": "Matriz de confusão. LightGBM completo · conjunto de teste · fração de cada linha. fixture_v0.",
-   "title": "Matriz de confusão"
-  },
-  "confusao-simples": {
-   "aria_label": "Para cada tipo real, o que o modelo respondeu: Estrela, resposta Estrela: 40,0%; Estrela, resposta Galáxia: 40,0%; Estrela, resposta Quasar: n/a; Galáxia, resposta Estrela: 46,7%; Galáxia, resposta Galáxia: n/a; Galáxia, resposta Quasar: 33,3%; Quasar, resposta Estrela: 46,7%; Quasar, resposta Galáxia: n/a; Quasar, resposta Quasar: n/a",
-   "caption": "Para cada tipo real, o que o modelo respondeu. fixture_v0.",
-   "title": "Para cada tipo real, o que o modelo respondeu"
-  },
   "decisao-diferencas": {
    "aria_label": "Diferenças nas células da decisão: MLP − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória; FTT − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória; MLP − LightGBM, Galáxia: +0,10 p.p. (IC 95% −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável; FTT − LightGBM, Galáxia: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória",
    "caption": "Diferenças nas células da decisão. Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra de ajustes não o muda). fixture_v0.",

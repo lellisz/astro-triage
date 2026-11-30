@@ -355,6 +355,25 @@ export type CalBin = {
 
 export type GraficosTick = { value: number; text: string };
 
+export type ConfidenceBand = {
+  label: string;
+  n: Num;
+  right: Num;
+  wrong: Num;
+  right_share: Num;
+  wrong_share: Num;
+  below_floor: boolean;
+};
+
+export type BrightJoin = {
+  cls: "GALAXY";
+  labels: string[];
+  group_label: string;
+  group_n: Num;
+  text: string;
+  text_simple: string;
+};
+
 export type CmdCell = {
   gi: number;
   ci: number;
@@ -398,6 +417,7 @@ export type Graficos = Head & {
   error_by_g: {
     missing_note: string;
     series: { cls: Cls; label: string; rows: RateRow[]; missing: Num }[];
+    bright_join: BrightJoin | null;
   };
   error_by_z: {
     star_note: string;
@@ -411,6 +431,7 @@ export type Graficos = Head & {
       cells: { pred: Cls; n: Num; share: Est; diagonal: boolean; below_floor: boolean }[];
     }[];
   };
+  confidence: { bands: ConfidenceBand[]; min_note: string };
   ece: {
     status: "ok" | "unavailable";
     note: string;

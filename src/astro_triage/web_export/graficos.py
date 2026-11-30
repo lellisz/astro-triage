@@ -1,4 +1,4 @@
-"""graficos.json: LightGBM reliability, error rates by G and z, and the confusion matrix.
+"""graficos.json: LightGBM reliability, error rates by G and z, confusion and confidence.
 
 Reshapes ``dashboard.data_charts`` into the JSON of ADR 0008 (A1.8). The floor is applied here:
 a bin or cell under it has null values, and in the confusion cells ``n`` is null too.
@@ -18,7 +18,7 @@ from astro_triage.dashboard import data_charts, fmt
 from astro_triage.dashboard.charts_base import MODEL_PT
 from astro_triage.dashboard.data_release import CLASSES
 from astro_triage.dashboard.html_dl import class_label
-from astro_triage.dashboard.html_galaxies import SMALL_RATE
+from astro_triage.dashboard.html_galaxies import BRIGHTEST, SMALL_RATE, extreme_bands
 from astro_triage.web_export import web_text
 from astro_triage.web_export.types import est, head, num
 
@@ -124,6 +124,68 @@ def _rate_series(tables: dict[str, pd.DataFrame], floor: int) -> list[dict]:
     return out
 
 
+def _bright_join(rel: D.Release, series: list[dict], floor: int) -> dict | None:
+    """The Galáxias grouping of the brightest galaxies, cited where the G bands here are below
+    the floor; None when that group is itself below the floor or no band here is hidden.
+    """
+    table = D.error_rate_table(rel, MODEL, "GALAXY", "G", D.GALAXY_G_EDGES)
+    band = dict(extreme_bands(table, table.iloc[:0], floor)).get(BRIGHTEST)
+    if band is None:
+        return None
+    usable = table[(table["n"] > 0) & table["lo"].notna()]
+    upper = _finite(usable.loc[usable["lo"].idxmin(), "hi"])
+    galaxy = next((s for s in series if s["cls"] == "GALAXY"), None)
+    if upper is None or galaxy is None:
+        return None
+    labels = [
+        r["label"]
+        for r in galaxy["rows"]
+        if r["below_floor"] and r["n"]["value"] and r["hi"] is not None and r["hi"] <= upper
+    ]
+    if not labels:
+        return None
+    n = num(band.n)
+    return {
+        "cls": "GALAXY",
+        "labels": labels,
+        "group_label": band.name,
+        "group_n": n,
+        "text": web_text.bright_join_note(labels, band.name, n["text"], floor),
+        "text_simple": web_text.bright_join_note_simple(labels, band.name, n["text"]),
+    }
+
+
+def _confidence_label(lo: float, hi: float) -> str:
+    """Band label in percent, e.g. "0–50%"; the edges come from the histogram."""
+    return f"{fmt.pt_g(round(lo * 100, 6))}–{fmt.pt_g(round(hi * 100, 6))}%"
+
+
+def _confidence(rel: D.Release, floor: int) -> dict:
+    """Hits and errors per confidence band, with each band's own shares for 100% bars.
+
+    Below the floor the band keeps its n and hides the split, as the 1D rate rows do.
+    """
+    bands = []
+    for r in D.confidence_histogram(rel, MODEL).itertuples(index=False):
+        n, wrong = int(r.n), int(r.n_wrong)
+        below = n < floor
+        bands.append(
+            {
+                "label": _confidence_label(r.lo, r.hi),
+                "n": num(n),
+                "right": num(None if below else n - wrong),
+                "wrong": num(None if below else wrong),
+                "right_share": num(None if below else 1 - r.error_share, kind="pct"),
+                "wrong_share": num(None if below else r.error_share, kind="pct"),
+                "below_floor": below,
+            }
+        )
+    return {
+        "bands": bands,
+        "min_note": web_text.confidence_min_note(len(CLASSES), bands[0]["label"]),
+    }
+
+
 def _confusion(rel: D.Release, floor: int) -> dict:
     cells = data_charts.confusion_cells(rel, MODEL)
     rows = []
@@ -214,9 +276,11 @@ def graficos(rel: D.Release) -> dict:
                 {s["cls"]: s["missing"]["value"] for s in by_g}
             ),
             "series": by_g,
+            "bright_join": _bright_join(rel, by_g, floor),
         },
         "error_by_z": {"star_note": web_text.STAR_Z_NOTE, "series": by_z},
         "confusion": _confusion(rel, floor),
+        "confidence": _confidence(rel, floor),
         "ece": None,
         "cmd": _cmd(rel, floor) if "bp_rp" in rel.test.columns else None,
     }

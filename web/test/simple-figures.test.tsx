@@ -123,14 +123,11 @@ describe("criterio 6: paridade figure-ids.ts x figures.json (builders) na fixtur
     expect(new Set(all).size).toBe(all.length);
   });
 
-  // A matriz de confusao virou tabela HTML (D-08): o export ainda gera as duas figuras,
-  // que o web nao usa mais, ate o Python deixar de gera-las.
-  const ORPHANS = ["confusao", "confusao-simples"];
-
-  it("uniao dos ids das paginas == chaves do figures.json gerado, menos as orfas", () => {
+  // A matriz de confusao virou tabela HTML (D-08): o export nao gera mais confusao/confusao-simples.
+  it("uniao dos ids das paginas == chaves do figures.json gerado, sem figura orfa", () => {
     const generated = Object.keys(manifest.figures);
-    for (const id of ORPHANS) expect(generated).toContain(id);
-    expect([...all].sort()).toEqual(generated.filter((id) => !ORPHANS.includes(id)).sort());
+    for (const id of ["confusao", "confusao-simples"]) expect(generated).not.toContain(id);
+    expect([...all].sort()).toEqual([...generated].sort());
   });
 
   it("um quasar-resumo por item de meta.states, com o mesmo nome do Python", () => {

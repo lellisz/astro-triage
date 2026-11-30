@@ -52,7 +52,7 @@ def svgs(gen) -> dict[str, str]:
 @pytest.fixture(scope="module")
 def simple(svgs) -> dict[str, str]:
     out = {k: v for k, v in svgs.items() if _is_simple(k)}
-    assert len(out) == 8, sorted(out)  # 3 *-simples + galaxia + pureza + 4 quasar-resumo (one per state)
+    assert len(out) == 7, sorted(out)  # 2 *-simples + galaxia + pureza + 4 quasar-resumo (one per state)
     return out
 
 
@@ -82,8 +82,6 @@ def _null_estimates(fid: str, p: dict[str, dict]) -> int:
     g, o, ga, c = p["graficos"], p["overview"], p["galaxies"], p["compare"]
     if fid == "taxa-por-g-simples":
         ests = [r["rate"] for s in g["error_by_g"]["series"] for r in s["rows"]]
-    elif fid == "confusao-simples":
-        ests = [cell["share"] for r in g["confusion"]["rows"] for cell in r["cells"]]
     elif fid == "galaxia-erros-simples":
         ests = [r["rate"] for r in ga["error_rows"] if r["label"] not in (NEAREST, FARTHEST)]
     elif fid == "pureza-sistemas-simples":
@@ -128,7 +126,6 @@ def test_1_technical_counterparts_do_carry_jargon(svgs):
 @pytest.mark.parametrize(
     "fid,old,new",
     [
-        ("confusao-simples", ">Tipo real<", ">Tipo real (IC 95%)<"),
         ("taxa-por-g-simples", "</title>", " por redshift</title>"),
         ("galaxia-erros-simples", "</desc>", "; semente 3</desc>"),
         ("quasar-resumo-as-shipped-p2", ">Porcentagem (%)<", ">Porcentagem, n = 15<"),
@@ -205,12 +202,12 @@ def _annotation_violations(calls: list[tuple[str, str, str]]) -> list[str]:
 
 def test_2_simple_figures_draw_no_interval_and_no_note(ops):
     simple_ids = [f for f in ops if _is_simple(f)]
-    assert len(simple_ids) == 8, simple_ids
+    assert len(simple_ids) == 7, simple_ids
     found = {f: v for f in simple_ids if (v := _annotation_violations(ops[f]))}
     assert not found, found
 
 
-@pytest.mark.parametrize("fid", ["taxa-por-g", "galaxia-erros", "confusao", "pureza-sistemas", "quasar-pureza"])
+@pytest.mark.parametrize("fid", ["taxa-por-g", "galaxia-erros", "pureza-sistemas", "quasar-pureza"])
 def test_2_technical_counterpart_does_draw_them(ops, fid):
     # counter-proof: the detector sees the interval marks and notes of the technical figures
     assert _annotation_violations(ops[fid]), fid

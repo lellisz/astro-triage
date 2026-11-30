@@ -15,7 +15,6 @@ from astro_triage.web_export.figures.canvas import (
     LINE,
     SERIES,
     TEXT2,
-    TEXT3,
     Y_TITLE_X,
     Canvas,
     M,
@@ -290,8 +289,9 @@ def rate_by_g(p: Pages) -> Figure:
     g = p["graficos"]
     eg = g["error_by_g"]
     sub = f"{g['model_label']} · conjunto de teste · por classe"
+    join = eg.get("bright_join")
     return _rate(p, "taxa-por-g", "Taxa de erro por faixa de magnitude G", sub, eg["series"],
-                 "Magnitude G (mag)", [])
+                 "Magnitude G (mag)", [join["text"]] if join else [])
 
 
 def rate_by_g_simple(p: Pages) -> Figure:
@@ -310,89 +310,6 @@ def _rate_by_z(cls: str, fid: str) -> Callable[[Pages], Figure]:
                      "Redshift espectroscópico z (adimensional)", [])
 
     return build
-
-
-# 3 ---------------------------------------------------------------- confusion
-def confusion(p: Pages) -> Figure:
-    g, rel = p["graficos"], p["meta"]["release"]
-    conf = g["confusion"]
-    classes = conf["classes"]
-    lab = {c["cls"]: c["label"] for c in classes}
-    sub = f"{g['model_label']} · conjunto de teste · fração de cada linha"
-    cv = Canvas("confusao", "Matriz de confusão", sub)
-    cw = (W - 2 * M) / len(classes)
-    cv.y += 30
-    cv.text(M + cw * len(classes) / 2, cv.y, "Classe prevista", "s", "middle")
-    cv.y += 22
-    for j, c in enumerate(classes):
-        cv.text(M + cw * (j + 0.5), cv.y, c["label"], "nm", "middle")
-    ch = 84
-    desc = []
-    y = cv.y + 6
-    for r in conf["rows"]:
-        y += 28
-        cv.text(M, y, lab[r["true"]], "nm")
-        cv.text(M + tw(lab[r["true"]], bold=True) + 8, y, f"verdadeira · n = {r['n']['text']}", "n")
-        y += 8
-        for j, c in enumerate(r["cells"]):
-            x = M + j * cw
-            ok = _rep(c["share"], c["below_floor"])
-            alpha = min(max(c["share"]["point"] or 0, 0), 1) * 0.32 if ok else 0
-            diag = c["diagonal"]
-            cv.rect(x + 1, y + 1, cw - 2, ch - 2, fill=SERIES[0], alpha=alpha,
-                    edge=TEXT3 if diag else None, lw=1.5 if diag else 0)
-            cx = x + cw / 2
-            if ok:
-                cv.text(cx, y + 28, c["share"]["text"], "big", "middle")
-                cv.text(cx, y + 49, f"n = {c['n']['text']}", "s", "middle")
-                cv.text(cx, y + 70, _ci(c["share"]["ci_text"]), "n", "middle")
-            else:
-                cv.text(cx, y + 28, c["share"]["text"], "n", "middle")
-            desc.append(f"{lab[r['true']]} prevista como {lab[c['pred']]}: {c['share']['text']}, "
-                        f"n = {c['n']['text']}, {c['share']['ci_text']}")
-        y += ch
-    cv.y = y
-    total = sum(r["n"]["value"] for r in conf["rows"])
-    cv.notes([
-        "Linha: classe verdadeira, soma 100% · célula: fração, n e IC 95%",
-        "Contorno: diagonal (acertos) · tom de cinza proporcional à fração",
-        f"Total: {pt(total, 'count')} objetos no teste",
-    ])
-    cv.source(g["model_label"], rel, f"Célula com menos de {pt(g['floor'], 'count')} objetos: n/a")
-    return _done(cv, sub, "; ".join(desc), rel)
-
-
-def confusion_simple(p: Pages) -> Figure:
-    g, rel = p["graficos"], p["meta"]["release"]
-    conf = g["confusion"]
-    classes = conf["classes"]
-    lab = {c["cls"]: c["label"] for c in classes}
-    cv = Canvas("confusao-simples", "Para cada tipo real, o que o modelo respondeu", "", simple=True)
-    row_head = "Tipo real"
-    lw = max([tw(row_head)] + [tw(c["label"], bold=True) for c in classes]) + 16
-    x0 = M + lw
-    cw = (W - M - x0) / len(classes)
-    cv.y += 30
-    cv.text(x0 + cw * len(classes) / 2, cv.y, "Resposta do modelo", "s", "middle")
-    cv.y += 22
-    cv.text(M, cv.y, row_head, "s")
-    for j, c in enumerate(classes):
-        cv.text(x0 + cw * (j + 0.5), cv.y, c["label"], "nm", "middle")
-    ch = 56
-    desc = []
-    y = cv.y + 10
-    for r in conf["rows"]:
-        cv.text(M, y + ch / 2 + 5, lab[r["true"]], "nm")
-        for j, c in enumerate(r["cells"]):
-            x = x0 + j * cw
-            ok = _rep(c["share"], c["below_floor"])
-            alpha = min(max(c["share"]["point"] or 0, 0), 1) * 0.32 if ok else 0
-            cv.rect(x + 1, y + 1, cw - 2, ch - 2, fill=SERIES[0], alpha=alpha)
-            cv.text(x + cw / 2, y + ch / 2 + 6, c["share"]["text"], "big" if ok else "n", "middle")
-            desc.append(f"{lab[r['true']]}, resposta {lab[c['pred']]}: {c['share']['text']}")
-        y += ch
-    cv.y = y
-    return _done(cv, "", "; ".join(desc), rel)
 
 
 # 4 ---------------------------------------------------------------- colour-magnitude map
@@ -811,7 +728,7 @@ def builders(p: Pages) -> list[Callable[[Pages], Figure]]:
     # Same rule as web/lib/figure-ids.ts: one simple quasar summary per item of meta.states.
     summaries = [_quasar_summary(s["rule"], s["prior"]) for s in p["meta"]["states"]]
     return [
-        calibration, rate_by_g, rate_by_g_simple, *zs, confusion, confusion_simple,
+        calibration, rate_by_g, rate_by_g_simple, *zs,
         *([cmd_map] if cmd_ok else []),
         _quasar("purity", "quasar-pureza", "Pureza de quasar por regra e prior", "Pureza de quasar (%)"),
         _quasar("completeness", "quasar-completude", "Completude de quasar por regra e prior",

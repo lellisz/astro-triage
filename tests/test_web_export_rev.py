@@ -144,4 +144,4 @@ def test_rev01_main_exports_without_cmd_taxa_when_cmd_is_null(
     manifest = json.loads((figs / "figures.json").read_text(encoding="utf-8"))
     assert "cmd-taxa" not in manifest["figures"]
     assert not (figs / "cmd-taxa.svg").exists()
-    assert {"calibracao", "confusao", "quasar-pureza"} <= set(manifest["figures"])
+    assert {"calibracao", "taxa-por-g", "quasar-pureza"} <= set(manifest["figures"])

@@ -459,7 +459,7 @@ def test_compare_not_ok_exports_without_compare_figures(
     manifest = _strict((out / RELEASE / "figures" / "figures.json").read_text("utf-8"))
     ids = set(manifest["figures"])
     assert not ids & COMPARE_FIGURES, ids
-    assert {"calibracao", "confusao", "dsc-diferencas"} <= ids
+    assert {"calibracao", "taxa-por-g", "dsc-diferencas"} <= ids
     assert not any((out / RELEASE / "figures" / f"{fid}.svg").exists() for fid in COMPARE_FIGURES)
 
 

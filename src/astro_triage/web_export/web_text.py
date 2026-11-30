@@ -96,6 +96,41 @@ def missing_g_note(counts: Mapping[str, int]) -> str:
     )
 
 
+def confidence_min_note(n_classes: int, first_band: str) -> str:
+    """Why the first confidence band is wide, without a number for the lowest confidence.
+
+    B-01 (2026-11-30): the artifact has no minimum-confidence value, so the note states the
+    fact in words and only cites the band label read from the histogram.
+    """
+    return (
+        f"Com {n_classes} classes, a confiança de uma previsão é a maior das {n_classes} "
+        "probabilidades e não chega perto de zero; a primeira faixa "
+        f"({first_band}) junta todas as previsões menos confiantes."
+    )
+
+
+def _band_list(labels: list[str]) -> str:
+    return labels[0] if len(labels) == 1 else f"{', '.join(labels[:-1])} e {labels[-1]}"
+
+
+def bright_join_note(labels: list[str], group: str, group_n: str, floor: int) -> str:
+    """Galaxy G bands below the floor here, and the Galáxias group that joins them (D-17)."""
+    return (
+        f"Galáxia: as faixas de G {_band_list(labels)} ficam abaixo do piso de "
+        f"{fmt.pt(floor, 'count')} objetos e aparecem como n/a. A página Galáxias junta "
+        f"essas galáxias no grupo {group} ({group_n} objetos)."
+    )
+
+
+def bright_join_note_simple(labels: list[str], group: str, group_n: str) -> str:
+    """Simple-mode wording of ``bright_join_note``: no floor jargon."""
+    return (
+        f"Galáxia: as faixas de G {_band_list(labels)} têm poucos objetos cada uma e "
+        f"ficam sem valor. A página Galáxias junta essas galáxias no grupo {group} "
+        f"({group_n} objetos)."
+    )
+
+
 def cmd_note(n_missing: int, n_outside: int, floor: int, n_test: int) -> str:
     """Floor rule of the colour-magnitude map and the two totals that are not on it."""
     share = f" ({fmt.pt(n_outside / n_test, 'pct', dec=1)} do teste)" if n_test > 0 else ""
