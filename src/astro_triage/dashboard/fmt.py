@@ -2,7 +2,17 @@
 
 from __future__ import annotations
 
+import math
+from typing import Literal
+
 CI_LEVEL = 0.95
+
+Kind = Literal["pct", "pp", "level", "count", "coord", "num"]
+NA_TEXT = "n/a"
+MINUS = "−"
+PP_SUFFIX = " p.p."
+_KINDS = ("pct", "pp", "level", "count", "coord", "num")
+_DEFAULT_DEC = {"pp": 2, "coord": 0, "num": 3}
 
 
 def pt_ci_label() -> str:
@@ -38,3 +48,118 @@ def pt_interval(
         f"{pt_num(point, 3, signed)} ({pt_ci_label()}: {pt_num(lo, 3, signed)} a "
         f"{pt_num(hi, 3, signed)})"
     )
+
+
+def _finite(x: float | None) -> float | None:
+    if isinstance(x, bool):
+        raise TypeError("pt: valor bool não é número")
+    if x is None or not math.isfinite(x):
+        return None
+    return float(x)
+
+
+def _decimals(x: float, kind: Kind, dec: int | None) -> int:
+    if dec is not None:
+        if kind == "count":
+            raise ValueError("pt: kind 'count' não aceita dec")
+        if dec < 0:
+            raise ValueError(f"pt: dec deve ser >= 0, recebido {dec}")
+        return dec
+    if kind == "pct":
+        return 1 if x == 0 or abs(x) >= 1 else 2
+    if kind == "level":
+        v = round(x * 100, 2)
+        if v == round(v):
+            return 0
+        return 1 if v == round(v, 1) else 2
+    if kind == "count":
+        return 0
+    return _DEFAULT_DEC[kind]
+
+
+def _digits(v: float, d: int) -> str:
+    return f"{abs(v):.{d}f}".replace(".", ",")
+
+
+def _is_zero(v: float, d: int) -> bool:
+    return float(f"{abs(v):.{d}f}") == 0
+
+
+def _render(x: float, kind: Kind, d: int) -> str:
+    if kind == "count":
+        n = round(x)
+        body = f"{abs(n):,}".replace(",", ".")
+        return f"{MINUS if n < 0 else ''}{body}"
+    v = x * 100 if kind == "level" else x
+    # The handoff forbids "0,00%": a percentage that rounds to zero keeps one decimal.
+    if kind == "pct" and _is_zero(v, d):
+        d = min(d, 1)
+    zero = _is_zero(v, d)
+    neg = MINUS if v < 0 and not zero else ""
+    body = _digits(v, d)
+    if kind == "pp":
+        sign = "" if zero else MINUS if v < 0 else "+"
+        return f"{sign}{body}{PP_SUFFIX}"
+    if kind in ("pct", "level"):
+        return f"{neg}{body}%"
+    if kind == "coord":
+        return f"{neg}{body}°"
+    return f"{neg}{body}"
+
+
+def pt(x: float | None, kind: Kind, *, dec: int | None = None) -> str:
+    """Format one number for display in pt-BR; the single formatter of the redesign.
+
+    Input convention per ``kind`` (different from ``pt_pct`` and ``web_export.types``,
+    which take fractions and multiply by 100):
+
+    - ``pct``: already in percent points (96.37 -> "96,4%"). 1 decimal when |x| >= 1 or
+      x == 0, 2 decimals when 0 < |x| < 1; a value that rounds to zero prints "0,0%".
+    - ``pp``: a difference already in percent points; explicit sign, U+2212 for minus,
+      " p.p." suffix, 2 decimals by default (as ``web_export.types.PP_DIGITS``); a value
+      that rounds to zero prints without sign.
+    - ``level``: a fraction (completeness, threshold); 0.80 -> "80%", with the fewest
+      decimals (0 to 2) that keep the value.
+    - ``count``: rounded to an integer, "." as thousands separator; ``dec`` is refused.
+    - ``coord``: degrees, 0 decimals by default; -0 prints "0°".
+    - ``num``: plain number, 3 decimals by default (as ``pt_num``).
+
+    ``dec`` forces the number of decimals (except for a zero percentage, see above).
+    None, NaN and infinities give "n/a". Negatives use U+2212. The function only
+    formats what it receives: it never adds digits the caller did not pass.
+    """
+    if kind not in _KINDS:
+        raise ValueError(f"pt: kind desconhecido: {kind}")
+    v = _finite(x)
+    if v is None:
+        return NA_TEXT
+    return _render(v, kind, _decimals(v, kind, dec))
+
+
+def pt_range(
+    a: float | None,
+    b: float | None,
+    kind: Kind,
+    dec: int | None = None,
+    *,
+    point: float | None = None,
+) -> str:
+    """Interval "a a b" (no hyphen), both ends with the same number of decimals.
+
+    The decimals come from ``dec`` if given, else from the point estimate ``point``
+    (decision D-13, so "0,88% a 1,05%" around a point of 1,0% prints "0,9% a 1,1%"),
+    else from the end that needs more of them. Any missing end gives "n/a".
+    """
+    if kind not in _KINDS:
+        raise ValueError(f"pt: kind desconhecido: {kind}")
+    lo, hi = _finite(a), _finite(b)
+    if lo is None or hi is None:
+        return NA_TEXT
+    p = _finite(point)
+    if dec is not None or kind == "count":
+        d = dec
+    elif p is not None:
+        d = _decimals(p, kind, None)
+    else:
+        d = max(_decimals(lo, kind, None), _decimals(hi, kind, None))
+    return f"{pt(lo, kind, dec=d)} a {pt(hi, kind, dec=d)}"
