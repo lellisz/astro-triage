@@ -12,6 +12,7 @@ import dataclasses
 import json
 import math
 import os
+import re
 from pathlib import Path
 
 import numpy as np
@@ -19,8 +20,8 @@ import pandas as pd
 import pytest
 
 from astro_triage.dashboard import compare_model as CM
-from astro_triage.dashboard import data as D
 from astro_triage.dashboard import (
+    constants,
     data_charts,
     data_galaxy_prior,
     data_headline,
@@ -30,7 +31,10 @@ from astro_triage.dashboard import (
     overview_model,
     paths,
     sky_model,
+    ui_state,
 )
+from astro_triage.dashboard import data as D
+from astro_triage.dashboard import verdict_rule as VR
 from astro_triage.dashboard.ui_state import UiState
 from astro_triage.web_export import __main__ as export
 from astro_triage.web_export import graficos, pages
@@ -55,7 +59,8 @@ LIMITATIONS = [
     "Selection by crossmatch with SDSS favours bright objects.",
     "A second limitation, plain text.",
 ]
-RESULTS_DL_MD = "# DL\n\n## Limitations\n\n- Only one seed was run.\n- Second bullet.\n\n## End\n"
+SIMPLE_FORBIDDEN = re.compile(r"\bP[123]\b|\bprior\b|\bbandas?\b", re.IGNORECASE)
+RESULTS_DL_MD ="# DL\n\n## Limitations\n\n- Only one seed was run.\n- Second bullet.\n\n## End\n"
 
 
 # ------------------------------------------------------------------ synthetic release
@@ -260,6 +265,45 @@ def _rows_by_state(doc: dict) -> dict:
     return {(r["rule"], r["prior"]): r for r in doc["rows"]}
 
 
+def _no_digit_left(text: str, *allowed: str) -> bool:
+    for part in allowed:
+        text = text.replace(part, "")
+    return re.search(r"\d", text) is None
+
+
+def assert_purity_names(meta: dict, cmp_: dict) -> None:
+    """B1 / D-19: purity names and conditions come from constants, numbers from ``fmt.pt``."""
+    level, rule_prior = VR.RULE_COMPLETENESS, VR.RULE_PRIOR
+    shown = fmt.pt(level, "level")
+    names = meta["purity_names"]
+    assert names == constants.purity_names(level)
+    assert set(names) == {"sky", "fixed_test", "fixed_val"}
+    assert len(set(names.values())) == len(names)
+    assert shown in names["fixed_test"] and shown in names["fixed_val"]
+    assert meta["fixed_condition"] == constants.fixed_condition(level, rule_prior)
+    assert _no_digit_left(meta["fixed_condition"], shown, rule_prior)
+    for s, (rule, prior) in zip(meta["states"], overview_model.ROW_ORDER, strict=True):
+        shipped = rule is ui_state.Rule.SHIPPED
+        assert s["condition_tech"] == constants.condition_tech(rule.value, prior)
+        assert s["condition_tech"].endswith(f" · {prior}")
+        assert s["purity_name"] == (
+            names["sky"] if shipped else constants.matched_purity_name(prior)
+        )
+        assert prior in s["purity_name"] or shipped
+        assert s["condition_simple"] == (constants.SKY_CONDITION_SIMPLE if shipped else None)
+        assert _no_digit_left(s["condition_tech"] + s["purity_name"], prior)
+    # The simple mode shows the names and the shipped condition: D-06 forbids the prior
+    # codes, the word "prior" and the sky bands there.
+    simple = [*names.values(), constants.SKY_CONDITION_SIMPLE]
+    for text in simple:
+        assert not SIMPLE_FORBIDDEN.search(text), text
+        assert _no_digit_left(text, shown), text
+    if cmp_["status"] == "ok":
+        fp = cmp_["fixed_point"]
+        assert fmt.pt(float(fp["level"]), "level") in names["fixed_test"]
+        assert meta["fixed_condition"].endswith(f" · {fp['prior']}")
+
+
 def assert_parity(rel: D.Release) -> None:
     """Exact equality of the exported values with the direct output of their source."""
     docs = export.clean(_docs(rel))
@@ -270,6 +314,7 @@ def assert_parity(rel: D.Release) -> None:
     assert [(s["rule"], s["prior"]) for s in meta["states"]] == [
         (r.value, p) for r, p in overview_model.ROW_ORDER
     ]
+    assert_purity_names(meta, docs["compare"])
     # overview.rows[i].purity == overview_model.build(...) of the same state
     shipped = data_headline.shipped_state(rel, pages.MODEL)
     matched = data_headline.prior_states(rel, pages.MODEL)
@@ -530,6 +575,29 @@ def test_parity_detects_a_changed_value(synthetic, monkeypatch) -> None:
         return doc
 
     monkeypatch.setattr(pages, "overview", drifted)
+    with pytest.raises(AssertionError):
+        assert_parity(synthetic)
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda m: m["purity_names"].update(fixed_test="Pureza com 80% dos quasares"),
+        lambda m: m["states"][1].update(condition_tech="regra ajustada ao prior · P2"),
+        lambda m: m["states"][0].update(condition_simple="regra entregue · P2"),
+        lambda m: m.update(fixed_condition="ponto fixo · 0,80 · P2"),
+    ],
+)
+def test_parity_detects_a_changed_purity_name(synthetic, monkeypatch, mutate) -> None:
+    """Falsifier: a hand-edited name or condition in meta must fail the parity check."""
+    real = pages.meta
+
+    def drifted(rel):
+        doc = real(rel)
+        mutate(doc)
+        return doc
+
+    monkeypatch.setattr(pages, "meta", drifted)
     with pytest.raises(AssertionError):
         assert_parity(synthetic)
 

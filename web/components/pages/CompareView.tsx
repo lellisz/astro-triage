@@ -109,10 +109,10 @@ function Verdicts({ c }: { c: Ok }) {
   );
 }
 
-function Purity({ c, figures }: { c: Ok; figures: Figures }) {
+function Purity({ c, figures, name }: { c: Ok; figures: Figures; name: string }) {
   return (
     <>
-      <h3 className={cmp.subTitle}>{L.absolutePurity}</h3>
+      <h3 className={cmp.subTitle}>{name}</h3>
       <p className={styles.muted}>{c.fixed_point.text}</p>
       <p className={styles.callout}>
         {L.purityRange} <strong>({L.notCi})</strong>
@@ -194,10 +194,22 @@ function Notes({ c }: { c: Ok }) {
   );
 }
 
-function Available({ c, figures, tech, techHref }: { c: Ok; figures: Figures; tech: boolean; techHref: string }) {
+function Available({
+  c,
+  figures,
+  tech,
+  techHref,
+  purityName,
+}: {
+  c: Ok;
+  figures: Figures;
+  tech: boolean;
+  techHref: string;
+  purityName: string;
+}) {
   const tabs: TabItem[] = [
     { key: "vereditos", label: L.tabVerdicts, content: <Verdicts c={c} /> },
-    { key: "pureza", label: L.tabPurity, content: <Purity c={c} figures={figures} /> },
+    { key: "pureza", label: L.tabPurity, content: <Purity c={c} figures={figures} name={purityName} /> },
     { key: "diferencas", label: L.tabDiffs, content: <Diffs c={c} figures={figures} /> },
     { key: "metodo", label: L.tabMethod, content: <Notes c={c} /> },
   ];
@@ -214,7 +226,7 @@ function Available({ c, figures, tech, techHref }: { c: Ok; figures: Figures; te
       {tech ? (
         <Tabs label={L.tabsLabel} tabs={tabs} />
       ) : (
-        <Panel id="cmp-purity" title={L.absolutePurity}>
+        <Panel id="cmp-purity" title={purityName}>
           <Scroller label={L.purityRegion}>
             <MplFigure id="pureza-sistemas-simples" figures={figures} />
           </Scroller>
@@ -247,7 +259,13 @@ function Body({ props, state }: { props: Props; state: UiState }) {
   const { compare, figures, meta } = props;
   const techHref = withState(compareHref, { ...state, tech: true }, meta.release);
   return compare.status === "ok" ? (
-    <Available c={compare} figures={figures} tech={state.tech} techHref={techHref} />
+    <Available
+      c={compare}
+      figures={figures}
+      tech={state.tech}
+      techHref={techHref}
+      purityName={meta.purity_names.fixed_test}
+    />
   ) : (
     <Missing c={compare} />
   );

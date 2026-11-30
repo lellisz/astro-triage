@@ -54,7 +54,7 @@ function Headline({ h, meta, state }: { h: OverviewHeadline; meta: Meta; state: 
               <span className={o.figureValue}>{h.contrast.accuracy.text}</span>
             </p>
             <p className={o.figure}>
-              <span className={o.figureLabel}>{state.tech ? L.contrastPurity : L.purity}</span>
+              <span className={o.figureLabel}>{meta.purity_names.sky}</span>
               <span className={o.figureValue}>{h.contrast.qso_purity.text}</span>
             </p>
           </div>

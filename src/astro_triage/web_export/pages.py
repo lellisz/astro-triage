@@ -16,6 +16,7 @@ import pandas as pd
 
 from astro_triage.dashboard import compare_model as CM
 from astro_triage.dashboard import compare_text as CT
+from astro_triage.dashboard import constants as C
 from astro_triage.dashboard import data as D
 from astro_triage.dashboard import (
     data_dl,
@@ -129,6 +130,16 @@ def _state_label(rule: ui_state.Rule, prior: str) -> str:
     return f"{ui_state.RULE_LABEL[rule]} · {prior}"
 
 
+def _state_texts(rule: ui_state.Rule, prior: str) -> dict:
+    """Purity name and condition of one state; the simple mode only ever shows the shipped one."""
+    shipped = rule is ui_state.Rule.SHIPPED
+    return {
+        "purity_name": C.SKY_PURITY_NAME if shipped else C.matched_purity_name(prior),
+        "condition_simple": C.SKY_CONDITION_SIMPLE if shipped else None,
+        "condition_tech": C.condition_tech(rule.value, prior),
+    }
+
+
 def meta(rel: D.Release) -> dict:
     """meta.json: the allowed (rule, prior) pairs, defaults, labels and the sky grid."""
     default = ui_state.DEFAULT
@@ -139,9 +150,12 @@ def meta(rel: D.Release) -> dict:
                 "rule": rule.value,
                 "prior": prior,
                 "label": _state_label(rule, prior),
+                **_state_texts(rule, prior),
             }
             for rule, prior in overview_model.ROW_ORDER
         ],
+        "purity_names": C.purity_names(VR.RULE_COMPLETENESS),
+        "fixed_condition": C.fixed_condition(VR.RULE_COMPLETENESS, VR.RULE_PRIOR),
         "default_state": {
             "rule": default.rule.value,
             "prior": default.prior,

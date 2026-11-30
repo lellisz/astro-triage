@@ -25,10 +25,22 @@ export type Head = {
   page: string;
 };
 
-export type StateRow = { rule: Rule; prior: Prior; label: string };
+export type StateRow = {
+  rule: Rule;
+  prior: Prior;
+  label: string;
+  purity_name: string;
+  // null fora do estado entregue: o modo simples so mostra o default_state.
+  condition_simple: string | null;
+  condition_tech: string;
+};
+
+export type PurityNames = { sky: string; fixed_test: string; fixed_val: string };
 
 export type Meta = Head & {
   states: StateRow[];
+  purity_names: PurityNames;
+  fixed_condition: string;
   default_state: { rule: Rule; prior: Prior; tech: boolean };
   shipped_prior: Prior;
   partial_priors: Prior[];
