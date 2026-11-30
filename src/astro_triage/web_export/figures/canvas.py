@@ -38,13 +38,13 @@ FS: Final = 15
 LINE: Final = 20
 
 SURFACE: Final = "#141414"
-TEXT: Final = "#eeeeee"
-TEXT2: Final = "#b4b4b4"
+TEXT: Final = "#ededed"
+TEXT2: Final = "#a3a3a3"
 TEXT3: Final = "#8c8c8c"
 AXIS: Final = "#8a8a8a"
 GRID: Final = "#2a2a2a"
 HATCH: Final = "#3a3a3a"
-ACCENT: Final = "#6db3ff"
+ACCENT: Final = "#8fb8e8"
 SERIES: Final = ("#d6d6d6", "#a0a0a0", "#7a7a7a")
 SERIES_DASH: Final = (None, (6, 4), (8, 3, 2, 3))
 
