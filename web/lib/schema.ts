@@ -79,8 +79,19 @@ export type OverviewHeadline = {
   summary_pt: string;
 };
 
+// Painel "Por que a pureza e baixa"; null quando falta a comparacao ou qualquer valor.
+export type WhyPurity = {
+  qso_prior: Num;
+  completeness: Est;
+  fixed_level: Num;
+  fixed_purity: Num;
+  n_seeds: Num;
+  text: string;
+};
+
 export type Overview = Head & {
   headline: OverviewHeadline;
+  why_purity: WhyPurity | null;
   rows: OverviewRow[];
   accuracy_note: string;
   technical: {

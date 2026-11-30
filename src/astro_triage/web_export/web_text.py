@@ -275,6 +275,27 @@ def verdict_paragraph(grid: list[Mapping], pairs: list[Mapping]) -> str:
     return " ".join(parts)
 
 
+def why_purity_text(
+    prior: str, completeness: str, level: str, purity: str, seeds: str
+) -> str:
+    """Why the QSO purity is low, for both modes (D-06); n/a if any formatted value is n/a.
+
+    Every argument is the ``text`` of a value exported elsewhere: the sky share of quasars
+    and the completeness of the shipped rule, then the level, the LightGBM median purity and
+    the number of seeds of the network comparison.
+    """
+    if NA_WORD in (prior, completeness, level, purity, seeds):
+        return NA_WORD
+    return (
+        f"Quasares são raros no céu: só {prior} dos objetos são quasares. "
+        f"A regra entregue encontra {completeness} deles, mas estrelas e galáxias são tão "
+        "mais numerosas que mesmo uma fração pequena delas tomada por quasar pesa muito "
+        "na conta. "
+        f"No ponto usado na comparação com as redes, em que o LightGBM encontra {level} "
+        f"dos quasares, a pureza dele é {purity} (mediana de {seeds} sementes)."
+    )
+
+
 def contrast_text(
     accuracy: str,
     purity: str,

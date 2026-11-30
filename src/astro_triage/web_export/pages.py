@@ -46,8 +46,10 @@ from astro_triage.dashboard.data_overview_page import (
 from astro_triage.dashboard.data_release import CLASSES, wilson
 from astro_triage.dashboard.html_galaxy_prior import VERDICT_SCOPE, verdict_text
 from astro_triage.dashboard.html_system import SEAL_PREFIX
+from astro_triage.dashboard.kit_types import NA_WORD
 from astro_triage.dashboard.limits_pt import omit_record_refs, translate
 from astro_triage.dashboard.ui_state import LINE_LABEL, UiState
+from astro_triage.evaluation import dl_compare
 from astro_triage.web_export import web_text
 from astro_triage.web_export.types import est, from_value, head, num
 
@@ -374,18 +376,21 @@ def _technical(rel: D.Release) -> dict:
     }
 
 
-def _headline(rel: D.Release) -> dict:
-    """The answer to the central question, from the Comparação model; no network, no answer."""
-    model: CM.CompareModel | None = None
-    lead = HD.UNAVAILABLE_NOTE
+def _compare_model(rel: D.Release) -> tuple[CM.CompareModel | None, str]:
+    """The Comparação model, read once per overview, and the lead that says why it is absent."""
     try:
         results = data_dl.load_results_dl(rel)
-        if results is not None:
-            model = CM.build(results)
+        if results is None:
+            return None, HD.UNAVAILABLE_NOTE
+        return CM.build(results), HD.UNAVAILABLE_NOTE
     except data_dl.DlDataError as exc:
-        lead = str(exc)
+        return None, str(exc)
     except (ValueError, OSError):
-        lead = UNREADABLE_DL
+        return None, UNREADABLE_DL
+
+
+def _headline(model: CM.CompareModel | None, lead: str) -> dict:
+    """The answer to the central question, from the Comparação model; no network, no answer."""
     status = data_dl.adr_status()
     base = {
         "question": web_text.QUESTION,
@@ -426,12 +431,16 @@ def _below(a: float | None, b: float | None) -> bool:
     return a is not None and b is not None and a < b
 
 
-def _contrast(rows: list[dict]) -> dict:
-    shipped = next(
+def _shipped_row(rows: list[dict]) -> dict:
+    return next(
         r
         for r in rows
         if (r["rule"], r["prior"]) == (ui_state.Rule.SHIPPED.value, ui_state.SHIPPED_PRIOR)
     )
+
+
+def _contrast(rows: list[dict]) -> dict:
+    shipped = _shipped_row(rows)
     return {
         "accuracy": shipped["accuracy"],
         "qso_purity": shipped["purity"],
@@ -445,6 +454,31 @@ def _contrast(rows: list[dict]) -> dict:
     }
 
 
+def _why_purity(model: CM.CompareModel | None, rows: list[dict]) -> dict | None:
+    """Sky share, shipped completeness and fixed-point purity, all values exported elsewhere.
+
+    ``fixed_purity`` is the reference median that ``compare.purity`` exports; null when the
+    model, the reference system or any formatted part is missing.
+    """
+    if model is None:
+        return None
+    medians = [m for system, _, m, _ in model.purity if system == CM.REFERENCE_SYSTEM]
+    if not medians:
+        return None
+    shipped = _shipped_row(rows)
+    parts = {
+        "qso_prior": shipped["qso_prior"],
+        "completeness": shipped["completeness"],
+        "fixed_level": num(float(model.level), kind="level"),
+        "fixed_purity": num(medians[0], kind="pct", digits=2),
+        "n_seeds": num(dl_compare.N_SEEDS),
+    }
+    text = web_text.why_purity_text(*(p["text"] for p in parts.values()))
+    if text == NA_WORD:
+        return None
+    return {**parts, "text": text}
+
+
 def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
     """overview.json: the four QSO rows and the technical blocks.
 
@@ -453,13 +487,15 @@ def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
     """
     del pixels
     rows = _rows(rel)
+    model, lead = _compare_model(rel)
     return {
         **head(rel.name, "overview"),
         "headline": {
-            **_headline(rel),
+            **_headline(model, lead),
             "contrast": _contrast(rows),
             "summary_pt": web_text.SUMMARY_PT,
         },
+        "why_purity": _why_purity(model, rows),
         "rows": rows,
         "accuracy_note": overview_text.ACCURACY_NOTE,
         "technical": _technical(rel),

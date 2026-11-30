@@ -141,6 +141,59 @@ def test_galaxies_note_is_fixed_and_digit_free(synthetic) -> None:
     assert not re.search(r"\d", note)
 
 
+WHY_PARTS = ("qso_prior", "completeness", "fixed_level", "fixed_purity", "n_seeds")
+
+
+def _why(rel) -> dict | None:
+    return clean(pages.overview(rel, None))["why_purity"]
+
+
+def test_why_purity_numbers_are_the_part_texts(synthetic) -> None:
+    w = _why(synthetic)
+    assert w is not None
+    found = {t.rstrip(".,") for t in re.findall(r"\d[\d.,]*%?", w["text"])}
+    assert found == {w[k]["text"] for k in WHY_PARTS}, (found, w)
+    # D-06: the panel may show in the simple mode, so no internal jargon.
+    assert not re.search(r"\bprior\b|\bP[123]\b", w["text"], re.IGNORECASE), w["text"]
+
+
+def test_why_purity_reuses_exported_values(synthetic) -> None:
+    o = clean(pages.overview(synthetic, None))
+    w = o["why_purity"]
+    shipped = pages._shipped_row(o["rows"])
+    assert w["qso_prior"] == shipped["qso_prior"]
+    assert w["completeness"] == shipped["completeness"]
+    c = clean(pages.compare(synthetic))
+    ref = next(p for p in c["purity"] if p["reference"])
+    assert w["fixed_purity"]["value"] == ref["median"]
+    assert w["fixed_purity"]["text"] in ref["detail_text"]
+    assert w["fixed_level"]["value"] == pytest.approx(float(c["fixed_point"]["level"]))
+    assert f"{w['n_seeds']['text']} sementes" in ref["detail_text"]
+
+
+def test_why_purity_is_null_without_compare(tmp_path, monkeypatch) -> None:
+    build_release(tmp_path, dl=False)
+    monkeypatch.setenv(paths.ENV_VAR, str(tmp_path))
+    assert _why(export._load(NAME)) is None
+
+
+def test_why_purity_is_null_with_unreadable_compare(synthetic) -> None:
+    broken = synthetic.root / "dl" / "eval" / "results_dl.json"
+    broken.write_text("{not json", encoding="utf-8")
+    assert _why(synthetic) is None
+
+
+def test_why_purity_is_null_when_a_part_is_missing(synthetic) -> None:
+    model, _ = pages._compare_model(synthetic)
+    rows = pages._rows(synthetic)
+    assert pages._why_purity(model, rows) is not None
+    assert pages._why_purity(dataclasses.replace(model, purity=()), rows) is None
+    shipped = pages._shipped_row(rows)
+    shipped["qso_prior"] = {"value": None, "text": "n/a"}
+    assert pages._why_purity(model, rows) is None
+    assert web_text.why_purity_text("1,6%", "n/a", "80%", "40,00%", "5") == "n/a"
+
+
 def test_contrast_connective_follows_the_values() -> None:
     low = web_text.contrast_text("96,4%", "1,6%")
     assert "mas só" in low
