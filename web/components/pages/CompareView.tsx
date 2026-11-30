@@ -227,6 +227,7 @@ function Available({
         <Tabs label={L.tabsLabel} tabs={tabs} />
       ) : (
         <Panel id="cmp-purity" title={purityName}>
+          <p className={styles.muted}>{c.fixed_point.text_simple}</p>
           <Scroller label={L.purityRegion}>
             <MplFigure id="pureza-sistemas-simples" figures={figures} />
           </Scroller>

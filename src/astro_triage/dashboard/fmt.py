@@ -154,6 +154,18 @@ def pt(
     return _render(v, kind, _decimals(v, kind, dec), signed)
 
 
+def pt_margin(x: float | None) -> str:
+    """A margin in p.p. without sign (the δ of the decision rule is a width, not a difference).
+
+    Same input as ``pt(kind="pp")``, a fraction: 0.0005 -> "0,05 p.p.", 2 decimals; a negative
+    input prints its size. None, NaN and infinities give "n/a".
+    """
+    v = _finite(x)
+    if v is None:
+        return NA_TEXT
+    return f"{_digits(_shown(v, 'pp'), _DEFAULT_DEC['pp'])}{PP_SUFFIX}"
+
+
 def pt_range(
     a: float | None,
     b: float | None,

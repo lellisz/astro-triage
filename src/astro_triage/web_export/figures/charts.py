@@ -705,12 +705,12 @@ def purity_range(p: Pages) -> Figure:
 def purity_simple(p: Pages) -> Figure:
     rel = p["meta"]["release"]
     pur = p["compare"]["purity"]
-    cv = Canvas("pureza-sistemas-simples", "Modelo clássico vs redes neurais: acerto em quasares", "",
-                simple=True)
+    name = p["meta"]["purity_names"]["fixed_test"]
+    cv = Canvas("pureza-sistemas-simples", f"{name}: modelo clássico e redes neurais", "", simple=True)
     # Same median text as the technical figure; bars start at zero, so no "axis does not start at zero" note.
     bars = [_Bar(r["label"], {"point": r["median"], "lo": None, "hi": None, "text": pt(r["median"], "pct", dec=2),
                               "ci_text": ""}) for r in pur]
-    _hbars(cv, bars, 1.0, "Acerto em quasares (%)", simple=True)
+    _hbars(cv, bars, 1.0, "Pureza (%)", simple=True)
     return _done(cv, "", "; ".join(f"{b.name}: {b.est['text']}" for b in bars), rel)
 
 

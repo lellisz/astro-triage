@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from astro_triage.dashboard.compare_model import CompareModel
 
 STATE_WORD: Final[Mapping[ClassVerdict, str]] = {
-    ClassVerdict.WIN: "vitória",
+    ClassVerdict.WIN: "melhor",
     ClassVerdict.TIE: "sem diferença detectável",
     ClassVerdict.WORSE: "pior (descritivo)",
     ClassVerdict.NA: NA,
@@ -34,6 +34,34 @@ FIXED_NOTE: Final = (
 def fixed_point_line(label: str, prior: str, level: str) -> str:
     """The "Regra · prior" line of this page: the protocol point, whatever the sidebar says."""
     return f"{label}: {prior} · C* = {fmt.pt(float(level), 'level')} ({FIXED_NOTE})"
+
+
+def fixed_point_simple(level: str) -> str:
+    """The protocol point for the simple mode: no prior code and no "prior" (decision D-06)."""
+    return (
+        f"Todos os modelos foram medidos no mesmo ponto: com "
+        f"{fmt.pt(float(level), 'level')} dos quasares encontrados."
+    )
+
+
+def _join(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} e {names[-1]}"
+
+
+def result_line(class_labels: list[str], pairs: list[tuple[str, PairVerdict]]) -> str:
+    """The pair rule and the outcome of every pair, for the strip at the top of the page."""
+    classes = " e em ".join(label.lower() for label in class_labels)
+    rule = f"Regra: uma rede vence o par só se for melhor em {classes}."
+    winners = [net for net, v in pairs if v is PairVerdict.WIN]
+    others = [net for net, v in pairs if v is not PairVerdict.WIN]
+    parts = []
+    if winners:
+        parts.append(f"{_join(winners)} {'vence' if len(winners) == 1 else 'vencem'} o par")
+    if others:
+        parts.append(f"{_join(others)} sem vitória do par")
+    if not winners:
+        parts.append(f"fica o {REFERENCE_NAME}")
+    return f"{rule} Resultado: {'; '.join(parts)}."
 
 
 def purity_detail(mid: float, lo: float, hi: float) -> str:

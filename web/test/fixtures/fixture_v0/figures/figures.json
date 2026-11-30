@@ -11,7 +11,7 @@
    "title": "Taxa de erro no diagrama cor-magnitude"
   },
   "decisao-diferencas": {
-   "aria_label": "Diferenças nas células da decisão: MLP − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória; FTT − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória; MLP − LightGBM, Galáxia: +0,10 p.p. (IC 95% −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável; FTT − LightGBM, Galáxia: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória",
+   "aria_label": "Diferenças nas células da decisão: MLP − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor; FTT − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor; MLP − LightGBM, Galáxia: +0,10 p.p. (IC 95% −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável; FTT − LightGBM, Galáxia: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor",
    "caption": "Diferenças nas células da decisão. Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra de ajustes não o muda). fixture_v0.",
    "title": "Diferenças nas células da decisão"
   },
@@ -46,9 +46,9 @@
    "title": "Pureza absoluta por sistema, no ponto fixo"
   },
   "pureza-sistemas-simples": {
-   "aria_label": "Modelo clássico vs redes neurais: acerto em quasares: LightGBM: 40,00%; MLP completo: 45,00%",
-   "caption": "Modelo clássico vs redes neurais: acerto em quasares. fixture_v0.",
-   "title": "Modelo clássico vs redes neurais: acerto em quasares"
+   "aria_label": "Pureza com 80% dos quasares encontrados: modelo clássico e redes neurais: LightGBM: 40,00%; MLP completo: 45,00%",
+   "caption": "Pureza com 80% dos quasares encontrados: modelo clássico e redes neurais. fixture_v0.",
+   "title": "Pureza com 80% dos quasares encontrados: modelo clássico e redes neurais"
   },
   "quasar-completude": {
    "aria_label": "Completude de quasar por regra e prior: como entregue · P2: 90,0%, IC 95%: 88,0% a 92,0%; ajustada ao prior · P1: 80,0%, IC 95%: 78,0% a 82,0%; ajustada ao prior · P2: 80,0%, IC 95%: 78,0% a 82,0%; ajustada ao prior · P3 (parcial): 80,0%, IC 95%: 78,0% a 82,0%",

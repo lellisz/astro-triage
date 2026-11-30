@@ -396,6 +396,7 @@ describe("A4 Comparacao: unavailable/error e 3 cartoes", () => {
     error_text,
     fixed_point: null,
     answer_text: null,
+    result_text: null,
     reasons_text: null,
     protocol_accepted: null,
     pairs: null,

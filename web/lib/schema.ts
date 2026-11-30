@@ -262,8 +262,9 @@ export type Galaxies = Head & {
 type CompareOk = Head & {
   status: "ok";
   error_text: null;
-  fixed_point: { prior: string; level: string; text: string };
+  fixed_point: { prior: string; level: string; text: string; text_simple: string };
   answer_text: string;
+  result_text: string;
   reasons_text: string;
   protocol_accepted: boolean | null;
   freeze_exists: boolean;
@@ -312,6 +313,7 @@ type CompareUnavailable = Head & {
   error_text: string | null;
   fixed_point: null;
   answer_text: null;
+  result_text: null;
   reasons_text: null;
   protocol_accepted: null;
   freeze_exists: boolean;

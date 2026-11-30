@@ -67,6 +67,7 @@ ENSEMBLE_PREFIX: Final = "ens_"
 COMPARE_BLOCKS: Final = (
     "fixed_point",
     "answer_text",
+    "result_text",
     "reasons_text",
     "protocol_accepted",
     "freeze_exists",
@@ -920,8 +921,12 @@ def _compare_blocks(rel: D.Release, results: dict) -> dict:
             "prior": model.prior,
             "level": model.level,
             "text": CT.fixed_point_line(LINE_LABEL, model.prior, model.level),
+            "text_simple": CT.fixed_point_simple(model.level),
         },
         "answer_text": CT.answer(model),
+        "result_text": CT.result_line(
+            list(dict.fromkeys(HD.class_label(g.cls) for g in model.grid)), list(model.pairs)
+        ),
         "reasons_text": HD.reasons_text(status, freeze, below, limitations is not None),
         "protocol_accepted": None if status is None else status == ACCEPTED_STATUS,
         "freeze_exists": freeze,
