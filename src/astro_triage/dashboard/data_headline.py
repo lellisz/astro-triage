@@ -169,7 +169,7 @@ def purity_points(
 
 
 def comp_label(completeness: float) -> str:
-    return fmt.pt_num(completeness, 2)
+    return fmt.pt(completeness, "level")
 
 
 def error_directions(rel: Release, model: str = "lgbm_full") -> pd.DataFrame:

@@ -94,24 +94,22 @@ def signed(x: float | None) -> str:
     """Four decimals with an explicit sign (U+2212 for negatives); NA for a missing value."""
     if x is None:
         return NA
-    if round(x, 4) == 0:
-        return fmt.pt_num(0.0, 4)
-    return fmt.pt_num(x, 4, True).replace("-", "−")
+    return fmt.pt(x, "num", dec=4, signed=True)
 
 
 def plain(x: float | None) -> str:
-    return NA if x is None else fmt.pt_num(x, 4)
+    return NA if x is None else fmt.pt(x, "num", dec=4)
 
 
 def interval(lo: float | None, hi: float | None) -> str:
     if lo is None or hi is None:
         return NA
-    return f"[{signed(lo)}; {signed(hi)}]"
+    return fmt.pt_range(lo, hi, "num", 4, signed=True)
 
 
 def c_star(level: str) -> str:
     try:
-        return fmt.pt_num(float(level), 2)
+        return fmt.pt(float(level), "level")
     except ValueError:
         return NA
 

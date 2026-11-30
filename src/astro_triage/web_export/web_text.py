@@ -53,7 +53,7 @@ def charts_scope(n_test: int, model_label: str) -> str:
     """Model, fold and rule of every chart; says why these shares differ from Visão geral."""
     return (
         f"Todos os gráficos usam o modelo {model_label} no conjunto de teste "
-        f"({fmt.pt_int(n_test)} objetos). A classe prevista é a de maior probabilidade "
+        f"({fmt.pt(n_test, 'count')} objetos). A classe prevista é a de maior probabilidade "
         "calibrada; a regra de decisão e o prior das outras páginas não valem aqui. "
         "A diagonal da matriz é a completude da regra como entregue; a pureza difere da "
         "Visão geral porque lá ela é reponderada pelo prior do céu."
@@ -76,7 +76,7 @@ def dsc_prior_text(prior: str) -> str:
 def charts_floor_note(floor: int) -> str:
     """Floor rule: 1D charts keep the count, the confusion cells hide it too."""
     return (
-        f"Faixas e células com menos de {fmt.pt_int(floor)} objetos não têm valor "
+        f"Faixas e células com menos de {fmt.pt(floor, 'count')} objetos não têm valor "
         "confiável e aparecem como n/a. Nos gráficos por faixa o n continua visível; "
         "nas células da matriz de confusão, não."
     )
@@ -85,7 +85,7 @@ def charts_floor_note(floor: int) -> str:
 def missing_g_note(counts: Mapping[str, int]) -> str:
     """Objects without a measured G that the by-magnitude charts leave out; "" if none."""
     shown = [
-        f"{class_label(cls).lower()}: {fmt.pt_int(n)}" for cls, n in counts.items() if n
+        f"{class_label(cls).lower()}: {fmt.pt(n, 'count')}" for cls, n in counts.items() if n
     ]
     if not shown:
         return ""
@@ -98,12 +98,12 @@ def missing_g_note(counts: Mapping[str, int]) -> str:
 
 def cmd_note(n_missing: int, n_outside: int, floor: int, n_test: int) -> str:
     """Floor rule of the colour-magnitude map and the two totals that are not on it."""
-    share = f" ({fmt.pt_pct(n_outside / n_test, 1)} do teste)" if n_test > 0 else ""
+    share = f" ({fmt.pt(n_outside / n_test, 'pct', dec=1)} do teste)" if n_test > 0 else ""
     return (
-        f"Células com menos de {fmt.pt_int(floor)} objetos, vazias incluídas, não têm taxa "
+        f"Células com menos de {fmt.pt(floor, 'count')} objetos, vazias incluídas, não têm taxa "
         "confiável e aparecem hachuradas, sem valor. Ficam fora do mapa "
-        f"{fmt.pt_int(n_missing)} objetos sem magnitude G ou sem cor BP-RP e "
-        f"{fmt.pt_int(n_outside)}{share} fora da área desenhada."
+        f"{fmt.pt(n_missing, 'count')} objetos sem magnitude G ou sem cor BP-RP e "
+        f"{fmt.pt(n_outside, 'count')}{share} fora da área desenhada."
     )
 
 
@@ -115,10 +115,10 @@ def how(by_rate: bool, n_hidden: int, floor: int, hidden_on_map: bool) -> str:
             return base + "Anel vazio não aparece neste modo."
         return (
             base
-            + f"Regiões com menos de {fmt.pt_int(floor)} objetos não têm contagem exibida "
+            + f"Regiões com menos de {fmt.pt(floor, 'count')} objetos não têm contagem exibida "
             "e aparecem no tom mais fraco. Anel vazio não aparece neste modo."
         )
-    few = f"{fmt.pt_int(n_hidden)} regiões com menos de {fmt.pt_int(floor)} objetos"
+    few = f"{fmt.pt(n_hidden, 'count')} regiões com menos de {fmt.pt(floor, 'count')} objetos"
     tail = (
         f"As {few} não aparecem no mapa."
         if hidden_on_map
@@ -134,7 +134,7 @@ def missing_note(by_g: pd.DataFrame) -> str:
     if not n:
         return ""
     return (
-        f"Faltam {fmt.pt_int(n)} galáxias sem magnitude medida, "
+        f"Faltam {fmt.pt(n, 'count')} galáxias sem magnitude medida, "
         "que não entram na parte de brilho."
     )
 

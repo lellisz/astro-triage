@@ -14,7 +14,7 @@ from astro_triage.dashboard import fmt
 from astro_triage.dashboard.kit_types import NA_WORD, Value
 from astro_triage.web_export import SCHEMA_VERSION
 
-_NUM_KINDS: Final = ("int", "pct", "num", "g")
+_NUM_KINDS: Final = ("int", "pct", "num", "level", "g")
 _EST_KINDS: Final = ("pct", "num", "pp")
 PP_SUFFIX: Final = " p.p."
 PP_DIGITS: Final = 2
@@ -33,22 +33,17 @@ def _real(name: str, x: object) -> float | None:
     return x.item() if isinstance(x, np.generic) else x
 
 
-def _signed_num(x: float, digits: int, signed: bool) -> str:
-    """``fmt.pt_num``, except that a signed value rounding to zero prints "0,000", no sign."""
-    if signed and round(x, digits) == 0:
-        return fmt.pt_num(0.0, digits)
-    return fmt.pt_num(x, digits, signed)
-
-
 def _format(kind: str, x: float, digits: int | None, signed: bool) -> str:
     if kind == "int":
-        return fmt.pt_int(x)
+        return fmt.pt(x, "count")
     if kind == "pct":
-        return fmt.pt_pct(x, 1 if digits is None else digits)
+        return fmt.pt(x, "pct", dec=digits)
     if kind == "num":
-        return _signed_num(x, 3 if digits is None else digits, signed)
+        return fmt.pt(x, "num", dec=digits, signed=signed)
     if kind == "pp":
-        return _signed_num(x * 100, PP_DIGITS if digits is None else digits, signed) + PP_SUFFIX
+        return fmt.pt(x, "pp", dec=PP_DIGITS if digits is None else digits)
+    if kind == "level":
+        return fmt.pt(x, "level", dec=digits)
     return fmt.pt_g(x)
 
 
@@ -91,13 +86,15 @@ def est(
             "text": NA_WORD,
             "ci_text": NA_WORD,
         }
-    text, lo_text, hi_text = (_format(kind, v, digits, signed) for v in parts)
+    point_x, lo_x, hi_x = parts
+    dec = PP_DIGITS if kind == "pp" and digits is None else digits
+    ci = fmt.pt_range(lo_x, hi_x, kind, dec, point=point_x, signed=signed)
     return {
-        "point": parts[0],
-        "lo": parts[1],
-        "hi": parts[2],
-        "text": text,
-        "ci_text": f"{fmt.pt_ci_label()}: {lo_text} a {hi_text}",
+        "point": point_x,
+        "lo": lo_x,
+        "hi": hi_x,
+        "text": _format(kind, point_x, digits, signed),
+        "ci_text": f"{fmt.pt_ci_label()}: {ci}",
     }
 
 

@@ -371,7 +371,7 @@ def assert_cmd_parity(rel: D.Release, cmd: dict, floor: int) -> None:
     assert cmd["n_missing"]["value"] == grid.n_missing
     assert cmd["n_outside"]["value"] == grid.n_outside
     for t in (*cmd["g_ticks"], *cmd["c_ticks"]):
-        assert t["text"] == fmt.pt_num(t["value"], 0 if t in cmd["g_ticks"] else 1)
+        assert t["text"] == fmt.pt(t["value"], "num", dec=0 if t in cmd["g_ticks"] else 1)
     reportable = []
     for got, (_, want) in zip(cmd["cells"], grid.cells.iterrows(), strict=True):
         assert (got["gi"], got["ci"]) == (want["gi"], want["ci"])
@@ -388,14 +388,13 @@ def assert_cmd_parity(rel: D.Release, cmd: dict, floor: int) -> None:
     assert cmd["cap"]["rate"] == max((c["rate"]["point"] for c in reportable), default=None)
     assert len(cmd["g_labels"]) == 18 and len(cmd["c_labels"]) == 14
     for i, label in enumerate(cmd["g_labels"]):
-        assert label == f"{fmt.pt_num(g_edges[i], 1)}–{fmt.pt_num(g_edges[i + 1], 1)}"
+        assert label == fmt.pt_range(g_edges[i], g_edges[i + 1], "num", 1)
     for i, label in enumerate(cmd["c_labels"]):
-        assert label == f"{fmt.pt_num(c_edges[i], 2)}–{fmt.pt_num(c_edges[i + 1], 2)}"
+        assert label == fmt.pt_range(c_edges[i], c_edges[i + 1], "num", 2)
     cap = cmd["cap"]
-    cap_digits = 2 if cap["rate"] is not None and cap["rate"] < graficos.SMALL_RATE else 1
-    assert cap["rate_text"] == (None if cap["rate"] is None else fmt.pt_pct(cap["rate"], cap_digits))
-    assert cap["count_text"] == (None if cap["count"] is None else fmt.pt_int(cap["count"]))
-    assert (cap["rate_zero_text"], cap["count_zero_text"]) == (fmt.pt_pct(0, 0), fmt.pt_int(0))
+    assert cap["rate_text"] == (None if cap["rate"] is None else fmt.pt(cap["rate"], "pct"))
+    assert cap["count_text"] == (None if cap["count"] is None else fmt.pt(cap["count"], "count"))
+    assert (cap["rate_zero_text"], cap["count_zero_text"]) == ("0,0%", "0")
     assert int(grid.cells["n"].sum()) + grid.n_missing + grid.n_outside == len(rel.test)
 
 

@@ -195,13 +195,13 @@ def test_galaxy_error_rate_uses_small_rate_decimals() -> None:
 def test_signed_zero_has_no_sign() -> None:
     assert est(-0.000445, -0.001, 0.0005, kind="num", digits=3, signed=True)["text"] == "0,000"
     assert est(0.0004, -0.001, 0.0005, kind="num", digits=3, signed=True)["text"] == "0,000"
-    assert est(-0.0006, -0.001, 0.0005, kind="num", digits=3, signed=True)["text"] == "-0,001"
+    assert est(-0.0006, -0.001, 0.0005, kind="num", digits=3, signed=True)["text"] == "−0,001"
 
 
 def test_diffs_in_percentage_points() -> None:
     e = est(0.0111, -0.028, 0.0582, kind="pp", signed=True)
     assert e["text"] == "+1,11 p.p."
-    assert e["ci_text"] == "IC 95%: -2,80 p.p. a +5,82 p.p."
+    assert e["ci_text"] == "IC 95%: −2,80 p.p. a +5,82 p.p."
     assert e["point"] == pytest.approx(0.0111)  # the value stays a proportion
 
 

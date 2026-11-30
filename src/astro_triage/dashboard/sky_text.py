@@ -63,7 +63,7 @@ def max_def(floor: int) -> str:
 def diverge_note(meta_regions: int | None, meta_objects: int | None) -> str:
     """Shown only when the artifact header and the per-region aggregate disagree."""
     na = "n/a"
-    shown = [na if v is None else fmt.pt_int(v) for v in (meta_regions, meta_objects)]
+    shown = [na if v is None else fmt.pt(v, "count") for v in (meta_regions, meta_objects)]
     return (
         f"O cabeçalho do artefato indica {shown[0]} regiões e {shown[1]} objetos; "
         "os cartões mostram a soma das regiões."
@@ -72,7 +72,7 @@ def diverge_note(meta_regions: int | None, meta_objects: int | None) -> str:
 
 def lead(n_regions: int) -> str:
     return (
-        f"{fmt.pt_int(n_regions)} regiões do céu do teste, em coordenadas galácticas."
+        f"{fmt.pt(n_regions, 'count')} regiões do céu do teste, em coordenadas galácticas."
     )
 
 
@@ -104,9 +104,9 @@ def map_lead(stats: pd.DataFrame, floor: int) -> str:
     reliable = stats[stats["n"] >= floor]
     over = int((reliable["rate"] > ERROR_HIGH).sum())
     return (
-        f"A taxa geral é {fmt.pt_pct(overall)}. Em {fmt.pt_int(over)} das "
-        f"{fmt.pt_int(len(reliable))} regiões com dados confiáveis, "
-        f"ela passa de {fmt.pt_pct(ERROR_HIGH, 0)}."
+        f"A taxa geral é {fmt.pt(overall, 'pct')}. Em {fmt.pt(over, 'count')} das "
+        f"{fmt.pt(len(reliable), 'count')} regiões com dados confiáveis, "
+        f"ela passa de {fmt.pt(ERROR_HIGH, 'level')}."
     )
 
 
@@ -117,9 +117,9 @@ def spread_note(stats: pd.DataFrame) -> str:
     )
     with_error = int((stats["errors"] > 0).sum())
     return (
-        f"{fmt.pt_int(with_error)} regiões têm ao menos um erro "
-        f"({fmt.pt_pct(with_error / len(stats), 0)}); ao acaso, "
-        f"seriam ≈{fmt.pt_pct(chance, 0)}."
+        f"{fmt.pt(with_error, 'count')} regiões têm ao menos um erro "
+        f"({fmt.pt(with_error / len(stats), 'pct', dec=0)}); ao acaso, "
+        f"seriam ≈{fmt.pt(chance, 'pct', dec=0)}."
     )
 
 
@@ -161,14 +161,10 @@ def bands_box(bands: pd.DataFrame) -> str:
     return html_kit.box(BANDS_TITLE, bands_body(bands))
 
 
-def _sign(b: float) -> str:
-    return "−" if b < 0 else "+"
-
-
 def position_text(l_deg: float, b_deg: float) -> str:
     """'l = X°, b = ±Y°' with integer degrees; l wraps so 360 prints as 0."""
     lon = round(l_deg) % 360
-    return f"l = {lon}°, b = {_sign(b_deg)}{abs(round(b_deg))}°"
+    return f"l = {fmt.pt(lon, 'coord')}, b = {fmt.pt(b_deg, 'coord', signed=True)}"
 
 
 def top_title(floor: int) -> str:

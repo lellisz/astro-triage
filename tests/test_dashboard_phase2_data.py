@@ -85,7 +85,7 @@ def test_purity_points_order_and_validation_values(tmp_path):
     assert val["purity"] == pytest.approx(0.55)
     assert val["completeness"] == pytest.approx(0.8)
     assert val["dashed"] is True
-    assert "0,80" in val["label"]
+    assert "80%" in val["label"]
 
 
 def test_purity_points_without_delta_has_no_validation(tmp_path):

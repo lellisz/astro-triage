@@ -33,14 +33,15 @@ FIXED_NOTE: Final = (
 
 def fixed_point_line(label: str, prior: str, level: str) -> str:
     """The "Regra · prior" line of this page: the protocol point, whatever the sidebar says."""
-    return f"{label}: {prior} · C* = {fmt.pt_num(float(level), 2)} ({FIXED_NOTE})"
+    return f"{label}: {prior} · C* = {fmt.pt(float(level), 'level')} ({FIXED_NOTE})"
 
 
 def purity_detail(mid: float, lo: float, hi: float) -> str:
     """Median of the seeds with the min-max range; the range is not a confidence interval."""
     return (
-        f"mediana de {fmt.pt_int(dl_compare.N_SEEDS)} sementes {fmt.pt_pct(mid, 2)}; "
-        f"mínimo a máximo {fmt.pt_pct(lo, 2)} a {fmt.pt_pct(hi, 2)} ({NOT_CI_LABEL})"
+        f"mediana de {fmt.pt(dl_compare.N_SEEDS, 'count')} sementes "
+        f"{fmt.pt(mid, 'pct', dec=2)}; "
+        f"mínimo a máximo {fmt.pt_range(lo, hi, 'pct', 2)} ({NOT_CI_LABEL})"
     )
 
 

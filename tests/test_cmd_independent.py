@@ -22,7 +22,6 @@ import pytest
 
 from astro_triage.dashboard import data as D
 from astro_triage.dashboard import fmt, paths
-from astro_triage.dashboard.html_galaxies import SMALL_RATE
 from astro_triage.web_export import graficos as G
 from astro_triage.web_export.types import clean
 
@@ -344,21 +343,19 @@ def test_map_uses_lgbm_full_only_and_ignores_dl_columns(
 def test_labels_and_ticks_match_pt_formatting_and_literals() -> None:
     cmd = _cmd(_release([15.2], [0.3], [False]))
     g_expected = [
-        f"{fmt.pt_num(12.0 + 0.5 * i, 1)}–{fmt.pt_num(12.0 + 0.5 * (i + 1), 1)}"
-        for i in range(18)
+        fmt.pt_range(12.0 + 0.5 * i, 12.0 + 0.5 * (i + 1), "num", 1) for i in range(18)
     ]
     c_expected = [
-        f"{fmt.pt_num(-0.5 + 0.25 * i, 2)}–{fmt.pt_num(-0.5 + 0.25 * (i + 1), 2)}"
-        for i in range(14)
+        fmt.pt_range(-0.5 + 0.25 * i, -0.5 + 0.25 * (i + 1), "num", 2) for i in range(14)
     ]
     assert cmd["g_labels"] == g_expected and cmd["c_labels"] == c_expected
-    assert (cmd["g_labels"][0], cmd["g_labels"][-1]) == ("12,0–12,5", "20,5–21,0")
-    assert (cmd["c_labels"][0], cmd["c_labels"][-1]) == ("-0,50–-0,25", "2,75–3,00")
+    assert (cmd["g_labels"][0], cmd["g_labels"][-1]) == ("12,0 a 12,5", "20,5 a 21,0")
+    assert (cmd["c_labels"][0], cmd["c_labels"][-1]) == ("−0,50 a −0,25", "2,75 a 3,00")
     assert [t["value"] for t in cmd["g_ticks"]] == [float(v) for v in range(12, 22)]
     for ticks, edges in ((cmd["g_ticks"], cmd["g_edges"]), (cmd["c_ticks"], cmd["c_edges"])):
         for t in ticks:
             assert t["value"] in edges
-            assert float(t["text"].replace(",", ".")) == pytest.approx(t["value"])
+            assert float(t["text"].replace(",", ".").replace(fmt.MINUS, "-")) == pytest.approx(t["value"])
             assert "." not in t["text"]  # decimal comma, Python owns the text
 
 
@@ -367,9 +364,9 @@ def test_labels_and_ticks_match_pt_formatting_and_literals() -> None:
     [
         # the hidden cell has a 100 % rate and the largest rate: it must not set the cap
         ({(1, 1): (30, 3), (2, 2): (FLOOR - 1, FLOOR - 1)}, 0.1, "10,0%", 30, "30"),
-        ({(1, 1): (101, 1)}, 1 / 101, "0,99%", 101, "101"),  # just under SMALL_RATE: 2 digits
-        ({(1, 1): (100, 1)}, 0.01, "1,0%", 100, "100"),  # exactly SMALL_RATE: 1 digit
-        ({(1, 1): (1234, 0)}, 0.0, "0,00%", 1234, "1.234"),  # maximum exactly 0.0: 2 digits
+        ({(1, 1): (101, 1)}, 1 / 101, "0,99%", 101, "101"),  # just under 1 %: 2 digits
+        ({(1, 1): (100, 1)}, 0.01, "1,0%", 100, "100"),  # exactly 1 %: 1 digit
+        ({(1, 1): (1234, 0)}, 0.0, "0,0%", 1234, "1.234"),  # maximum exactly 0.0: 1 digit
     ],
 )
 def test_cap_texts_and_digit_rule(
@@ -380,17 +377,17 @@ def test_cap_texts_and_digit_rule(
     assert cap["count"] == count
     assert cap["rate_text"] == rate_text
     assert cap["count_text"] == count_text
-    assert cap["rate_text"] == fmt.pt_pct(rate, 2 if rate < SMALL_RATE else 1)
-    assert cap["count_text"] == fmt.pt_int(count)
-    assert cap["rate_zero_text"] == fmt.pt_pct(0, 0) == "0%"
-    assert cap["count_zero_text"] == fmt.pt_int(0) == "0"
+    assert cap["rate_text"] == fmt.pt(rate, "pct")
+    assert cap["count_text"] == fmt.pt(count, "count")
+    assert cap["rate_zero_text"] == fmt.pt(0, "pct") == "0,0%"
+    assert cap["count_zero_text"] == fmt.pt(0, "count") == "0"
 
 
 def test_cap_is_null_when_no_cell_is_reportable() -> None:
     cap = _cmd(_from_spec({(1, 1): (FLOOR - 1, 2)}))["cap"]
     assert cap["rate"] is None and cap["count"] is None
     assert cap["rate_text"] is None and cap["count_text"] is None
-    assert cap["rate_zero_text"] == "0%" and cap["count_zero_text"] == "0"
+    assert cap["rate_zero_text"] == "0,0%" and cap["count_zero_text"] == "0"
 
 
 # ------------------------------------------------- 8. no BP-RP: cmd is null

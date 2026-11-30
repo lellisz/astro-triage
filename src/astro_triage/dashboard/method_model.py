@@ -26,13 +26,13 @@ class MethodFacts:
 def method_facts(rel: D.Release) -> MethodFacts:
     meta = rel.meta
     return MethodFacts(
-        n_test=fmt.pt_int(meta["n_test"]),
-        n_pixels=fmt.pt_int(meta["n_test_pixels"]),
-        prior_qso=fmt.pt_pct(meta["pi_src_combmod"]["QSO"], 3),
-        min_objects=fmt.pt_int(meta["floor"]["min_objects"]),
-        min_pixels=fmt.pt_int(meta["floor"]["min_pixels"]),
-        n_boot=fmt.pt_int(meta["n_boot"]),
-        completeness=fmt.pt_num(VR.RULE_COMPLETENESS, 2),
+        n_test=fmt.pt(meta["n_test"], "count"),
+        n_pixels=fmt.pt(meta["n_test_pixels"], "count"),
+        prior_qso=fmt.pt(meta["pi_src_combmod"]["QSO"], "pct", dec=3),
+        min_objects=fmt.pt(meta["floor"]["min_objects"], "count"),
+        min_pixels=fmt.pt(meta["floor"]["min_pixels"], "count"),
+        n_boot=fmt.pt(meta["n_boot"], "count"),
+        completeness=fmt.pt(VR.RULE_COMPLETENESS, "level"),
     )
 
 

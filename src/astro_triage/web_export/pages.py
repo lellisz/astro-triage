@@ -43,7 +43,6 @@ from astro_triage.dashboard.data_overview_page import (
     total_pairs,
 )
 from astro_triage.dashboard.data_release import CLASSES, wilson
-from astro_triage.dashboard.html_galaxies import SMALL_RATE
 from astro_triage.dashboard.html_galaxy_prior import VERDICT_SCOPE, verdict_text
 from astro_triage.dashboard.html_system import SEAL_PREFIX
 from astro_triage.dashboard.limits_pt import omit_record_refs, translate
@@ -249,7 +248,7 @@ def _triage(d: PageData) -> dict | None:
     if t is None:
         return None
     return {
-        "threshold": num(t["threshold"], kind="num", digits=2),
+        "threshold": num(t["threshold"], kind="level"),
         "coverage": num(t["coverage"], kind="pct"),
         "accuracy_kept": num(t["accuracy_kept"], kind="pct"),
         "n_set_aside": num(t["n_set_aside"]),
@@ -473,12 +472,12 @@ def _graticule() -> dict:
     for lat in sky_map_html.LABELLED_LATS_DEG:
         ((x, y),) = _curve([EDGE_LON_DEG], [lat])
         labels.append(
-            {"x": x, "y": y, "text": sky_map_html._lat_text(lat), "kind": "lat"}
+            {"x": x, "y": y, "text": fmt.pt(lat, "coord", signed=True), "kind": "lat"}
         )
     for lon, _ in sky_map_html.lon_label_positions():
         ((x, y),) = _curve([lon], [0.0])
         labels.append(
-            {"x": x, "y": y, "text": f"{fmt.pt_int(lon)}°", "kind": "lon"}
+            {"x": x, "y": y, "text": fmt.pt(lon, "coord"), "kind": "lon"}
         )
     return {
         "meridians": [_curve([lon] * CURVE_POINTS, steps) for lon in sorted(meridians)],
@@ -521,11 +520,10 @@ def _regions(stats: pd.DataFrame, floor: int) -> list[dict]:
 
 
 def _band_rate(r: object, reportable: bool) -> dict:
-    """Band rate under the pixel floor of ADR 0003 (n/a below it), SMALL_RATE decimals."""
+    """Band rate under the pixel floor of ADR 0003 (n/a below it)."""
     if not reportable:
         return est(None, None, None)
-    digits = 2 if r.rate < SMALL_RATE else 1
-    return est(r.rate, r.ci_lo, r.ci_hi, digits=digits)
+    return est(r.rate, r.ci_lo, r.ci_hi)
 
 
 def _bands(stats: pd.DataFrame, min_pixels: int) -> list[dict]:
@@ -698,8 +696,7 @@ def _power_note(underpowered: bool) -> str | None:
 def _error_rate(r: data_galaxy_prior.ErrorRate | None) -> dict:
     if r is None:
         return est(None, None, None)
-    digits = 2 if r.rate < SMALL_RATE else 1
-    return est(r.rate, min(r.ci_lo, r.rate), max(r.ci_hi, r.rate), digits=digits)
+    return est(r.rate, min(r.ci_lo, r.rate), max(r.ci_hi, r.rate))
 
 
 def _error_rows(rel: D.Release, by_g: pd.DataFrame, by_z: pd.DataFrame) -> list[dict]:
@@ -725,9 +722,8 @@ def _bands_table(table: pd.DataFrame, floor: int) -> list[dict]:
     out = []
     for r in table[table["lo"].notna()].itertuples(index=False):
         reportable = int(r.n) > 0 and int(r.n) >= floor
-        digits = 2 if reportable and r.rate < SMALL_RATE else 1
         rate = (
-            est(r.rate, r.ci_lo, r.ci_hi, digits=digits)
+            est(r.rate, r.ci_lo, r.ci_hi)
             if reportable
             else est(None, None, None)
         )
@@ -784,7 +780,7 @@ def galaxies(rel: D.Release) -> dict:
         "error_rows": _error_rows(rel, by_g, by_z),
         "error_rows_note": web_text.ERROR_ROWS_NOTE,
         "floor_note": (
-            f"Faixas com menos de {fmt.pt_int(floor)} objetos não têm taxa "
+            f"Faixas com menos de {fmt.pt(floor, 'count')} objetos não têm taxa "
             "confiável e aparecem como n/a."
         ),
         "crossmatch_note": translate(note)[0] if note else None,

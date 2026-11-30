@@ -92,7 +92,7 @@ def rule_lines() -> tuple[str, ...]:
         ),
         (
             "Métrica: pureza à completude fixa C* = "
-            f"{fmt.pt_num(RULE_COMPLETENESS, 2)}, prior {RULE_PRIOR}; sensibilidade em "
+            f"{fmt.pt(RULE_COMPLETENESS, 'level')}, prior {RULE_PRIOR}; sensibilidade em "
             f"{', '.join(dl_compare.SENSITIVITY_PRIORS)}."
         ),
     )

@@ -36,9 +36,7 @@ def _finite(x: object) -> float | None:
 
 
 def _rate(rate: float, lo: float, hi: float) -> dict:
-    """Rate with two digits when it is small, one otherwise (same rule as the Galáxias page)."""
-    digits = 2 if rate < SMALL_RATE else 1
-    return est(rate, lo, hi, digits=digits)
+    return est(rate, lo, hi)
 
 
 def _cal_digits(*values: float) -> int:
@@ -177,20 +175,20 @@ def _cmd(rel: D.Release, floor: int) -> dict:
     return {
         "g_edges": [float(e) for e in g_edges],
         "c_edges": [float(e) for e in c_edges],
-        "g_labels": [f"{fmt.pt_num(lo, 1)}–{fmt.pt_num(hi, 1)}" for lo, hi in pairwise(g_edges)],
-        "c_labels": [f"{fmt.pt_num(lo, 2)}–{fmt.pt_num(hi, 2)}" for lo, hi in pairwise(c_edges)],
-        "g_ticks": [{"value": float(e), "text": fmt.pt_num(e, 0)} for e in g_edges[::2]],
-        "c_ticks": [{"value": float(e), "text": fmt.pt_num(e, 1)} for e in c_edges[::2]],
+        "g_labels": [fmt.pt_range(lo, hi, "num", 1) for lo, hi in pairwise(g_edges)],
+        "c_labels": [fmt.pt_range(lo, hi, "num", 2) for lo, hi in pairwise(c_edges)],
+        "g_ticks": [{"value": float(e), "text": fmt.pt(e, "num", dec=0)} for e in g_edges[::2]],
+        "c_ticks": [{"value": float(e), "text": fmt.pt(e, "num", dec=1)} for e in c_edges[::2]],
         "cells": cells,
         "cap": {
             "rate": cap_rate,
             "count": cap_count,
             "rate_text": None
             if cap_rate is None
-            else fmt.pt_pct(cap_rate, 2 if cap_rate < SMALL_RATE else 1),
-            "count_text": None if cap_count is None else fmt.pt_int(cap_count),
-            "rate_zero_text": fmt.pt_pct(0, 0),
-            "count_zero_text": fmt.pt_int(0),
+            else fmt.pt(cap_rate, "pct"),
+            "count_text": None if cap_count is None else fmt.pt(cap_count, "count"),
+            "rate_zero_text": fmt.pt(0, "pct"),
+            "count_zero_text": fmt.pt(0, "count"),
         },
         "n_missing": num(grid.n_missing),
         "n_outside": num(grid.n_outside),
