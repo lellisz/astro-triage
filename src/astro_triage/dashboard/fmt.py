@@ -13,6 +13,7 @@ MINUS = "−"
 PP_SUFFIX = " p.p."
 _KINDS = ("pct", "pp", "level", "count", "coord", "num")
 _DEFAULT_DEC = {"pp": 2, "coord": 0, "num": 3}
+_FRACTION_KINDS = ("pct", "pp", "level")
 
 
 def pt_ci_label() -> str:
@@ -58,6 +59,10 @@ def _finite(x: float | None) -> float | None:
     return float(x)
 
 
+def _shown(x: float, kind: Kind) -> float:
+    return x * 100 if kind in _FRACTION_KINDS else x
+
+
 def _decimals(x: float, kind: Kind, dec: int | None) -> int:
     if dec is not None:
         if kind == "count":
@@ -66,9 +71,10 @@ def _decimals(x: float, kind: Kind, dec: int | None) -> int:
             raise ValueError(f"pt: dec deve ser >= 0, recebido {dec}")
         return dec
     if kind == "pct":
-        return 1 if x == 0 or abs(x) >= 1 else 2
+        v = _shown(x, kind)
+        return 1 if v == 0 or abs(v) >= 1 else 2
     if kind == "level":
-        v = round(x * 100, 2)
+        v = round(_shown(x, kind), 2)
         if v == round(v):
             return 0
         return 1 if v == round(v, 1) else 2
@@ -90,7 +96,7 @@ def _render(x: float, kind: Kind, d: int) -> str:
         n = round(x)
         body = f"{abs(n):,}".replace(",", ".")
         return f"{MINUS if n < 0 else ''}{body}"
-    v = x * 100 if kind == "level" else x
+    v = _shown(x, kind)
     # The handoff forbids "0,00%": a percentage that rounds to zero keeps one decimal.
     if kind == "pct" and _is_zero(v, d):
         d = min(d, 1)
@@ -110,14 +116,16 @@ def _render(x: float, kind: Kind, d: int) -> str:
 def pt(x: float | None, kind: Kind, *, dec: int | None = None) -> str:
     """Format one number for display in pt-BR; the single formatter of the redesign.
 
-    Input convention per ``kind`` (different from ``pt_pct`` and ``web_export.types``,
-    which take fractions and multiply by 100):
+    Input convention per ``kind``: the same units ``pt_pct``, ``web_export.types._format``
+    and ``figures.canvas.pt_pct`` already receive, so callers swap without rescaling.
 
-    - ``pct``: already in percent points (96.37 -> "96,4%"). 1 decimal when |x| >= 1 or
-      x == 0, 2 decimals when 0 < |x| < 1; a value that rounds to zero prints "0,0%".
-    - ``pp``: a difference already in percent points; explicit sign, U+2212 for minus,
-      " p.p." suffix, 2 decimals by default (as ``web_export.types.PP_DIGITS``); a value
-      that rounds to zero prints without sign.
+    - ``pct``: a fraction (0.9637 -> "96,4%"). 1 decimal when the percentage is >= 1 or
+      zero, 2 decimals when it is between 0 and 1 (0.009016 -> "0,90%"); a value that
+      rounds to zero prints "0,0%".
+    - ``pp``: a paired difference as a fraction, as the artifact delivers it to
+      ``types.est(kind="pp")`` (0.0014 -> "+0,14 p.p."); explicit sign, U+2212 for minus,
+      " p.p." suffix, 2 decimals by default (``types.PP_DIGITS``); a value that rounds to
+      zero prints without sign.
     - ``level``: a fraction (completeness, threshold); 0.80 -> "80%", with the fewest
       decimals (0 to 2) that keep the value.
     - ``count``: rounded to an integer, "." as thousands separator; ``dec`` is refused.
@@ -147,7 +155,7 @@ def pt_range(
     """Interval "a a b" (no hyphen), both ends with the same number of decimals.
 
     The decimals come from ``dec`` if given, else from the point estimate ``point``
-    (decision D-13, so "0,88% a 1,05%" around a point of 1,0% prints "0,9% a 1,1%"),
+    (decision D-13: ends 0.0088 and 0.0105 around a point of 0.010 print "0,9% a 1,1%"),
     else from the end that needs more of them. Any missing end gives "n/a".
     """
     if kind not in _KINDS:
