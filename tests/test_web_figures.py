@@ -361,7 +361,8 @@ def _source_values(p: dict[str, dict]) -> dict[str, list[str]]:
         "galaxia-erros": [r["n"]["text"] for r in ga["error_rows"]],
         "dsc-diferencas": [o["technical"]["dsc"]["n_rows"]["text"]]
         + [d["est"]["text"] for d in o["technical"]["dsc"]["paired_diffs"] if _rep(d["est"])],
-        "decisao-diferencas": [_pt(gr["d"] * 100, 2, sign=True) + " p.p." for gr in c["grid"]],
+        "decisao-diferencas": [_pt(gr["d"] * 100, 2, sign=True).replace("-", "−") + " p.p."
+                               for gr in c["grid"]],
         "ganho-lgbm-full": [i["gain"]["text"] for i in models["lgbm-full"]["importance"]],
         "ganho-lgbm-noind": [i["gain"]["text"] for i in models["lgbm-noind"]["importance"]],
         "pureza-sistemas": [_pt(r["median"] * 100, 2) + "%" for r in c["purity"]],

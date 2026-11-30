@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
+from astro_triage.dashboard.fmt import pt, pt_range
 from astro_triage.web_export.figures import FigureError
 from astro_triage.web_export.figures.canvas import (
     ACCENT,
@@ -22,7 +23,6 @@ from astro_triage.web_export.figures.canvas import (
     nice_ticks,
     place_labels,
     pt_dec,
-    pt_int,
     pt_pct,
     tw,
     wrap,
@@ -178,13 +178,13 @@ def calibration(p: Pages) -> Figure:
     cv.y = rb + 48
     ns = [b["n"]["value"] for b in cal["series"][0]["bins"] if b["n"]["value"] is not None]
     cv.notes([
-        f"n = {pt_int(min(ns))} a {pt_int(max(ns))} objetos por faixa" if ns else "Nenhuma faixa com n",
-        f"{cal['n_bins']} faixas" + (f" · total {pt_int(sum(ns))} objetos no teste" if ns else ""),
+        f"n = {pt(min(ns), 'count')} a {pt(max(ns), 'count')} objetos por faixa" if ns else "Nenhuma faixa com n",
+        f"{cal['n_bins']} faixas" + (f" · total {pt(sum(ns), 'count')} objetos no teste" if ns else ""),
         "Barras: IC 95% · valor: prevista / observada",
         "Tracejado fino: pontos antes do ajuste de temperatura",
         "Painel de baixo: a mesma curva menos a diagonal; acima de zero, a classe sai mais do que o previsto",
     ])
-    cv.source(g["model_label"], rel, f"Piso de {pt_int(g['floor'])} objetos por faixa")
+    cv.source(g["model_label"], rel, f"Piso de {pt(g['floor'], 'count')} objetos por faixa")
     return _done(cv, sub, "; ".join(marks), rel)
 
 
@@ -269,12 +269,12 @@ def _rate(p: Pages, fid: str, title: str, sub: str, series: list[dict[str, Any]]
     cv.y = base + lab_h + 24
     ns = [r["n"]["value"] for s in series for r in s["rows"] if rep(r)]
     cv.notes([
-        f"n por faixa com valor: {pt_int(min(ns))} a {pt_int(max(ns))} objetos" if ns
+        f"n por faixa com valor: {pt(min(ns), 'count')} a {pt(max(ns), 'count')} objetos" if ns
         else "Nenhuma faixa acima do piso: sem taxa nesta figura",
         "Barras verticais: IC 95% · linha interrompida: faixa abaixo do piso (n/a)",
         *extra,
     ])
-    cv.source(g["model_label"], rel, f"Piso de {pt_int(g['floor'])} objetos por faixa")
+    cv.source(g["model_label"], rel, f"Piso de {pt(g['floor'], 'count')} objetos por faixa")
     desc = "; ".join(
         f"{s['label']}: " + ", ".join(
             f"{r['label']} {r['rate']['text']}" + ("" if simple else f" ({_ci(r['rate']['ci_text'])})")
@@ -354,9 +354,9 @@ def confusion(p: Pages) -> Figure:
     cv.notes([
         "Linha: classe verdadeira, soma 100% · célula: fração, n e IC 95%",
         "Contorno: diagonal (acertos) · tom de cinza proporcional à fração",
-        f"Total: {pt_int(total)} objetos no teste",
+        f"Total: {pt(total, 'count')} objetos no teste",
     ])
-    cv.source(g["model_label"], rel, f"Célula com menos de {pt_int(g['floor'])} objetos: n/a")
+    cv.source(g["model_label"], rel, f"Célula com menos de {pt(g['floor'], 'count')} objetos: n/a")
     return _done(cv, sub, "; ".join(desc), rel)
 
 
@@ -459,13 +459,13 @@ def cmd_map(p: Pages) -> Figure:
     cv.y = yb
     ns = [c["n"]["value"] for c in rep]
     cv.notes([
-        f"n por célula com valor: {pt_int(min(ns))} a {pt_int(max(ns))} objetos ({len(rep)} células)" if ns
+        f"n por célula com valor: {pt(min(ns), 'count')} a {pt(max(ns), 'count')} objetos ({len(rep)} células)" if ns
         else "Nenhuma célula com valor",
-        (f"Fora da área do diagrama: {out['text']} objetos ({pt_pct(out['value'] / n_test, 1)} do teste), "
+        (f"Fora da área do diagrama: {out['text']} objetos ({pt(out['value'] / n_test, 'pct', dec=1)} do teste), "
         "sem taxa nesta figura"),
         cmd["note"],
     ])
-    cv.source(g["model_label"], rel, f"Piso de {pt_int(g['floor'])} objetos por célula")
+    cv.source(g["model_label"], rel, f"Piso de {pt(g['floor'], 'count')} objetos por célula")
     return _done(cv, sub, desc, rel)
 
 
@@ -533,7 +533,7 @@ def _quasar(pick: str, fid: str, title: str, axis: str) -> Callable[[Pages], Fig
         _hbars(cv, bars, 1.0, axis)
         cv.notes([
             f"n = {o['technical']['data_box']['n_test']['text']} objetos no teste",
-            f"Traço sobre a barra: IC 95% (bootstrap, {pt_int(meta['n_boot'])} reamostragens)",
+            f"Traço sobre a barra: IC 95% (bootstrap, {pt(meta['n_boot'], 'count')} reamostragens)",
             f"Contorno: estado padrão ({st[(ds['rule'], ds['prior'])]}) · barra tracejada: parcial",
         ])
         cv.source(g["model_label"], rel, None)
@@ -683,10 +683,6 @@ def dsc_diffs(p: Pages) -> Figure:
     return _done(cv, sub, desc, rel)
 
 
-def _pp(v: float, d: int = 2) -> str:
-    return pt_dec(v * 100, d, sign=True)
-
-
 def decision_diffs(p: Pages) -> Figure:
     c, rel = p["compare"], p["meta"]["release"]
     sub = c["fixed_point"]["text"]
@@ -698,15 +694,16 @@ def decision_diffs(p: Pages) -> Figure:
         cv.text(M, cv.y, f"{cls_label} · escala própria", "nm")
         rows = [
             _Row(f"{gr['net']} − LightGBM · {gr['word']}", gr["lo"] * 100, gr["hi"] * 100, gr["d"] * 100,
-                 f"{_pp(gr['d'])} p.p.", f"{_pp(gr['lo'])} a {_pp(gr['hi'])}", band=gr["delta"] * 100)
+                 pt(gr["d"], "pp"), pt_range(gr["lo"], gr["hi"], "pp", point=gr["d"]), band=gr["delta"] * 100)
             for gr in cells
         ]
         _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de pureza (p.p.)", zero=True)
         cv.y += 4
-        cv.text(M, cv.y + 22, f"Faixa cinza: ±δ = {pt_dec(cells[0]['delta'] * 100, 2)} p.p.", "n")
+        cv.text(M, cv.y + 22, f"Faixa cinza: ±δ = {pt(cells[0]['delta'] * 100, 'num', dec=2)} p.p.", "n")
         cv.y += 22
-        desc += [f"{gr['net']} − LightGBM, {cls_label}: {_pp(gr['d'])} p.p. (IC 95% {_pp(gr['lo'])} a "
-                 f"{_pp(gr['hi'])}), δ {pt_dec(gr['delta'] * 100, 2)} p.p., {gr['word']}" for gr in cells]
+        desc += [f"{gr['net']} − LightGBM, {cls_label}: {pt(gr['d'], 'pp')} (IC 95% "
+                 f"{pt_range(gr['lo'], gr['hi'], 'pp', point=gr['d'])}), "
+                 f"δ {pt(gr['delta'] * 100, 'num', dec=2)} p.p., {gr['word']}" for gr in cells]
     metric = next((ln for ln in c["rule_lines"] if ln.startswith("Métrica")), None)
     cv.notes([
         "Traço horizontal: IC 95% · traço vertical: diferença D · tracejado: zero",
@@ -744,7 +741,7 @@ def _importance(index: int) -> Callable[[Pages], Figure]:
         cv.text(M + pw / 2, bottom + 46, "Ganho (% do ganho total)", "s", "middle")
         cv.y = bottom + 46
         cv.notes([
-            f"{len(imp)} maiores de {m['n_features']} atributos · melhor iteração {pt_int(m['best_iteration'])}",
+            f"{len(imp)} maiores de {m['n_features']} atributos · melhor iteração {pt(m['best_iteration'], 'count')}",
             "Sem IC: ganho do modelo treinado, não é estimativa amostral",
             f"Temperatura de calibração: {m['temperature']['text']}",
         ])
@@ -762,7 +759,7 @@ def purity_range(p: Pages) -> Figure:
     cv = Canvas("pureza-sistemas", "Pureza absoluta por sistema, no ponto fixo", sub)
     rows = [
         _Row(r["label"] + (" · referência" if r["reference"] else ""), r["low"], r["high"], r["median"],
-             pt_pct(r["median"], 2), f"{pt_pct(r['low'], 2)} a {pt_pct(r['high'], 2)}", bold=r["reference"])
+             pt(r["median"], "pct", dec=2), pt_range(r["low"], r["high"], "pct", dec=2), bold=r["reference"])
         for r in pur
     ]
     _intervals(cv, rows, lambda v, d: pt_pct(v, max(d - 2, 0)),
@@ -782,7 +779,7 @@ def purity_simple(p: Pages) -> Figure:
     cv = Canvas("pureza-sistemas-simples", "Modelo clássico vs redes neurais: acerto em quasares", "",
                 simple=True)
     # Same median text as the technical figure; bars start at zero, so no "axis does not start at zero" note.
-    bars = [_Bar(r["label"], {"point": r["median"], "lo": None, "hi": None, "text": pt_pct(r["median"], 2),
+    bars = [_Bar(r["label"], {"point": r["median"], "lo": None, "hi": None, "text": pt(r["median"], "pct", dec=2),
                               "ci_text": ""}) for r in pur]
     _hbars(cv, bars, 1.0, "Acerto em quasares (%)", simple=True)
     return _done(cv, "", "; ".join(f"{b.name}: {b.est['text']}" for b in bars), rel)
