@@ -1,243 +1,186 @@
 # astro-triage
 
-[![CI](https://github.com/lellisz/astro-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/lellisz/astro-triage/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+Classificação de fontes do **Gaia DR3** em **estrela, galáxia ou quasar**, com rótulos
+espectroscópicos do **SDSS**, e um dashboard estático que mostra os resultados.
 
-[English](#english) | [Português](#português)
+> **Status: dashboard local para portfólio; hospedagem futura.** O site roda na sua máquina a
+> partir de um export estático. Não há versão publicada.
 
-## English
+> **Todo número deste projeto é PROVISÓRIO.** Os motivos:
+> 1. várias células ficam abaixo do piso de relato (poucos objetos para uma taxa confiável) e
+>    aparecem como n/a;
+> 2. a [ADR 0006](docs/adr/0006-deep-learning-tabular-comparison.md), o protocolo da comparação
+>    com deep learning, ainda está em proposta: o congelamento da validação existe e o teste foi
+>    aberto uma vez, mas a aceitação está aberta.
+>
+> Por isso este README não traz métricas. Os valores estão no dashboard, sempre com o selo
+> PROVISÓRIO.
 
-### What it is
-astro-triage classifies Gaia DR3 sources as STAR, GALAXY or QSO, using SDSS spectroscopic labels.
-The main model is LightGBM with calibration, evaluated against the Gaia DSC classifier as baseline.
-It also compares LightGBM with two deep-learning models, an MLP and an FT-Transformer.
-A static website (`web/`) presents the results.
+![Visão geral do dashboard no modo simples: a pergunta central, a resposta, os cartões de acerto e de pureza de quasar e o mapa do céu em miniatura](docs/img/01-visao-geral.png)
 
-> **Do neural networks beat LightGBM on this task? "No detectable difference."**
-> No network (MLP, FT-Transformer) beat LightGBM with this sample. With this sample we also cannot claim they match it: what we have is lack of statistical power, not equality.
+## A pergunta
 
-**Why accuracy misleads.** Under the "as delivered" rule, overall accuracy is 96.4%, yet only 1.6% of the objects the model calls quasars really are quasars (95% CI from 1.5% to 1.7%). Quasar completeness is 95.8%. The test set has 292,556 objects. These numbers come from the `full_v0` release and are PROVISIONAL.
+Um classificador com acerto geral alto pode ser ruim justamente na classe rara. Entre as fontes do
+Gaia, quasares são poucos; um modelo pode acertar quase tudo e, ainda assim, quase nada do que ele
+chama de quasar ser quasar de fato. O projeto responde a duas perguntas:
 
-![Overview page of the site: the headline "Sem diferença detectável", the PROVISIONAL seal, cards with overall accuracy 96.4% and quasar purity 1.6%, and the test-set size of 292,556 objects](docs/img/01-visao-geral.jpg)
-*Overview page: the central answer and the accuracy versus quasar purity contrast.*
+1. **Quão confiável é a classificação estrela/galáxia/quasar**, olhando pureza e completude por
+   classe, região do céu e prior de quasar, e não só o acerto geral?
+2. **Redes neurais superam o LightGBM** nessa tarefa tabular, com o mesmo sinal de entrada e um
+   protocolo pré-registrado?
 
-### Status and limitations
-**All metrics are PROVISIONAL.**
-- Some cells are below the reporting floor (at least 100 objects in at least 20 sky pixels per class) and are marked n/a. ADR 0006 (deep-learning comparison protocol) is still Proposed.
-- The labels come from SDSS and carry the selection bias of the crossmatch with Gaia: the match rate is 91.1% for STAR, 65.7% for QSO and 31.1% for GALAXY.
-- Part of Gaia DSC was trained on SDSS objects, so scoring it on SDSS labels is partly circular (ADR 0002).
-- The population has no magnitude cut (see the ADR 0001 amendment).
+## Dados
 
-### Project status
-- Phase 1 (LightGBM on the `full_v0` dataset, evaluation vs Gaia DSC): done, provisional.
-- Layer 2 (Nemotron via NVIDIA API): closed without test evaluation (ADR 0005, Amendment 2).
-- Deep-learning comparison (MLP and FT-Transformer vs LightGBM): executed once on the test set under the ADR 0006 protocol; results are aggregates only, provisional, and the test must not be opened again without a new ADR.
-- Website (`web/`, Next.js reading JSON exported by Python): 5 pages (Overview, Sky map, Galaxies, Comparison with DL, Method), each with a "technical mode" toggle. ADR 0008 is Proposed and becomes Accepted before the first public deploy. The site shows only aggregates exported by `python -m astro_triage.web_export`, never per-object data. It replaces the old Streamlit dashboard.
+- **Gaia DR3**: fotometria e astrometria das fontes (a entrada do modelo).
+- **SDSS**: classes espectroscópicas usadas como rótulo, obtidas por cruzamento de posição com o
+  Gaia ([ADR 0002](docs/adr/0002-labels-and-circularity.md),
+  [ADR 0004](docs/adr/0004-no-login-data-path.md)).
+- A população não tem corte de magnitude (emenda da
+  [ADR 0001](docs/adr/0001-storage.md)).
+- A divisão treino/validação/teste é por região do céu
+  ([ADR 0003](docs/adr/0003-split-and-priors.md)), para que vizinhos no céu não vazem entre os
+  conjuntos.
 
-### Site gallery
-Screenshots of the site, one per page. The interface text is in Portuguese. Every figure shown is PROVISIONAL.
+**Nenhum dado bruto está no repositório.** Ele guarda só código, testes e documentação; os termos
+de uso dos dados estão em [`manifests/README.md`](manifests/README.md). Os rótulos do SDSS
+carregam o viés de seleção do cruzamento, e parte do Gaia DSC foi treinada com objetos do SDSS,
+o que torna a comparação com ele parcialmente circular (ADR 0002).
 
-![Sky map page: Mollweide map of 597 test-set sky regions in grey, with hollow rings for regions below the reporting floor, and a switch between error rate and object count](docs/img/02-mapa-do-ceu.jpg)
-*Sky map: where the model errs, region by region; hollow rings mark regions with too few objects to report.*
+## Método
 
-![Galaxies page: galaxy purity and completeness across the quasar priors P1, P2 and P3, for the "as delivered" and "prior-adjusted" rules, with 95% intervals](docs/img/03-galaxias.jpg)
-*Galaxies: purity and completeness under different quasar priors.*
+- **Modelo principal**: LightGBM com calibração de probabilidade, avaliado em duas regras de
+  decisão ("como entregue" e "ajustada ao prior") e em três priors de quasar.
+- **Baseline**: o classificador do próprio Gaia, o **Gaia DSC**.
+- **Comparação com deep learning**: um **MLP** e um **FT-Transformer** treinados com o mesmo sinal
+  tabular, várias sementes, comparados ao LightGBM com intervalos de confiança por bootstrap e
+  regra de veredito pré-registrada ([ADR 0006](docs/adr/0006-deep-learning-tabular-comparison.md),
+  [ADR 0007](docs/adr/0007-deterministic-reexecution-of-dl-test-evaluation.md)). Quando o
+  intervalo não exclui zero, o veredito é "sem diferença detectável": falta de poder estatístico,
+  não igualdade.
+- **Camada 2** (modelo de linguagem via API da NVIDIA): encerrada só com o piloto de validação, sem
+  avaliação em teste ([ADR 0005](docs/adr/0005-layer2-nemotron-nvidia-api.md)).
 
-![Comparison with DL page: the result box, then cards for LightGBM (reference), MLP and FT-Transformer with quasar purity over 5 seeds and the verdict of each pair](docs/img/04-comparacao.jpg)
-*Comparison with DL: each network against LightGBM, with the verdict "no detectable difference".*
+![Comparação com DL no modo técnico: cartões do LightGBM, do MLP e do FT-Transformer e a tabela de veredito por classe com intervalos de confiança](docs/img/03-comparacao-dl-tecnico.png)
 
-![Method page: how the experiment was done, experiment numbers (test objects, sky regions, reporting floor, bootstrap repetitions) and the class mix of the test set](docs/img/05-metodo.jpg)
-*Method: how the experiment was built and its main numbers.*
+## O dashboard
 
-![Overview page with technical mode on, showing the same headline and the quasar purity and completeness sentence with confidence intervals](docs/img/06-modo-tecnico.jpg)
-*Technical mode: the same page with the extra detail for readers who want to check the numbers.*
+Site estático em Next.js (`web/`), alimentado por JSON e figuras SVG (matplotlib) que o exportador
+Python `astro_triage.web_export` gera a partir dos dados locais. O site só mostra agregados, nunca
+dado por objeto ([ADR 0008](docs/adr/0008-web-frontend-nextjs-static-json.md)).
 
-### How to run
-The repository has code, tests and documentation only. **The raw data are not in the repository**: exporting the numbers needs the local data folder. The tests do not need the data (43 of them are skipped without it).
+Páginas: **Visão geral**, **Mapa do céu**, **Galáxias**, **Comparação com DL**, **Gráficos**,
+**Método** e **Glossário**. Cada página tem dois modos:
 
-Requirements: Python 3.12 (the pinned versions in `requirements.txt` were smoke-tested on CPython 3.12.5) and, to build the site, Node.js 20.9 or newer (`engines` in `web/package.json`). There is no `pyproject.toml`; dependencies are in `requirements.txt` (`requirements-dl.txt` adds `torch` for the deep-learning comparison and is not needed for the site).
+- **modo simples** (padrão): linguagem direta, sem jargão;
+- **modo técnico**: intervalos de confiança, tabelas e notas de método. Ligue pela caixa
+  "Modo técnico" no topo ou acrescente `?tecnico=1` ao endereço.
 
-**1. Create the environment and install the dependencies**
+![Mapa do céu no modo simples: mapa Mollweide das regiões do teste, com a taxa de erro em escala de cinza e anéis vazios nas regiões abaixo do piso](docs/img/02-mapa-do-ceu.png)
 
-PowerShell (Windows):
+## Como rodar o dashboard localmente
+
+Os comandos abaixo foram executados no Windows, em PowerShell, a partir da raiz do repositório.
+
+Requisitos: Python 3.12 (as versões de `requirements.txt` foram fixadas no CPython 3.12.5) e
+Node.js 20.9 ou mais novo (`engines` em `web/package.json`). Para exportar os números você precisa
+da pasta de dados local com a release `full_v0` (`<raiz dos dados>\interim\full_v0\`), que não
+vem com o repositório.
+
+**1. Ambiente Python**
+
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-bash (Linux/macOS/Git Bash):
-```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
-(In Git Bash on Windows, use `.venv/Scripts/python.exe` instead.)
+**2. Exportar os dados do site**
 
-**2. Point to the data (only if needed)**
+A raiz dos dados é a pasta `data\` na raiz do repositório. Se os seus dados estão em outro lugar,
+aponte `ASTRO_DATA_ROOT` para ela (a exportação só lê essa pasta). O pacote fica em `src\`, então
+defina `PYTHONPATH`:
 
-The export reads `<data root>/interim/<release>/`; the release is `full_v0`. The data root is the `ASTRO_DATA_ROOT` environment variable when set, otherwise the `data/` folder at the repository root. Set it only if your data live elsewhere:
-
-PowerShell:
 ```powershell
-$env:ASTRO_DATA_ROOT = "D:\path\to\data"
-```
-
-bash:
-```bash
-export ASTRO_DATA_ROOT=/path/to/data
-```
-
-**3. Run the tests**
-
-PowerShell:
-```powershell
-.venv\Scripts\python.exe -m pytest -q
-```
-
-bash:
-```bash
-.venv/bin/python -m pytest -q
-```
-
-**4. Export the numbers and build the site**
-
-PowerShell:
-```powershell
+$env:ASTRO_DATA_ROOT = "D:\caminho\para\data"   # só se os dados não estiverem em .\data
+$env:PYTHONPATH = "src"
 .venv\Scripts\python.exe -m astro_triage.web_export --release full_v0 --out web\data
-cd web
-$env:ASTRO_RELEASE = "full_v0"; $env:ASTRO_WEB_DATA = "$PWD\data"
-npm ci; npm run build
 ```
 
-The export writes only aggregates, to `<out>/<release>` (here `web\data\full_v0`). The build needs `ASTRO_RELEASE` to name that release and `ASTRO_WEB_DATA` to point to the `data` folder. The static site lands in `web/out/`.
+A saída fica em `web\data\full_v0\` (JSON e `figures\`). Essa pasta é ignorada pelo git.
 
-**5. View it locally**
+**3. Instalar e gerar o site estático**
+
+```powershell
+cd web
+npm ci
+$env:ASTRO_RELEASE = "full_v0"; $env:ASTRO_WEB_DATA = "$PWD\data"
+npm run build
+```
+
+`ASTRO_RELEASE` nomeia a release exportada e `ASTRO_WEB_DATA` aponta para a pasta que a contém.
+O site sai em `web\out\`.
+
+**4. Servir e abrir**
 
 ```powershell
 cd ..
-.venv\Scripts\python.exe -m http.server 3100 --directory web\out
-```
-Then open `http://localhost:3100`. See `docs/adr/0008-web-frontend-nextjs-static-json.md` for the design decision.
-
-### Data policy
-- No raw data in the repository; terms are in `manifests/README.md`.
-- Gaia data licence: CC BY-NC 3.0 IGO.
-- Citations are pending verification (see `manifests/README.md`).
-- The repository is public and holds code, tests and documentation only; the data are not redistributed here.
-
-## Português
-
-### O que é
-O astro-triage classifica fontes do Gaia DR3 como STAR, GALAXY ou QSO, usando rótulos espectroscópicos do SDSS.
-O modelo principal é o LightGBM com calibração, avaliado contra o classificador Gaia DSC como baseline.
-Também compara o LightGBM com dois modelos de deep learning, um MLP e um FT-Transformer.
-Um site estático (`web/`) apresenta os resultados.
-
-> **As redes neurais superam o LightGBM nesta tarefa? "Sem diferença detectável."**
-> Nenhuma rede (MLP, FT-Transformer) superou o LightGBM com esta amostra. Com esta amostra também não dá para afirmar que elas igualam o LightGBM: o que há é falta de poder estatístico, não igualdade.
-
-**Por que o acerto engana.** Na regra "como entregue", o acerto geral é 96,4%, mas só 1,6% dos objetos que o modelo chama de quasar são quasares (IC de 95% de 1,5% a 1,7%). A completude de quasar é 95,8%. O conjunto de teste tem 292.556 objetos. Esses números vêm da release `full_v0` e são PROVISÓRIOS.
-
-![Página Visão geral do site: a manchete "Sem diferença detectável", o selo PROVISÓRIO, cartões com acerto geral 96,4% e pureza de quasar 1,6%, e o tamanho do teste, 292.556 objetos](docs/img/01-visao-geral.jpg)
-*Página Visão geral: a resposta central e o contraste entre acerto e pureza de quasar.*
-
-### Status e limitações
-**Todas as métricas são PROVISÓRIAS.**
-- Algumas células ficam abaixo do piso de reporte (mínimo de 100 objetos em 20 pixels do céu por classe) e aparecem marcadas como n/a. A ADR 0006 (protocolo de comparação com deep learning) ainda está Proposed.
-- Os rótulos vêm do SDSS e carregam o viés de seleção do cruzamento com o Gaia: a taxa de match é 91,1% para STAR, 65,7% para QSO e 31,1% para GALAXY.
-- Parte do Gaia DSC foi treinada com objetos do SDSS, então avaliá-lo com rótulos do SDSS é parcialmente circular (ADR 0002).
-- A população não tem corte de magnitude (ver a emenda da ADR 0001).
-
-### Estado do projeto
-- Fase 1 (LightGBM no dataset `full_v0`, avaliação vs Gaia DSC): concluída, provisória.
-- Camada 2 (Nemotron via API NVIDIA): encerrada sem avaliação em teste (ADR 0005, Emenda 2).
-- Comparação com deep learning (MLP e FT-Transformer vs LightGBM): executada uma vez no teste pelo protocolo da ADR 0006; resultados só em agregados, provisórios, e o teste não pode ser aberto de novo sem uma nova ADR.
-- Site (`web/`, Next.js lendo JSON exportado pelo Python): 5 páginas (Visão geral, Mapa do céu, Galáxias, Comparação com DL, Método), cada uma com o "Modo técnico". A ADR 0008 está Proposed e passa a Accepted antes do primeiro deploy público. O site mostra só agregados exportados por `python -m astro_triage.web_export`, nunca dado por objeto. Ele substitui o antigo dashboard em Streamlit.
-
-### Galeria do site
-Capturas de tela do site, uma por página. O texto da interface é em português. Todo valor mostrado é PROVISÓRIO.
-
-![Página Mapa do céu: mapa Mollweide com 597 regiões do céu do teste em tons de cinza, anéis vazados para regiões abaixo do piso de reporte, e uma chave entre taxa de erro e quantidade de objetos](docs/img/02-mapa-do-ceu.jpg)
-*Mapa do céu: onde o modelo erra, região por região; anéis vazados marcam regiões com poucos objetos para reportar.*
-
-![Página Galáxias: pureza e completude de galáxias nos priors de quasar P1, P2 e P3, nas regras "como entregue" e "ajustada ao prior", com intervalos de 95%](docs/img/03-galaxias.jpg)
-*Galáxias: pureza e completude com diferentes priors de quasar.*
-
-![Página Comparação com DL: caixa de resultado e cartões do LightGBM (referência), do MLP e do FT-Transformer com a pureza de quasar em 5 sementes e o veredito de cada par](docs/img/04-comparacao.jpg)
-*Comparação com DL: cada rede contra o LightGBM, com o veredito "sem diferença detectável".*
-
-![Página Método: como o experimento foi feito, números do experimento (objetos de teste, regiões do céu, piso de reporte, repetições do bootstrap) e a mistura de classes do teste](docs/img/05-metodo.jpg)
-*Método: como o experimento foi montado e seus números principais.*
-
-![Página Visão geral com o Modo técnico ligado, mostrando a mesma manchete e a frase de pureza e completude de quasar com intervalos de confiança](docs/img/06-modo-tecnico.jpg)
-*Modo técnico: a mesma página com mais detalhe, para quem quer conferir os números.*
-
-### Como executar
-O repositório tem só código, testes e documentação. **Os dados brutos não estão no repositório**: exportar os números exige a pasta de dados local. Os testes não precisam dos dados (43 deles são pulados sem eles).
-
-Requisitos: Python 3.12 (as versões fixadas em `requirements.txt` foram testadas no CPython 3.12.5) e, para gerar o site, Node.js 20.9 ou superior (`engines` em `web/package.json`). Não há `pyproject.toml`; as dependências estão em `requirements.txt` (`requirements-dl.txt` acrescenta o `torch` da comparação com deep learning e não é necessário para o site).
-
-**1. Criar o ambiente e instalar as dependências**
-
-PowerShell (Windows):
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m http.server 3100 --bind 127.0.0.1 --directory web\out
 ```
 
-bash (Linux/macOS/Git Bash):
-```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-```
-(No Git Bash do Windows, use `.venv/Scripts/python.exe`.)
+Abra `http://127.0.0.1:3100/` (modo simples) ou `http://127.0.0.1:3100/?tecnico=1` (modo
+técnico). Para parar o servidor, `Ctrl+C`.
 
-**2. Apontar para os dados (só se precisar)**
+## Testes e lint
 
-A exportação lê `<raiz dos dados>/interim/<release>/`; a release é `full_v0`. A raiz dos dados é a variável de ambiente `ASTRO_DATA_ROOT`, quando definida, ou a pasta `data/` na raiz do repositório. Defina a variável só se os dados estiverem em outro lugar:
+Python, na raiz (os testes não precisam da pasta de dados; os que dependem dela são pulados):
 
-PowerShell:
-```powershell
-$env:ASTRO_DATA_ROOT = "D:\caminho\para\data"
-```
-
-bash:
-```bash
-export ASTRO_DATA_ROOT=/caminho/para/data
-```
-
-**3. Rodar os testes**
-
-PowerShell:
 ```powershell
 .venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m ruff check .
 ```
 
-bash:
-```bash
-.venv/bin/python -m pytest -q
-```
+Alguns testes da comparação com deep learning dependem do `torch`, que não está em
+`requirements.txt`: sem ele, eles falham. O CI instala `requirements-dl.txt` (que inclui o
+`torch` de CPU); veja `.github/workflows/ci.yml`.
 
-**4. Exportar os números e gerar o site**
+Site, em `web\`. Os testes leem o build feito com a fixture sintética, então gere esse build antes:
 
-PowerShell:
 ```powershell
-.venv\Scripts\python.exe -m astro_triage.web_export --release full_v0 --out web\data
 cd web
-$env:ASTRO_RELEASE = "full_v0"; $env:ASTRO_WEB_DATA = "$PWD\data"
-npm ci; npm run build
+npm run lint
+npm run typecheck
+$env:ASTRO_RELEASE = "fixture_v0"; $env:ASTRO_WEB_DATA = "test/fixtures"
+npm run build
+npm test
 ```
 
-A exportação grava só agregados, em `<out>/<release>` (aqui `web\data\full_v0`). O build precisa de `ASTRO_RELEASE` com o nome dessa release e de `ASTRO_WEB_DATA` apontando para a pasta `data`. O site estático fica em `web/out/`.
+Não rode o pytest e o build do site ao mesmo tempo.
 
-**5. Ver localmente**
+## Estrutura do repositório
 
-```powershell
-cd ..
-.venv\Scripts\python.exe -m http.server 3100 --directory web\out
-```
-Depois abra `http://localhost:3100`. Veja `docs/adr/0008-web-frontend-nextjs-static-json.md` para a decisão de projeto.
+| Pasta | Conteúdo |
+|---|---|
+| `src/astro_triage/` | pacote Python: ingestão, rótulos, dataset, divisão do céu, modelos, avaliação, dashboard e `web_export` |
+| `scripts/` | linhas de comando do pipeline (montar dataset, treinar, avaliar, cruzar catálogos) |
+| `queries/` | consultas ADQL usadas na obtenção dos dados |
+| `manifests/` | manifestos e termos de uso dos dados |
+| `tests/` | testes do Python (pytest) |
+| `web/` | site estático em Next.js; testes em `web/test/` (vitest) |
+| `docs/adr/` | decisões de arquitetura (ADR 0001 a 0008) |
+| `docs/specs/`, `docs/results/`, `docs/research/` | especificações, manifesto de resultados e pesquisas de apoio |
+| `kaggle/` | código dos treinos de deep learning rodados no Kaggle (sem dados) |
 
-### Política de dados
-- Nenhum dado bruto no repositório; os termos estão em `manifests/README.md`.
-- Licença dos dados Gaia: CC BY-NC 3.0 IGO.
-- Citações pendentes de verificação (ver `manifests/README.md`).
-- O repositório é público e contém só código, testes e documentação; os dados não são redistribuídos aqui.
+As decisões de projeto estão em [`docs/adr/`](docs/adr/):
+[0001 armazenamento](docs/adr/0001-storage.md) ·
+[0002 rótulos e circularidade](docs/adr/0002-labels-and-circularity.md) ·
+[0003 divisão do céu e priors](docs/adr/0003-split-and-priors.md) ·
+[0004 caminho dos dados sem login](docs/adr/0004-no-login-data-path.md) ·
+[0005 camada 2](docs/adr/0005-layer2-nemotron-nvidia-api.md) ·
+[0006 comparação com deep learning](docs/adr/0006-deep-learning-tabular-comparison.md) ·
+[0007 reexecução determinística](docs/adr/0007-deterministic-reexecution-of-dl-test-evaluation.md) ·
+[0008 front end estático](docs/adr/0008-web-frontend-nextjs-static-json.md).
+
+## Licença
+
+Código sob a licença MIT ([LICENSE](LICENSE)). Os dados do Gaia seguem a licença CC BY-NC 3.0 IGO
+e não são redistribuídos aqui; termos e citações (parte ainda pendente de verificação) estão em
+[`manifests/README.md`](manifests/README.md).
