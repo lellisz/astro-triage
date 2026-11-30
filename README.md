@@ -153,6 +153,9 @@ npm run build
 npm test
 ```
 
+Esse build sobrescreve `web\out` com os dados sintéticos. Para voltar a ver o dashboard com
+os dados reais, refaça o build do passo 3 antes de servir.
+
 Não rode o pytest e o build do site ao mesmo tempo.
 
 ## Estrutura do repositório
