@@ -366,6 +366,7 @@ export const graficosLabels = {
   errorY: "Taxa de erro",
   confusionTitle: "Matriz de confusão",
   confusionCaption: "Classe verdadeira por classe prevista, com a fração de cada linha",
+  confusionDetailsCaption: "Números da matriz de confusão, célula por célula",
   confusionTrue: "Classe verdadeira",
   confusionPred: "Classe prevista",
   confusionNPrefix: "n = ",

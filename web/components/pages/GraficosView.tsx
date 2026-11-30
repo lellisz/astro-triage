@@ -174,7 +174,7 @@ function Confusion({ g, tech }: { g: Graficos; tech: boolean }) {
         belowFloorReason={L.confusionBelowFloor}
       />
       <Numbers>
-        <DataTable caption={L.confusionCaption} columns={columns} rows={rows} />
+        <DataTable caption={L.confusionDetailsCaption} columns={columns} rows={rows} />
       </Numbers>
     </Panel>
   );

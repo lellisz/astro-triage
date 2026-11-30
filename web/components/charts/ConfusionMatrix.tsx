@@ -21,6 +21,8 @@ export function ConfusionMatrix({ id, caption, confusion, trueLabel, predLabel, 
     <div className={styles.tableWrap}>
       <table id={id} className={styles.matrix}>
         <caption>{caption}</caption>
+        <colgroup />
+        <colgroup span={classes.length} />
         <thead>
           <tr>
             <td />
