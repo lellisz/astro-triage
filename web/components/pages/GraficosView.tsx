@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { CmdMap, cmdRange } from "@/components/charts/CmdMap";
 import { MplFigure } from "@/components/charts/MplFigure";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
+import { Details } from "@/components/kit/Details";
 import { Panel } from "@/components/kit/Panel";
 import { graficosLabels as L } from "@/content/labels";
 import { zFigureId } from "@/lib/figure-ids";
@@ -26,12 +27,7 @@ function Scroller({ label, children, narrow = false }: { label: string; children
 }
 
 function Numbers({ children }: { children: ReactNode }) {
-  return (
-    <details className={graficosStyles.numbers}>
-      <summary>{L.viewNumbers}</summary>
-      {children}
-    </details>
-  );
+  return <Details summary={L.viewNumbers} className={graficosStyles.numbers}>{children}</Details>;
 }
 
 function Legend({ items }: { items: string[] }) {

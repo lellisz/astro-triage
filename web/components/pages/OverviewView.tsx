@@ -85,6 +85,8 @@ function Body({ props, state }: { props: Props; state: UiState }) {
   const selected = meta.states.find((s) => s.rule === state.rule && s.prior === state.prior);
   const shortcuts = routes.filter((r) => r.href !== "/");
   const box = technical.data_box;
+  // Procedencia dos KPIs sem IC exibido: o n do teste, lido do JSON.
+  const testN = `${L.nTest}: ${box.n_test.text}`;
   const contextItems = [
     { label: L.nTest, text: box.n_test.text },
     { label: L.nPixels, text: box.n_pixels.text },
@@ -111,11 +113,11 @@ function Body({ props, state }: { props: Props; state: UiState }) {
         <div className={overviewStyles.main}>
           {row ? (
             <div className={overviewStyles.kpis}>
-              <Kpi label={L.purity} text={row.purity.text} ci={(state.tech && row.purity.ci_text) || undefined} />
+              <Kpi label={L.purity} text={row.purity.text} sub={(state.tech && row.purity.ci_text) || testN} />
               <Kpi
                 label={L.completeness}
                 text={row.completeness.text}
-                ci={(state.tech && row.completeness.ci_text) || undefined}
+                sub={(state.tech && row.completeness.ci_text) || testN}
               />
               <Kpi
                 label={L.accuracy}
@@ -124,6 +126,7 @@ function Body({ props, state }: { props: Props; state: UiState }) {
                     ? L.accuracyNA
                     : row.accuracy.text
                 }
+                sub={testN}
               />
             </div>
           ) : null}

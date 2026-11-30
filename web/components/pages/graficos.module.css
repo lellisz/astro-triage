@@ -60,16 +60,3 @@
 .numbers {
   margin-top: var(--space-3);
 }
-
-.numbers > summary {
-  display: flex;
-  align-items: center;
-  min-height: var(--target-min);
-  color: var(--text-strong);
-  cursor: pointer;
-}
-
-.numbers > summary:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-offset);
-}

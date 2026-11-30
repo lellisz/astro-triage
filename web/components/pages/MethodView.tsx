@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { Details } from "@/components/kit/Details";
 import { methodLabels as text } from "@/content/labels";
 import type { Meta, Method } from "@/lib/schema";
 import { readState } from "@/lib/ui-state";
@@ -15,10 +16,9 @@ type DisclosureProps = { id: string; title: string; open: boolean; children: Rea
 
 function Disclosure({ id, title, open, children }: DisclosureProps) {
   return (
-    <details className={styles.disclosure} open={open} id={id}>
-      <summary className={styles.summary}>{title}</summary>
-      <div className={styles.disclosureBody}>{children}</div>
-    </details>
+    <Details summary={title} open={open} id={id}>
+      {children}
+    </Details>
   );
 }
 
@@ -61,10 +61,9 @@ function Technical({ technical, open }: { technical: TechnicalMethod; open: bool
               <li key={`${i}-${item.text}`}>
                 {item.text}
                 {item.original !== item.text ? (
-                  <details className={styles.nested}>
-                    <summary className={styles.summary}>{text.original}</summary>
+                  <Details summary={text.original} className={styles.nested}>
                     <p className={styles.muted}>{item.original}</p>
-                  </details>
+                  </Details>
                 ) : null}
               </li>
             ))}

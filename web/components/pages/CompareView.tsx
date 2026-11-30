@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { MplFigure } from "@/components/charts/MplFigure";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
+import { Details } from "@/components/kit/Details";
 import { Panel } from "@/components/kit/Panel";
 import { Tabs, type TabItem } from "@/components/kit/Tabs";
 import { compareHref, compareLabels as L, overviewLabels } from "@/content/labels";
@@ -179,14 +180,13 @@ function Notes({ c }: { c: Ok }) {
         <li>{c.freeze_exists ? L.freezeYes : L.freezeNo}</li>
       </ul>
       {c.limitations && c.limitations.length > 0 ? (
-        <details className={cmp.disclosure}>
-          <summary className={cmp.summary}>{L.limitations}</summary>
+        <Details summary={L.limitations}>
           <ul className={cmp.list}>
             {c.limitations.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        </details>
+        </Details>
       ) : (
         <p className={styles.muted}>{L.limitationsNone}</p>
       )}

@@ -4,12 +4,24 @@ import styles from "./kit.module.css";
 
 export type DataColumn = { key: string; label: string; numeric?: boolean };
 
+// Celula sem valor confiavel: { na: motivo } mostra "n/a" seguido do motivo.
+export type DataCell = string | { na: string };
+
 type DataTableProps = {
   caption: string;
   columns: readonly DataColumn[];
-  rows: readonly Record<string, string>[];
+  rows: readonly Record<string, DataCell>[];
   labelledBy?: string;
 };
+
+function Cell({ value }: { value: DataCell | undefined }) {
+  if (value === undefined || typeof value === "string") return value ?? null;
+  return (
+    <>
+      <span className={styles.na}>{kitLabels.na}</span> <span className={styles.naReason}>{value.na}</span>
+    </>
+  );
+}
 
 export function DataTable({ caption, columns, rows, labelledBy }: DataTableProps) {
   const captionId = useId();
@@ -41,7 +53,7 @@ export function DataTable({ caption, columns, rows, labelledBy }: DataTableProps
               <tr key={i}>
                 {columns.map((c) => (
                   <td key={c.key} className={c.numeric ? styles.num : undefined}>
-                    {row[c.key]}
+                    <Cell value={row[c.key]} />
                   </td>
                 ))}
               </tr>

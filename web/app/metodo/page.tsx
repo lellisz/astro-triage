@@ -28,6 +28,11 @@ function isHttps(url: string): boolean {
 
 const shown = (n: Num): string => (n.value === null ? text.notAvailable : n.text);
 
+// Fatos sem IC nem n proprio: a procedencia e o tipo do fato (contagem ou parametro).
+function factSub(key: (typeof FACT_KEYS)[number]): string {
+  return key === "n_test" || key === "n_pixels" ? text.factCount : text.factFixed;
+}
+
 export default function MethodPage() {
   const meta = loadPage("meta");
   const method = loadPage("method");
@@ -59,7 +64,13 @@ export default function MethodPage() {
         </h2>
         <div className={styles.kpis}>
           {FACT_KEYS.map((key) => (
-            <Kpi key={key} label={text.facts[key]} text={shown(method.facts[key])} />
+            <Kpi
+              key={key}
+              label={text.facts[key]}
+              text={shown(method.facts[key])}
+              sub={factSub(key)}
+              compact
+            />
           ))}
         </div>
       </section>
@@ -70,7 +81,12 @@ export default function MethodPage() {
         </h2>
         <div className={styles.kpis}>
           {CLASS_KEYS.map((cls) => (
-            <Kpi key={cls} label={text.classes[cls]} text={shown(method.mix[cls])} />
+            <Kpi
+              key={cls}
+              label={text.classes[cls]}
+              text={shown(method.mix[cls])}
+              sub={`${text.facts.n_test}: ${shown(method.facts.n_test)}`}
+            />
           ))}
         </div>
       </section>

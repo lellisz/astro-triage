@@ -38,7 +38,7 @@
  *     --focus   #ffffff / --surface #141414   18.42
  *     --focus   #ffffff / --surface-3 #252525 15.33
  *   Decorativos, fora do minimo por nao carregarem informacao: --border
- *   (1.28 sobre --surface), --border-soft, --gridline, --track (1.40, trilho
+ *   (1.28 sobre --surface), --gridline, --track (1.40, trilho
  *   atras de --chart-1), --band (faixa da margem delta; --text sobre ela 13.26).
  *   Nenhum grafico pode depender so de tom: usar tambem rotulo, forma ou
  *   padrao (series --chart-3 e --chart-4 sao proximas). --text-3 e --chart-4
@@ -57,7 +57,6 @@
 
   /* Bordas */
   --border: #2a2a2a;
-  --border-soft: #282828;
   --border-strong: #7a7a7a;
 
   /* Texto */

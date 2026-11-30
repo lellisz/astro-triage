@@ -47,7 +47,10 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
       : hideBelow
         ? texts.how_rate_hidden
         : texts.how_rate;
-  const summary = `${texts.lead} ${L.below}: ${cards.n_below.text}. ${L.maxRate}: ${cards.max_rate.text}.`;
+  // Procedencia dos cartoes de contagem (sem IC): o n do outro eixo, lido do JSON.
+  const objectsN = `${L.objects}: ${cards.n_objects.text}`;
+  const regionsN = `${L.regions}: ${cards.n_regions.text}`;
+  const summary = `${texts.lead}${L.below}: ${cards.n_below.text}. ${L.maxRate}: ${cards.max_rate.text}.`;
 
   const topRows = top.map((r) => ({
     position: r.position_text,
@@ -71,10 +74,10 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
         <p className={skyStyles.note}>{texts.map_lead}</p>
       </div>
       <div className={skyStyles.kpis}>
-        <Kpi label={L.regions} text={cards.n_regions.text} />
-        <Kpi label={L.objects} text={cards.n_objects.text} />
-        <Kpi label={L.below} text={cards.n_below.text} />
-        <Kpi label={L.maxRate} text={cards.max_rate.text} ci={cards.max_rate.ci_text || undefined} />
+        <Kpi label={L.regions} text={cards.n_regions.text} sub={objectsN} compact />
+        <Kpi label={L.objects} text={cards.n_objects.text} sub={regionsN} compact />
+        <Kpi label={L.below} text={cards.n_below.text} sub={regionsN} compact />
+        <Kpi label={L.maxRate} text={cards.max_rate.text} sub={cards.max_rate.ci_text || regionsN} compact />
       </div>
       {cards.diverge_note ? <p className={styles.callout}>{cards.diverge_note}</p> : null}
 

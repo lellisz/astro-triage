@@ -12,7 +12,7 @@
 
 .kpi,
 .panel {
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
   padding: var(--space-4);

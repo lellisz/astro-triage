@@ -84,6 +84,8 @@ export const acessibilidade = {
 export const kitLabels = {
   notAvailable: "não disponível",
   tableRegion: "Tabela rolável",
+  details: "Ver detalhes",
+  na: "n/a",
 };
 
 export const footer = {
@@ -345,6 +347,8 @@ export const methodLabels = {
     completeness: "Completude fixa",
   },
   classes: { STAR: "Estrela", GALAXY: "Galáxia", QSO: "Quasar" },
+  factFixed: "parâmetro fixo do método",
+  factCount: "contagem do conjunto de teste",
 };
 
 export const graficosLabels = {

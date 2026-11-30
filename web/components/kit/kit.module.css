@@ -1,24 +1,37 @@
 .panel,
 .kpi {
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: var(--space-4);
+  padding: var(--panel-pad);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--panel-gap);
+  min-width: 0;
+}
+
+.panelHead {
+  display: grid;
+  gap: var(--space-1);
 }
 
 .eyebrow {
   color: var(--text-3);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .panelTitle {
-  font-size: var(--text-lg);
+  font-size: var(--text-panel-title);
+  font-weight: var(--weight-panel-title);
 }
 
 .panelSub {
-  margin-top: var(--space-1);
   color: var(--text-2);
   font-size: var(--text-sm);
 }
@@ -32,16 +45,22 @@
   margin-top: var(--space-1);
   color: var(--text-strong);
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
+  font-size: var(--text-kpi);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
 
-.kpiCi {
+.kpiValueCompact {
+  font-size: var(--text-kpi-compact);
+}
+
+.kpiSub {
   margin-top: var(--space-1);
-  color: var(--text-3);
+  color: var(--text-2);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .kpiNote {
@@ -53,6 +72,11 @@
 .na {
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
+}
+
+.naReason {
+  color: var(--text-3);
+  white-space: normal;
 }
 
 .strip {
@@ -67,7 +91,7 @@
 .chip {
   min-width: 0;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-soft);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
   font-size: var(--text-sm);
@@ -88,8 +112,9 @@
 }
 
 .tableWrap {
-  overflow-x: auto;
-  border: 1px solid var(--border-soft);
+  max-height: min(70vh, 40rem);
+  overflow: auto;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background:
     linear-gradient(to right, var(--scroll-cover, var(--bg)) 30%, transparent) left / 2rem 100% no-repeat local,
@@ -114,14 +139,23 @@
 .table th,
 .table td {
   padding: var(--space-2) var(--space-3);
-  border-top: 1px solid var(--border-soft);
+  border-top: 1px solid var(--border);
   text-align: left;
   white-space: nowrap;
 }
 
 .table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
   color: var(--text-2);
   font-weight: 600;
+  vertical-align: bottom;
+  white-space: normal;
+  min-width: 6rem;
 }
 
 .table td {
@@ -140,9 +174,15 @@
 }
 
 .tabList {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  justify-self: start;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
 }
 
 .tabList[hidden] {
@@ -153,20 +193,24 @@
 .tabActive {
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: transparent;
   color: var(--text-2);
   font: inherit;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
+.tab:hover {
+  background: var(--hover);
+}
+
 .tabActive {
-  border-color: var(--text-strong);
-  border-bottom-width: 3px;
-  background: var(--surface-2);
+  border-color: var(--border-strong);
+  background: var(--surface-3);
   color: var(--text-strong);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tab:focus-visible,
@@ -185,4 +229,36 @@
 
 .tabPanel[hidden] {
   display: none;
+}
+
+.details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.detailsSummary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.detailsSummary:hover {
+  background: var(--hover);
+}
+
+.detailsSummary:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+.detailsBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+  overflow-wrap: anywhere;
 }
