@@ -1,3 +1,5 @@
+[Português](README.md) · [English](README.en.md)
+
 # astro-triage
 
 Classificação de fontes do **Gaia DR3** em **estrela, galáxia ou quasar**, com rótulos
