@@ -3,9 +3,10 @@
 import { Suspense, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { CmdMap, cmdRange } from "@/components/charts/CmdMap";
+import { ConfidenceBars } from "@/components/charts/ConfidenceBars";
 import { ConfusionMatrix } from "@/components/charts/ConfusionMatrix";
 import { MplFigure } from "@/components/charts/MplFigure";
-import { DataTable, type DataColumn } from "@/components/kit/DataTable";
+import { DataTable, type DataCell, type DataColumn } from "@/components/kit/DataTable";
 import { Details } from "@/components/kit/Details";
 import { Panel } from "@/components/kit/Panel";
 import { graficosLabels as L } from "@/content/labels";
@@ -77,11 +78,14 @@ function Calibration({ g, figures }: { g: Graficos; figures: Figures }) {
   );
 }
 
-function rateRows(label: string, rows: readonly RateRow[]): Row[] {
+// Faixas de uma classe marcadas com o motivo do n/a (item 5: galaxias brilhantes, D-17).
+type Mark = { cls: string; labels: readonly string[]; reason: string };
+
+function rateRows(cls: string, label: string, rows: readonly RateRow[], mark: Mark | null): Record<string, DataCell>[] {
   return rows.map((r) => ({
     cls: label,
     range: r.label,
-    rate: r.rate.text,
+    rate: mark !== null && mark.cls === cls && mark.labels.includes(r.label) ? { na: mark.reason } : r.rate.text,
     n: r.n.text,
     errors: r.errors.text,
     ci: r.rate.ci_text,
@@ -98,6 +102,8 @@ function RatePanel({
   tech,
   figureIds,
   figures,
+  mark = null,
+  markNote = null,
 }: {
   id: string;
   title: string;
@@ -108,6 +114,8 @@ function RatePanel({
   tech: boolean;
   figureIds: string[];
   figures: Figures;
+  mark?: Mark | null;
+  markNote?: string | null;
 }) {
   const columns = columnsWith(
     [
@@ -122,7 +130,7 @@ function RatePanel({
       { key: "ci", label: L.colRateCi },
     ],
   );
-  const rows = series.flatMap((s) => rateRows(s.label, s.rows));
+  const rows = series.flatMap((s) => rateRows(s.key, s.label, s.rows, mark));
   return (
     <Panel id={id} title={title}>
       {figureIds.map((fid) => (
@@ -131,6 +139,7 @@ function RatePanel({
         </Scroller>
       ))}
       {note ? <p className={styles.callout}>{note}</p> : null}
+      {markNote ? <p className={styles.callout}>{markNote}</p> : null}
       <Numbers>
         <DataTable caption={chart} columns={columns} rows={rows} />
       </Numbers>
@@ -176,6 +185,25 @@ function Confusion({ g, tech }: { g: Graficos; tech: boolean }) {
       <Numbers>
         <DataTable caption={L.confusionDetailsCaption} columns={columns} rows={rows} />
       </Numbers>
+    </Panel>
+  );
+}
+
+function Confidence({ g, tech }: { g: Graficos; tech: boolean }) {
+  return (
+    <Panel id="graf-confidence" title={L.confidenceTitle}>
+      <ConfidenceBars
+        id="graf-confidence-bars"
+        caption={L.confidenceCaption}
+        confidence={g.confidence}
+        bandLabel={L.confidenceBand}
+        splitLabel={L.confidenceSplit}
+        rightLabel={L.confidenceRight}
+        wrongLabel={L.confidenceWrong}
+        nPrefix={L.confusionNPrefix}
+        belowFloorReason={tech ? L.belowFloorTech : L.belowFloorSimple}
+        showCounts={tech}
+      />
     </Panel>
   );
 }
@@ -238,6 +266,8 @@ function Body({ props, state }: { props: Props; state: UiState }) {
     label: s.label,
     rows: s.rows,
   });
+  const join = g.error_by_g.bright_join;
+  const reason = state.tech ? L.belowFloorTech : L.belowFloorSimple;
   return (
     <div className={styles.stack}>
       {/* Modo simples: sem os textos e paineis de jargao (calibracao, redshift); ficam as figuras simples. */}
@@ -258,6 +288,8 @@ function Body({ props, state }: { props: Props; state: UiState }) {
         tech={state.tech}
         figureIds={[state.tech ? "taxa-por-g" : "taxa-por-g-simples"]}
         figures={figures}
+        mark={join === null ? null : { cls: join.cls, labels: join.labels, reason }}
+        markNote={join === null ? null : state.tech ? join.text : join.text_simple}
       />
       {state.tech ? (
         <RatePanel
@@ -273,6 +305,7 @@ function Body({ props, state }: { props: Props; state: UiState }) {
         />
       ) : null}
       <Confusion g={g} tech={state.tech} />
+      <Confidence g={g} tech={state.tech} />
       {g.cmd === null ? null : <CmdSection cmd={g.cmd} tech={state.tech} figures={figures} />}
     </div>
   );

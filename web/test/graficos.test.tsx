@@ -55,7 +55,8 @@ describe("/graficos: modo simples", () => {
     for (const id of ids) expect(graficosFigureIds(graficos)).toContain(id);
     expect(count(html, "<figure")).toBe(1);
     expect(count(html, "<details")).toBe(3);
-    expect(count(html, "<table")).toBe(4);
+    // 3 tabelas de "Ver os números", a matriz e as barras de confiança
+    expect(count(html, "<table")).toBe(5);
     expect(count(html, "<th scope=\"col\"")).toBeGreaterThan(8);
     expect(count(html, "Ver os números")).toBe(3);
     expect(count(html, 'role="img"')).toBeGreaterThanOrEqual(2);
@@ -202,6 +203,115 @@ describe("/graficos: abaixo do piso mostra o texto NA do JSON", () => {
     const section = html.slice(html.indexOf('id="graf-confusion"'), html.indexOf('id="graf-cmd"'));
     const table = section.slice(section.indexOf("<tbody"), section.indexOf("</tbody>"));
     expect(table).toContain("SEM-VALOR");
+  });
+});
+
+describe("/graficos: barras de confiança", () => {
+  const section = (html: string) => html.slice(html.indexOf('id="graf-confidence"'), html.indexOf('id="graf-cmd"'));
+  const rowOf = (html: string, label: string) => {
+    const from = section(html).indexOf(`data-band="${label}"`);
+    return section(html).slice(from, section(html).indexOf("</tr>", from));
+  };
+
+  it("a largura de cada segmento é a fração do JSON, e o texto é o text do JSON", () => {
+    const data = structuredClone(graficos);
+    const band = data.confidence.bands[0];
+    band.right_share = { value: 0.25, text: "R-TXT" };
+    band.wrong_share = { value: 0.75, text: "W-TXT" };
+    const row = rowOf(render("", data), band.label);
+    expect(row).toMatch(/data-segment="right" style="--share:25%"/);
+    expect(row).toMatch(/data-segment="wrong" style="--share:75%"/);
+    expect(textOf(row)).toContain("R-TXT");
+    expect(textOf(row)).toContain("W-TXT");
+    expect(textOf(row)).not.toMatch(/25|75/);
+  });
+
+  it("uma linha por faixa, com th de linha e dois segmentos fora do piso", () => {
+    const html = section(render(""));
+    expect(count(html, "<th scope=\"row\"")).toBe(graficos.confidence.bands.length);
+    const above = graficos.confidence.bands.filter((b) => !b.below_floor);
+    expect(above.length).toBeGreaterThan(0);
+    expect(count(html, 'data-segment="right"')).toBe(above.length);
+    expect(count(html, 'data-segment="wrong"')).toBe(above.length);
+  });
+
+  it("faixa abaixo do piso: n/a sem segmentos, 'abaixo do piso' no técnico e 'poucos objetos' no simples", () => {
+    const below = graficos.confidence.bands.find((b) => b.below_floor)!;
+    expect(below).toBeDefined();
+    const tech = rowOf(render("tecnico=1"), below.label);
+    const simple = rowOf(render(""), below.label);
+    for (const row of [tech, simple]) {
+      expect(row).toContain("data-below-floor");
+      expect(row).not.toContain("data-segment");
+      expect(textOf(row)).toContain(below.wrong_share.text);
+    }
+    expect(textOf(tech)).toContain("abaixo do piso");
+    expect(textOf(simple)).toContain("poucos objetos");
+    expect(textOf(simple)).not.toContain("piso");
+  });
+
+  it("a nota da confiança mínima aparece nos dois modos", () => {
+    expect(graficos.confidence.min_note.length).toBeGreaterThan(0);
+    for (const search of ["", "tecnico=1"]) {
+      expect(textOf(section(render(search)))).toContain(graficos.confidence.min_note);
+    }
+  });
+});
+
+describe("/graficos: galáxias brilhantes abaixo do piso no painel por G (item 5)", () => {
+  // Texto do painel por G sem a figura matplotlib (a legenda dela fala do piso por conta propria).
+  const panelOf = (html: string) => {
+    const end = html.indexOf('id="graf-by-z"') > 0 ? html.indexOf('id="graf-by-z"') : html.indexOf('id="graf-confusion"');
+    return html.slice(html.indexOf('id="graf-by-g"'), end).replace(/<figure[^>]*data-figure="[^"]*"[^>]*>[\s\S]*?<\/figure>/g, "");
+  };
+  const byG = (html: string) => textOf(panelOf(html));
+  const callouts = (html: string) => count(panelOf(html), "<p class=");
+  const withJoin = (): Graficos => {
+    const data = structuredClone(graficos);
+    data.error_by_g.bright_join = {
+      cls: "GALAXY",
+      labels: ["16–17", "17–18"],
+      group_label: "G < 18",
+      group_n: { value: 1, text: "1" },
+      text: "NOTA-TECNICA",
+      text_simple: "NOTA-SIMPLES",
+    };
+    return data;
+  };
+
+  it("bright_join presente marca só as linhas de galáxia listadas, com o motivo de cada modo", () => {
+    const tech = byG(render("tecnico=1", withJoin()));
+    const simple = byG(render("", withJoin()));
+    for (const label of ["16–17", "17–18"]) {
+      expect(tech).toContain(`Galáxia ${label} n/a abaixo do piso`);
+      expect(simple).toContain(`Galáxia ${label} n/a poucos objetos`);
+    }
+    expect(tech.split("abaixo do piso").length - 1).toBe(2);
+    expect(simple.split("poucos objetos").length - 1).toBe(2);
+    expect(tech).not.toContain("Estrela 16–17 n/a abaixo do piso");
+  });
+
+  it("o texto da nota é text no técnico e text_simple no simples", () => {
+    const tech = byG(render("tecnico=1", withJoin()));
+    const simple = byG(render("", withJoin()));
+    expect(tech).toContain("NOTA-TECNICA");
+    expect(tech).not.toContain("NOTA-SIMPLES");
+    expect(simple).toContain("NOTA-SIMPLES");
+    expect(simple).not.toContain("NOTA-TECNICA");
+  });
+
+  it("bright_join null não marca nada nem mostra nota", () => {
+    expect(graficos.error_by_g.bright_join).toBeNull();
+    const tech = byG(render("tecnico=1"));
+    const simple = byG(render(""));
+    expect(tech).not.toContain("abaixo do piso");
+    expect(simple).not.toContain("poucos objetos");
+    // so a nota de faixas ausentes (se houver) fica como paragrafo; a do agrupamento some
+    const base = graficos.error_by_g.missing_note ? 1 : 0;
+    for (const search of ["", "tecnico=1"]) {
+      expect(callouts(render(search))).toBe(base);
+      expect(callouts(render(search, withJoin()))).toBe(base + 1);
+    }
   });
 });
 

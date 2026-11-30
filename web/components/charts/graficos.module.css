@@ -147,6 +147,54 @@
   color: var(--text-2);
 }
 
+.confCell {
+  min-width: 240px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.confBar {
+  display: flex;
+  height: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.confRight,
+.confWrong {
+  display: block;
+  width: var(--share);
+}
+
+.confRight {
+  background: var(--chart-3);
+}
+
+/* Os erros sao o valor medido do painel: levam --accent (Emenda 3). */
+.confWrong {
+  background: var(--accent);
+}
+
+.confText {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  color: var(--text-2);
+}
+
+.confWrongText {
+  color: var(--text);
+}
+
+.confNote {
+  margin-top: var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+
 .cmdCell {
   fill: var(--text-strong);
   stroke: var(--surface);

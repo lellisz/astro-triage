@@ -14,6 +14,8 @@ const ALLOWED = new Set<string>([
   "components/charts/graficos.module.css .share",
   // fundo da diagonal de acertos da matriz de confusao
   "components/charts/graficos.module.css .diagonal",
+  // segmento de erros das barras de confianca (fracao medida da faixa)
+  "components/charts/graficos.module.css .confWrong",
 ]);
 
 function walkModules(dir: string): string[] {
