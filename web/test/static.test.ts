@@ -46,23 +46,31 @@ const vars = new Map<string, string>();
 for (const m of tokensCode.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) vars.set(m[1], m[2].trim());
 
 describe("tokens.css", () => {
-  it("toda cor declarada e neutra (sem matiz)", () => {
+  it("toda cor declarada e neutra, exceto --accent e --cell-hit (Emenda 3 ao ADR 0008)", () => {
+    const HUE_ALLOWED = new Set(["--accent", "--cell-hit"]);
+    const HEX = /#([0-9a-fA-F]+)\b/g;
+    const RGB = /rgba?\(([^)]*)\)/g;
     const colors: string[] = [];
-    for (const m of tokensCode.matchAll(/#([0-9a-fA-F]+)\b/g)) {
-      const h = m[1];
-      expect([3, 6, 8]).toContain(h.length);
-      const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h.slice(0, 6);
-      const [r, g, b] = [0, 2, 4].map((i) => full.slice(i, i + 2));
-      expect(`${m[0]}:${g}`).toBe(`${m[0]}:${r}`);
-      expect(`${m[0]}:${b}`).toBe(`${m[0]}:${r}`);
-      colors.push(m[0]);
+    const hued: string[] = [];
+    for (const [k, v] of vars) {
+      for (const m of v.matchAll(HEX)) {
+        const h = m[1];
+        expect([3, 6, 8], `${k}: ${m[0]}`).toContain(h.length);
+        const full = h.length === 3 ? [...h].map((c) => c + c).join("") : h.slice(0, 6);
+        const [r, g, b] = [0, 2, 4].map((i) => full.slice(i, i + 2).toLowerCase());
+        if (r !== g || r !== b) hued.push(`${k}: ${m[0]}`);
+        colors.push(m[0]);
+      }
+      for (const m of v.matchAll(RGB)) {
+        const rgb = m[1].split(",").map((s) => s.trim()).slice(0, 3).join(",");
+        if (!["0,0,0", "255,255,255"].includes(rgb)) hued.push(`${k}: ${m[0]}`);
+      }
     }
     expect(colors.length).toBeGreaterThan(10);
-    for (const m of tokensCode.matchAll(/rgba?\(([^)]*)\)/g)) {
-      const parts = m[1].split(",").map((s) => s.trim());
-      const rgb = parts.slice(0, 3).join(",");
-      expect(["0,0,0", "255,255,255"], `cor com matiz: ${m[0]}`).toContain(rgb);
-    }
+    // toda cor do arquivo esta numa declaracao --var (senao escaparia da regra por variavel)
+    const inDecls = [...vars.values()].reduce((n, v) => n + [...v.matchAll(HEX)].length + [...v.matchAll(RGB)].length, 0);
+    expect([...tokensCode.matchAll(HEX)].length + [...tokensCode.matchAll(RGB)].length).toBe(inDecls);
+    expect(hued.filter((c) => !HUE_ALLOWED.has(c.split(":")[0])), "cor com matiz fora de --accent/--cell-hit").toEqual([]);
     expect(tokensCode).not.toMatch(/\b(hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(/);
   });
 
@@ -71,8 +79,8 @@ describe("tokens.css", () => {
   });
 
   it("texto secundario e todos os tamanhos de texto >= 15px", () => {
-    const sizes = [...vars].filter(([k]) => /^--text-(sm|base|md|lg|[2-9]?xl)$/.test(k));
-    expect(sizes.length).toBeGreaterThanOrEqual(5);
+    const sizes = [...vars].filter(([k]) => /^--text-(sm|base|md|lg|[2-9]?xl|display|kpi|kpi-compact|answer|panel-title)$/.test(k));
+    expect(sizes.length).toBeGreaterThanOrEqual(12);
     for (const [k, v] of sizes) {
       const px = parseFloat(v);
       expect(v, k).toMatch(/px$/);

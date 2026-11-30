@@ -2,56 +2,67 @@
  * Tokens de design do app web (ADR 0008). Unico lugar de cores, espacamento,
  * raios, tamanhos de tipo e alvo minimo; componentes so usam var(--...).
  *
- * Estritamente monocromatico: toda cor tem R == G == B (ou e transparente /
- * rgba de preto ou branco). Derivado do bloco "Scientific Observatory
- * monochrome" do prototipo, com os cinza azulados (#0b0d0f etc.) trocados por
- * cinza neutro. Hierarquia por luminosidade e peso, nunca por matiz.
+ * Monocromatico com duas excecoes (Emenda 3 ao ADR 0008, 2026-11-30): toda
+ * cor tem R == G == B (ou e rgba de preto ou branco), exceto --accent, que
+ * marca somente o valor medido (estimativa pontual e seu rotulo; nunca
+ * titulo, borda ou icone), e --cell-hit, somente o fundo da diagonal de
+ * acertos da matriz de confusao. Fora delas, hierarquia por luminosidade e
+ * peso, nunca por matiz. Valores do handoff de 2026-11-30 (bg, panel = --surface,
+ * line = --border, ink = --text, muted = --text-2, accent, cell-hit, band).
  *
- * Contrastes (WCAG 2.x, luminancia relativa; calculados em 2026-11-24):
+ * Contrastes (WCAG 2.x, luminancia relativa; calculados em 2026-11-30):
  *   texto sobre fundo (minimo 4.5:1)
- *     --text    #eeeeee / --bg #0c0c0c        16.86
- *     --text    #eeeeee / --surface #141414   15.88
- *     --text    #eeeeee / --surface-3 #252525 13.21
- *     --text-2  #b4b4b4 / --bg #0c0c0c         9.43
- *     --text-2  #b4b4b4 / --surface #141414    8.89
- *     --text-2  #b4b4b4 / --surface-3 #252525  7.39
- *     --text-3  #8c8c8c / --bg #0c0c0c         5.82
+ *     --text    #ededed / --bg #0b0b0b        16.81
+ *     --text    #ededed / --surface #141414   15.74
+ *     --text    #ededed / --surface-3 #252525 13.09
+ *     --text    #ededed / --cell-hit #33302b  11.22
+ *     --text-2  #a3a3a3 / --bg #0b0b0b         7.80
+ *     --text-2  #a3a3a3 / --surface #141414    7.30
+ *     --text-2  #a3a3a3 / --surface-3 #252525  6.08
+ *     --text-2  #a3a3a3 / --cell-hit #33302b   5.21
+ *     --text-3  #8c8c8c / --bg #0b0b0b         5.85
  *     --text-3  #8c8c8c / --surface #141414    5.48
  *     --text-3  #8c8c8c / --surface-2 #1b1b1b  5.12
+ *     --accent  #8fb8e8 / --bg #0b0b0b         9.55
+ *     --accent  #8fb8e8 / --surface #141414    8.94
+ *     --accent  #8fb8e8 / --cell-hit #33302b   6.38
  *   grafico e componente de interface sobre fundo (minimo 3:1)
  *     --chart-1 #d6d6d6 / --surface #141414   12.68
- *     --chart-2 #a0a0a0 / --surface #141414    7.04
+ *     --chart-2 #a0a0a0 / --surface #141414    7.05
  *     --chart-3 #7a7a7a / --surface #141414    4.29
- *     --chart-4 #686868 / --surface #141414    3.30
+ *     --chart-4 #686868 / --surface #141414    3.31
  *     --axis    #8a8a8a / --surface #141414    5.34
- *     --border-strong #7a7a7a / --surface      4.29
+ *     --border-strong #7a7a7a / --surface #141414 4.29
  *   foco
- *     --focus   #ffffff / --bg #0c0c0c        19.56
+ *     --focus   #ffffff / --bg #0b0b0b        19.68
  *     --focus   #ffffff / --surface #141414   18.42
  *     --focus   #ffffff / --surface-3 #252525 15.33
  *   Decorativos, fora do minimo por nao carregarem informacao: --border
- *   (1.62), --border-soft, --track (1.40, trilho atras de --chart-1).
+ *   (1.28 sobre --surface), --border-soft, --gridline, --track (1.40, trilho
+ *   atras de --chart-1), --band (faixa da margem delta; --text sobre ela 13.26).
  *   Nenhum grafico pode depender so de tom: usar tambem rotulo, forma ou
- *   padrao (series --chart-3 e --chart-4 sao proximas).
+ *   padrao (series --chart-3 e --chart-4 sao proximas). --text-3 e --chart-4
+ *   nao passam sobre --cell-hit (3.91 e 2.36): na diagonal, so --text,
+ *   --text-2 e --accent.
  */
 
 :root {
   color-scheme: dark;
 
   /* Superficies */
-  --bg: #0c0c0c;
+  --bg: #0b0b0b;
   --surface: #141414;
   --surface-2: #1b1b1b;
   --surface-3: #252525;
 
   /* Bordas */
-  --border: #3a3a3a;
+  --border: #2a2a2a;
   --border-soft: #282828;
   --border-strong: #7a7a7a;
 
   /* Texto */
-  --text: #eeeeee;
-  --text-2: #b4b4b4;
+  --text: #ededed;
+  --text-2: #a3a3a3;
   --text-3: #8c8c8c;
   --text-strong: #ffffff;
 
@@ -63,6 +74,11 @@
   --axis: #8a8a8a;
   --gridline: #2a2a2a;
   --track: #303030;
+  --band: rgba(255, 255, 255, 0.07);
+
+  /* Matiz permitido (Emenda 3): so valor medido e diagonal de acertos */
+  --accent: #8fb8e8;
+  --cell-hit: #33302b;
 
   /* Interacao */
   --hover: rgba(255, 255, 255, 0.06);
@@ -84,12 +100,15 @@
   --space-6: 32px;
   --space-7: 48px;
   --space-8: 64px;
+  --panel-gap: var(--space-3);
+  --panel-pad: 14px 16px;
+  --page-margin: var(--space-5);
 
-  /* Raios */
+  /* Raios: segmentado, painel, selo */
   --radius-sm: 6px;
-  --radius: 12px;
+  --radius: 8px;
   --radius-lg: 16px;
-  --radius-pill: 999px;
+  --radius-pill: 20px;
 
   /* Tipo: nenhum tamanho abaixo de 15px */
   --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
@@ -102,6 +121,16 @@
   --text-xl: 24px;
   --text-2xl: 32px;
   --text-3xl: 44px;
+  /* Hierarquia do handoff em proporcao ao piso de 15px (D-03): body e
+     --text-base, label e mono sao --text-sm */
+  --text-display: 36px;
+  --text-kpi: 40px;
+  --text-kpi-compact: 28px;
+  --text-answer: 34px;
+  --text-panel-title: 17px;
+  --weight-panel-title: 600;
+  --leading-display: 1.05;
+  --leading-answer: 1.1;
   --leading-tight: 1.15;
   --leading-base: 1.5;
 

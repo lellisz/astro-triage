@@ -732,3 +732,44 @@ if a band had exactly one region below the floor; an invariant in
 determine `hp`, so the index is not secret; what is withheld is the count and the index as labelled
 values. The data are public catalogues, with no personal data, and only per-band aggregates leak. The
 owner accepts this.
+
+## Amendment 3 (2026-11-30): a measured-value accent and a confusion-diagonal tint (redesign handoff)
+
+**Status.** Approved by the owner on 2026-11-30 (decisions D-03, D-04, D-05, D-06 and D-08 of the
+redesign plan of 2026-11-30, all as recommended).
+
+**Context.** The design handoff of 2026-11-30 introduces a hue accent, a smaller type scale
+(12-13 px), confidence intervals in the simple mode and the confusion matrix and proportion bars in
+HTML. Item 8 of section 2 ("Visual direction") says strictly monochrome, never by hue, and a 15 px
+minimum. The figures already broke the monochrome rule with an accent `#6db3ff`.
+
+**Options.**
+- (A) Amend section 2 item 8: accent `#8fb8e8` only for the measured value, `cell-hit #33302b` only
+  for the diagonal of correct classifications; the 15 px text floor stays. Cost: the tokens test is
+  rewritten and the figure palette changes.
+- (B) Keep strict monochrome. Cost: the site diverges from the mockup, and the `#6db3ff` the figures
+  already use has to be removed.
+
+**Decision.** Option A, with the 15 px floor kept. Section 2 item 8 now reads, in addition:
+1. `--accent` (`#8fb8e8`) marks only the measured value (the point estimate and its label). It is
+   never decoration: not on titles, borders or icons. The figures' `#6db3ff` becomes `#8fb8e8`.
+2. `--cell-hit` (`#33302b`) is only the background of the diagonal of correct classifications in
+   the confusion matrix.
+3. Every other colour token stays neutral (R = G = B, or black/white with alpha). A test in
+   `web/test/static.test.ts` fails if any variable other than `--accent` and `--cell-hit` in
+   `web/styles/tokens.css` has hue.
+4. Type: no text below 15 px. The handoff hierarchy is kept in proportion: display 36, KPI 40 (28 in
+   rows of four), answer 34, body 16, label and mono 15, panel title 17 at weight 600. The mono is
+   the system mono already in use; no new font (D-05).
+5. The confusion matrix and the proportion bars are HTML tables (real `th`, selectable text,
+   contrast from the tokens); intervals and differences stay in matplotlib (D-08). This is not a
+   change of chart library.
+
+**Consequences.** The hierarchy now also depends on hue, in a single role, and the pure monochrome
+is lost. Measured contrasts (WCAG): `--accent` on the panel 8.94:1, `--text` on `--cell-hit`
+11.22:1; the pairs are listed and recalculated by the test in the header of `tokens.css`. The
+decision of 2026-11-27 on jargon in the simple mode is partly revoked (D-06): IC, interval, p.p.,
+rule, seed and delta are allowed there; the forbidden list in the simple-mode test changes.
+
+**Reversal trigger.** A contrast test fails; or the accent appears outside the allowed selectors;
+or the owner rejects the screenshots of phase C of the redesign.
