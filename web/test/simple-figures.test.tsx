@@ -68,7 +68,7 @@ const pageIds = {
 };
 const SIMPLE: Record<keyof typeof pages, string[]> = {
   overview: [quasarSummaryFigureId(meta.default_state.rule, meta.default_state.prior)],
-  graficos: ["taxa-por-g-simples", "confusao-simples"],
+  graficos: ["taxa-por-g-simples"],
   galaxias: ["galaxia-erros-simples"],
   comparacao: ["pureza-sistemas-simples"],
 };
@@ -123,8 +123,14 @@ describe("criterio 6: paridade figure-ids.ts x figures.json (builders) na fixtur
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it("uniao dos ids das paginas == chaves do figures.json gerado", () => {
-    expect([...all].sort()).toEqual(Object.keys(manifest.figures).sort());
+  // A matriz de confusao virou tabela HTML (D-08): o export ainda gera as duas figuras,
+  // que o web nao usa mais, ate o Python deixar de gera-las.
+  const ORPHANS = ["confusao", "confusao-simples"];
+
+  it("uniao dos ids das paginas == chaves do figures.json gerado, menos as orfas", () => {
+    const generated = Object.keys(manifest.figures);
+    for (const id of ORPHANS) expect(generated).toContain(id);
+    expect([...all].sort()).toEqual(generated.filter((id) => !ORPHANS.includes(id)).sort());
   });
 
   it("um quasar-resumo por item de meta.states, com o mesmo nome do Python", () => {

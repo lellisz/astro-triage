@@ -13,8 +13,6 @@ export function graficosFigureIds(g: Graficos): string[] {
     "taxa-por-g",
     "taxa-por-g-simples",
     ...g.error_by_z.series.map((s) => zFigureId(s.cls)),
-    "confusao",
-    "confusao-simples",
     ...(g.cmd === null ? [] : ["cmd-taxa"]),
   ];
 }

@@ -3,6 +3,7 @@
 import { Suspense, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { CmdMap, cmdRange } from "@/components/charts/CmdMap";
+import { ConfusionMatrix } from "@/components/charts/ConfusionMatrix";
 import { MplFigure } from "@/components/charts/MplFigure";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
 import { Details } from "@/components/kit/Details";
@@ -137,7 +138,7 @@ function RatePanel({
   );
 }
 
-function Confusion({ g, tech, figures }: { g: Graficos; tech: boolean; figures: Figures }) {
+function Confusion({ g, tech }: { g: Graficos; tech: boolean }) {
   const { confusion: conf } = g;
   const labelOf = (cls: string): string => conf.classes.find((c) => c.cls === cls)?.label ?? cls;
   const columns = columnsWith(
@@ -163,9 +164,15 @@ function Confusion({ g, tech, figures }: { g: Graficos; tech: boolean; figures: 
   );
   return (
     <Panel id="graf-confusion" title={L.confusionTitle}>
-      <Scroller label={L.chartRegion}>
-        <MplFigure id={tech ? "confusao" : "confusao-simples"} figures={figures} />
-      </Scroller>
+      <ConfusionMatrix
+        id="graf-confusion-matrix"
+        caption={L.confusionCaption}
+        confusion={conf}
+        trueLabel={L.confusionTrue}
+        predLabel={L.confusionPred}
+        nPrefix={L.confusionNPrefix}
+        belowFloorReason={L.confusionBelowFloor}
+      />
       <Numbers>
         <DataTable caption={L.confusionCaption} columns={columns} rows={rows} />
       </Numbers>
@@ -265,7 +272,7 @@ function Body({ props, state }: { props: Props; state: UiState }) {
           figures={figures}
         />
       ) : null}
-      <Confusion g={g} tech={state.tech} figures={figures} />
+      <Confusion g={g} tech={state.tech} />
       {g.cmd === null ? null : <CmdSection cmd={g.cmd} tech={state.tech} figures={figures} />}
     </div>
   );

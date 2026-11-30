@@ -111,41 +111,35 @@
 }
 
 .cell {
-  position: relative;
   min-width: 96px;
   background: var(--surface);
 }
 
-.shade {
-  position: absolute;
-  inset: 0;
-  background: var(--text-strong);
-  pointer-events: none;
-}
-
-.cellBody {
-  position: relative;
-  display: block;
-}
-
+/* Fora da diagonal o valor medido leva --accent; na diagonal, --text sobre --cell-hit. */
 .share {
   display: block;
-  color: var(--text);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
 }
 
-.count,
-.interval {
+.count {
   display: block;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+}
+
+.reason {
   color: var(--text-2);
 }
 
 .diagonal {
-  border: 3px solid var(--text-strong);
+  background: var(--cell-hit);
 }
 
 .diagonal .share {
-  color: var(--text-strong);
-  font-weight: 700;
+  color: var(--text);
 }
 
 .cmdCell {

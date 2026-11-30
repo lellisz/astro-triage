@@ -9,7 +9,12 @@ const SKIP = new Set(["node_modules", ".next", "out"]);
 
 // "<arquivo relativo a web/> <seletor>". Entrada nova so com o papel declarado:
 // valor medido (estimativa pontual e seu rotulo) ou diagonal da matriz.
-const ALLOWED = new Set<string>([]);
+const ALLOWED = new Set<string>([
+  // valor medido da matriz de confusao (fracao da linha, fora da diagonal)
+  "components/charts/graficos.module.css .share",
+  // fundo da diagonal de acertos da matriz de confusao
+  "components/charts/graficos.module.css .diagonal",
+]);
 
 function walkModules(dir: string): string[] {
   const res: string[] = [];

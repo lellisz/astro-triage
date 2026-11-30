@@ -49,13 +49,13 @@ const NUMBER = /\d+(?:[.,]\d+)*%?/g;
 describe("/graficos: modo simples", () => {
   const html = render("");
 
-  it("duas figuras matplotlib simples, cada uma com alternativa em tabela", () => {
+  it("uma figura matplotlib simples e a matriz em HTML, cada uma com alternativa em tabela", () => {
     const ids = [...html.matchAll(/data-figure="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids).toEqual(["taxa-por-g-simples", "confusao-simples"]);
+    expect(ids).toEqual(["taxa-por-g-simples"]);
     for (const id of ids) expect(graficosFigureIds(graficos)).toContain(id);
-    expect(count(html, "<figure")).toBe(2);
+    expect(count(html, "<figure")).toBe(1);
     expect(count(html, "<details")).toBe(3);
-    expect(count(html, "<table")).toBe(3);
+    expect(count(html, "<table")).toBe(4);
     expect(count(html, "<th scope=\"col\"")).toBeGreaterThan(8);
     expect(count(html, "Ver os números")).toBe(3);
     expect(count(html, 'role="img"')).toBeGreaterThanOrEqual(2);
@@ -73,15 +73,20 @@ describe("/graficos: modo simples", () => {
 
   it("figuras com IC so no modo tecnico; o modo simples usa as versoes simples", () => {
     const tech = render("tecnico=1");
-    for (const id of ["calibracao", "taxa-por-g", "confusao"]) {
+    for (const id of ["calibracao", "taxa-por-g"]) {
       const svg = FIGS[id].svg.slice(0, 200);
       expect(html, id).not.toContain(svg);
       expect(tech, id).toContain(svg);
     }
-    for (const id of ["taxa-por-g-simples", "confusao-simples"]) {
+    for (const id of ["taxa-por-g-simples"]) {
       const svg = FIGS[id].svg.slice(0, 200);
       expect(html, id).toContain(svg);
       expect(tech, id).not.toContain(svg);
+    }
+    // a matriz de confusao virou tabela HTML nos dois modos (D-08)
+    for (const id of ["confusao", "confusao-simples"]) {
+      expect(html, id).not.toContain(`data-figure="${id}"`);
+      expect(tech, id).not.toContain(`data-figure="${id}"`);
     }
   });
 
@@ -119,7 +124,7 @@ describe("/graficos: modo simples", () => {
   it("figuras rotuladas e tabelas reais", () => {
     // As figuras matplotlib nao repetem titulo e fonte numa <figcaption>: tudo esta no SVG.
     expect(count(html, "<figcaption")).toBe(0);
-    expect(count(html, "<figure")).toBe(2);
+    expect(count(html, "<figure")).toBe(1);
     expect(count(html, "aria-labelledby")).toBeGreaterThanOrEqual(7);
     expect(html.match(/<table[^>]*aria-labelledby="/g)).toHaveLength(3);
   });
@@ -134,7 +139,7 @@ describe("/graficos: modo tecnico", () => {
   });
 
   it("as mesmas figuras, mais o mapa de contagem so no modo tecnico", () => {
-    expect(count(html, "<figure")).toBe(7);
+    expect(count(html, "<figure")).toBe(6);
     expect(count(html, "<details")).toBe(5);
     expect(count(html, 'id="graf-cmd-count"')).toBe(1);
     expect(count(render(""), 'id="graf-cmd-count"')).toBe(0);
@@ -253,8 +258,8 @@ describe("/graficos: mapa cor-magnitude", () => {
     const html = render("", data);
     expect(html).not.toContain('id="graf-cmd');
     expect(textOf(html)).not.toContain("Mapa cor-magnitude");
-    expect(count(html, "<figure")).toBe(2);
-    expect(count(render("tecnico=1", data), "<figure")).toBe(5);
+    expect(count(html, "<figure")).toBe(1);
+    expect(count(render("tecnico=1", data), "<figure")).toBe(4);
   });
 
   it("nenhuma chave por objeto no JSON versionado e o tamanho e pequeno", () => {

@@ -368,6 +368,8 @@ export const graficosLabels = {
   confusionCaption: "Classe verdadeira por classe prevista, com a fração de cada linha",
   confusionTrue: "Classe verdadeira",
   confusionPred: "Classe prevista",
+  confusionNPrefix: "n = ",
+  confusionBelowFloor: "poucos objetos",
   cmdTitle: "Mapa cor-magnitude",
   cmdChartRate: "Taxa de erro por célula de magnitude G e cor BP-RP",
   cmdChartCount: "Objetos de teste por célula de magnitude G e cor BP-RP",
