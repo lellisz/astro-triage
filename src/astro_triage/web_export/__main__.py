@@ -78,7 +78,7 @@ def _remove_export(folder: Path) -> None:
 
 
 def _retry(op: Callable[[], object]) -> None:
-    """Run ``op`` with the same retries as ``_rename`` (a Windows scanner may hold the file)."""
+    """Run ``op``, retrying on ``PermissionError`` (a Windows scanner may hold the file)."""
     for attempt in range(RENAME_ATTEMPTS):
         try:
             op()
@@ -147,14 +147,7 @@ def _write(folder: Path, docs: dict[str, object]) -> None:
 
 def _rename(src: Path, dst: Path) -> None:
     """Rename with retries: on Windows a scanner may hold a fresh file for a moment."""
-    for attempt in range(RENAME_ATTEMPTS):
-        try:
-            src.rename(dst)
-            return
-        except PermissionError:
-            if attempt == RENAME_ATTEMPTS - 1:
-                raise
-            time.sleep(RENAME_WAIT_S)
+    _retry(lambda: src.rename(dst))
 
 
 def _figures(stage: Path, release: str) -> None:

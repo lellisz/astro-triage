@@ -143,6 +143,52 @@ describe("criterio 9: MplFigure recusa SVG perigoso", () => {
   });
 });
 
+describe("divida 2 e 3: release invalida, teto de bytes e url( externo", () => {
+  const MIB = 1024 * 1024;
+  // Preenche um <desc> para o arquivo ter exatamente `size` bytes em UTF-8 (CLEAN tem um "Ó").
+  const sized = (size: number) => inject(`<desc>${"a".repeat(size - Buffer.byteLength(inject("<desc></desc>")))}</desc>`);
+
+  it.each(["../fixture_v0", "..", "a/b", ".x"])("ASTRO_RELEASE %j e recusada por loadFigure", (value) => {
+    withSvg(CLEAN, () => {
+      vi.stubEnv("ASTRO_RELEASE", value);
+      expect(() => loadFigure("fig")).toThrow(/ASTRO_RELEASE invalido/);
+    });
+  });
+
+  it("SVG com exatamente 1 MiB e aceito", () => {
+    const svg = sized(MIB);
+    expect(Buffer.byteLength(svg)).toBe(MIB);
+    withSvg(svg, () => {
+      expect(loadFigure("fig").svg).toBe(svg);
+    });
+  });
+
+  it("SVG com 1 MiB + 1 byte e recusado", () => {
+    withSvg(sized(MIB + 1), () => {
+      expect(() => loadFigure("fig")).toThrow(/acima do teto/);
+    });
+  });
+
+  it("controle: url(#id) local (hachura do matplotlib) e aceito", () => {
+    const svg = inject('<defs><pattern id="h1"></pattern></defs><path style="fill: url(#h1)"/><rect fill="url(#h1)"/>');
+    withSvg(svg, () => {
+      expect(loadFigure("fig").svg).toBe(svg);
+    });
+  });
+
+  it.each([
+    ["style url(http", '<path style="fill: url(http://example.com/x.svg#p)"/>'],
+    ["atributo url(https", '<rect fill="url(https://example.com/#p)"/>'],
+    ["url( com espaco e aspas", "<path style=\"fill: url( 'http://example.com/a')\"/>"],
+    ["URL( maiusculo protocolo-relativo", '<path style="fill: URL(//example.com/a)"/>'],
+    ["url(data:", '<rect fill="url(data:image/svg+xml;base64,AAAA)"/>'],
+  ])("%s e recusado", (_name, el) => {
+    withSvg(inject(el), () => {
+      expect(() => loadFigure("fig")).toThrow(/url\( que nao aponta/);
+    });
+  });
+});
+
 describe("criterio 10 (SEC-01): MplFigure recusa link externo, javascript codificado e DTD", () => {
   it.each([
     ["href javascript&#58;", inject('<a href="javascript&#58;alert(1)"><text>x</text></a>')],

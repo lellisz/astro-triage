@@ -526,3 +526,26 @@ def test_target_with_foreign_file_is_refused_before_any_rename(
     assert _snapshot(export.out) == before
     assert [p.name for p in export.out.iterdir()] == [RELEASE]
     assert "nada foi movido" in capsys.readouterr().err
+
+
+def test_rename_goes_through_retry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """``_rename`` has no retry loop of its own: it hands the rename to ``_retry``."""
+    from collections.abc import Callable
+
+    from astro_triage.web_export import __main__ as M
+
+    calls: list[Callable[[], object]] = []
+    real = M._retry
+
+    def spy(op: Callable[[], object]) -> None:
+        calls.append(op)
+        real(op)
+
+    monkeypatch.setattr(M, "_retry", spy)
+    src = tmp_path / "a.json"
+    src.write_text("x", encoding="utf-8")
+    dst = tmp_path / "b.json"
+    M._rename(src, dst)
+    assert len(calls) == 1
+    assert not src.exists()
+    assert dst.read_text(encoding="utf-8") == "x"

@@ -4,10 +4,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { SCHEMA_VERSION, type PageData, type PageKey } from "./schema";
 
+// Mesmo padrao de RELEASE_NAME em web_export/__main__.py e web_export/figures/__init__.py.
+// O primeiro caractere alfanumerico e a falta de separador impedem "..", "." e "a/b".
+export const RELEASE_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+
 export function release(): string {
   const value = process.env.ASTRO_RELEASE;
   if (!value) {
     throw new Error("ASTRO_RELEASE nao definido: informe a release a publicar (ex.: full_v0)");
+  }
+  // O valor entra em path.join (aqui e em lib/figures.ts).
+  if (!RELEASE_NAME.test(value)) {
+    throw new Error(
+      `ASTRO_RELEASE invalido: ${JSON.stringify(value)}; use so [A-Za-z0-9_.-], comecando por letra ou digito (ex.: full_v0)`,
+    );
   }
   return value;
 }

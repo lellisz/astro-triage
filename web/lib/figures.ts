@@ -17,7 +17,12 @@ const FORBIDDEN: readonly [RegExp, string][] = [
   [/<foreignObject/i, "<foreignObject"],
   [/href\s*=\s*(?!["']#)/i, "href que nao aponta para #id local"],
   [/&(?!(?:lt|gt|amp|quot|apos|#39);)/, "referencia de caractere fora de &lt; &gt; &amp; &quot; &#39; &apos;"],
+  // O matplotlib so gera url(#id) local (hachura em style="fill: url(#...)"); <style> ja cai na
+  // lista de permissao de elementos.
+  [/url\(\s*(?!#)/i, "url( que nao aponta para #id local"],
 ];
+// Teto por SVG, folgado: o maior da fixture (cmd-taxa) tem 64202 bytes em 2026-11-27.
+const MAX_SVG_BYTES = 1024 * 1024;
 // Lista de permissao: so os elementos que o matplotlib gera hoje nas figuras do site.
 const ALLOWED = new Set(["svg", "g", "path", "text", "defs", "desc", "pattern", "rect", "title"]);
 const TAG = /<\/?([A-Za-z][\w:.-]*)?/g;
@@ -71,6 +76,8 @@ export function loadFigure(id: string): Figure {
   const dir = figuresDir(rel);
   const file = path.join(dir, `${id}.svg`);
   const svg = readText(file);
+  const bytes = Buffer.byteLength(svg, "utf8");
+  if (bytes > MAX_SVG_BYTES) throw new Error(`${file}: SVG recusado, ${bytes} bytes acima do teto de ${MAX_SVG_BYTES}`);
   if (!svg.startsWith("<svg")) throw new Error(`${file}: esperado um SVG que comeca com <svg`);
   for (const [re, what] of FORBIDDEN) {
     if (re.test(svg)) throw new Error(`${file}: SVG recusado, contem ${what}`);
