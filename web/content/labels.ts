@@ -185,6 +185,7 @@ export const skyLabels = {
   objects: "Objetos no teste",
   below: "Regiões abaixo do piso",
   maxRate: "Maior taxa entre as regiões acima do piso (o máximo tende a exagerar)",
+  rateSource: "medida no conjunto de teste",
   mapTitle: "Mapa Mollweide do céu",
   toolbarAria: "Controles do mapa",
   modeGroupAria: "Grandeza exibida no mapa",

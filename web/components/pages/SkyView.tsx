@@ -7,7 +7,7 @@ import { Panel } from "@/components/kit/Panel";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
 import { MapLegend } from "@/components/sky/MapLegend";
 import { MollweideMap, isSaturated, type MapMode } from "@/components/sky/MollweideMap";
-import { skyLabels as L, skyMapLabels } from "@/content/labels";
+import { methodLabels, skyLabels as L, skyMapLabels } from "@/content/labels";
 import type { Meta, Sky } from "@/lib/schema";
 import { ptInt } from "@/lib/fmt";
 import { readState } from "@/lib/ui-state";
@@ -47,10 +47,9 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
       : hideBelow
         ? texts.how_rate_hidden
         : texts.how_rate;
-  // Procedencia dos cartoes de contagem (sem IC): o n do outro eixo, lido do JSON.
-  const objectsN = `${L.objects}: ${cards.n_objects.text}`;
-  const regionsN = `${L.regions}: ${cards.n_regions.text}`;
-  const summary = `${texts.lead}${L.below}: ${cards.n_below.text}. ${L.maxRate}: ${cards.max_rate.text}.`;
+  // Procedencia: contagens nao tem IC nem n proprio; a maior taxa usa o IC dela.
+  const countSub = methodLabels.factCount;
+  const summary = `${texts.lead} ${L.below}: ${cards.n_below.text}. ${L.maxRate}: ${cards.max_rate.text}.`;
 
   const topRows = top.map((r) => ({
     position: r.position_text,
@@ -74,10 +73,10 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
         <p className={skyStyles.note}>{texts.map_lead}</p>
       </div>
       <div className={skyStyles.kpis}>
-        <Kpi label={L.regions} text={cards.n_regions.text} sub={objectsN} compact />
-        <Kpi label={L.objects} text={cards.n_objects.text} sub={regionsN} compact />
-        <Kpi label={L.below} text={cards.n_below.text} sub={regionsN} compact />
-        <Kpi label={L.maxRate} text={cards.max_rate.text} sub={cards.max_rate.ci_text || regionsN} compact />
+        <Kpi label={L.regions} text={cards.n_regions.text} sub={countSub} compact />
+        <Kpi label={L.objects} text={cards.n_objects.text} sub={countSub} compact />
+        <Kpi label={L.below} text={cards.n_below.text} sub={countSub} compact />
+        <Kpi label={L.maxRate} text={cards.max_rate.text} sub={cards.max_rate.ci_text || L.rateSource} compact />
       </div>
       {cards.diverge_note ? <p className={styles.callout}>{cards.diverge_note}</p> : null}
 
