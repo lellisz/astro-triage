@@ -91,29 +91,34 @@ def _is_zero(v: float, d: int) -> bool:
     return float(f"{abs(v):.{d}f}") == 0
 
 
-def _render(x: float, kind: Kind, d: int) -> str:
+def _render(x: float, kind: Kind, d: int, signed: bool) -> str:
     if kind == "count":
+        if x != round(x):
+            raise ValueError(f"pt: kind 'count' recebe inteiro, recebido {x}")
         n = round(x)
         body = f"{abs(n):,}".replace(",", ".")
         return f"{MINUS if n < 0 else ''}{body}"
     v = _shown(x, kind)
-    # The handoff forbids "0,00%": a percentage that rounds to zero keeps one decimal.
+    # The handoff forbids "0,00%" (and "0%"): a percentage that rounds to zero at the
+    # requested decimals is shown with exactly one.
     if kind == "pct" and _is_zero(v, d):
-        d = min(d, 1)
+        d = 1
     zero = _is_zero(v, d)
-    neg = MINUS if v < 0 and not zero else ""
     body = _digits(v, d)
+    plus = kind == "pp" or (signed and kind in ("num", "coord"))
+    sign = "" if zero else MINUS if v < 0 else "+" if plus else ""
     if kind == "pp":
-        sign = "" if zero else MINUS if v < 0 else "+"
         return f"{sign}{body}{PP_SUFFIX}"
     if kind in ("pct", "level"):
-        return f"{neg}{body}%"
+        return f"{sign}{body}%"
     if kind == "coord":
-        return f"{neg}{body}°"
-    return f"{neg}{body}"
+        return f"{sign}{body}°"
+    return f"{sign}{body}"
 
 
-def pt(x: float | None, kind: Kind, *, dec: int | None = None) -> str:
+def pt(
+    x: float | None, kind: Kind, *, dec: int | None = None, signed: bool = False
+) -> str:
     """Format one number for display in pt-BR; the single formatter of the redesign.
 
     Input convention per ``kind``: the same units ``pt_pct``, ``web_export.types._format``
@@ -121,17 +126,22 @@ def pt(x: float | None, kind: Kind, *, dec: int | None = None) -> str:
 
     - ``pct``: a fraction (0.9637 -> "96,4%"). 1 decimal when the percentage is >= 1 or
       zero, 2 decimals when it is between 0 and 1 (0.009016 -> "0,90%"); a value that
-      rounds to zero prints "0,0%".
+      rounds to zero at the decimals in use prints with one decimal, so zero is always
+      "0,0%" (also with ``dec=0`` or ``dec=2``).
     - ``pp``: a paired difference as a fraction, as the artifact delivers it to
       ``types.est(kind="pp")`` (0.0014 -> "+0,14 p.p."); explicit sign, U+2212 for minus,
       " p.p." suffix, 2 decimals by default (``types.PP_DIGITS``); a value that rounds to
       zero prints without sign.
     - ``level``: a fraction (completeness, threshold); 0.80 -> "80%", with the fewest
       decimals (0 to 2) that keep the value.
-    - ``count``: rounded to an integer, "." as thousands separator; ``dec`` is refused.
-    - ``coord``: degrees, 0 decimals by default; -0 prints "0°".
+    - ``count``: an integer, "." as thousands separator; a non-integer value and ``dec``
+      are refused (ValueError).
+    - ``coord``: degrees, 0 decimals by default; -0 prints "0°". A longitude wrap
+      (l % 360) is the caller's job.
     - ``num``: plain number, 3 decimals by default (as ``pt_num``).
 
+    ``signed`` adds "+" to a positive ``num`` or ``coord`` (``pp`` always has it); a value
+    that rounds to zero never carries a sign.
     ``dec`` forces the number of decimals (except for a zero percentage, see above).
     None, NaN and infinities give "n/a". Negatives use U+2212. The function only
     formats what it receives: it never adds digits the caller did not pass.
@@ -141,7 +151,7 @@ def pt(x: float | None, kind: Kind, *, dec: int | None = None) -> str:
     v = _finite(x)
     if v is None:
         return NA_TEXT
-    return _render(v, kind, _decimals(v, kind, dec))
+    return _render(v, kind, _decimals(v, kind, dec), signed)
 
 
 def pt_range(
@@ -151,6 +161,7 @@ def pt_range(
     dec: int | None = None,
     *,
     point: float | None = None,
+    signed: bool = False,
 ) -> str:
     """Interval "a a b" (no hyphen), both ends with the same number of decimals.
 
@@ -170,4 +181,4 @@ def pt_range(
         d = _decimals(p, kind, None)
     else:
         d = max(_decimals(lo, kind, None), _decimals(hi, kind, None))
-    return f"{pt(lo, kind, dec=d)} a {pt(hi, kind, dec=d)}"
+    return f"{pt(lo, kind, dec=d, signed=signed)} a {pt(hi, kind, dec=d, signed=signed)}"

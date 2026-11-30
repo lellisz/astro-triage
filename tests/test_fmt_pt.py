@@ -98,10 +98,64 @@ def test_minus_is_never_ascii_hyphen():
         assert "-" not in out, out
 
 
-def test_count_rounds_and_negative():
-    assert pt(1234567.6, "count") == "1.234.568"
+def test_count_negative_and_integral_float():
+    assert pt(1234567.0, "count") == "1.234.567"
     assert pt(-1234, "count") == f"{MINUS}1.234"
     assert pt(0, "count") == "0"
+
+
+@pytest.mark.parametrize("x", [1234567.6, 0.5, -2.25])
+def test_count_refuses_non_integer(x):
+    # REV-04: a count is never rounded silently.
+    with pytest.raises(ValueError):
+        pt(x, "count")
+
+
+@pytest.mark.parametrize("dec", [None, 0, 1, 2, 3])
+@pytest.mark.parametrize("x", [0, 0.0, -0.0, 0.000001, -0.000001])
+def test_pct_zero_always_one_decimal(x, dec):
+    # REV-01: zero is "0,0%" whatever dec says, never "0%" nor "0,00%".
+    assert pt(x, "pct", dec=dec) == "0,0%"
+
+
+def test_pct_dec0_rounding_to_zero_keeps_one_decimal():
+    assert pt(0.003, "pct", dec=0) == "0,3%"
+    assert pt(0.5, "pct", dec=0) == "50%"
+
+
+@pytest.mark.parametrize(
+    ("x", "kind", "dec", "expected"),
+    [
+        pytest.param(0.25, "num", 4, "+0,2500", id="num-positive-plus"),
+        pytest.param(-0.25, "num", 4, f"{MINUS}0,2500", id="num-negative-u2212"),
+        pytest.param(0.0, "num", 4, "0,0000", id="num-zero-no-sign"),
+        pytest.param(-0.00001, "num", 4, "0,0000", id="num-rounded-zero-no-sign"),
+        pytest.param(12.0, "coord", None, "+12°", id="coord-positive-plus"),
+        pytest.param(-12.4, "coord", None, f"{MINUS}12°", id="coord-negative-u2212"),
+        pytest.param(-0.4, "coord", None, "0°", id="coord-rounded-zero-no-sign"),
+        pytest.param(0.0014, "pp", None, "+0,14 p.p.", id="pp-signed-anyway"),
+    ],
+)
+def test_signed_option(x, kind, dec, expected):
+    # REV-03: signed for num and coord; pp is always signed.
+    assert pt(x, kind, dec=dec, signed=True) == expected
+
+
+def test_signed_is_off_by_default():
+    assert pt(0.25, "num", dec=2) == "0,25"
+    assert pt(12.0, "coord") == "12°"
+    assert pt(0.0014, "pp") == "+0,14 p.p."
+
+
+def test_signed_does_not_touch_pct_level_count():
+    assert pt(0.05, "pct", signed=True) == "5,0%"
+    assert pt(0.8, "level", signed=True) == "80%"
+    assert pt(10, "count", signed=True) == "10"
+
+
+def test_pt_range_signed():
+    assert pt_range(-0.1, 0.1, "num", 3, signed=True) == f"{MINUS}0,100 a +0,100"
+    assert pt_range(0.0, 0.1, "num", 3) == "0,000 a 0,100"
 
 
 def test_level_minimal_decimals():
