@@ -440,7 +440,9 @@ def test_compare_with_malformed_dl_results_is_error(
     assert doc["answer_text"] is None and doc["grid"] is None
 
 
-COMPARE_FIGURES = {"pureza-sistemas", "pureza-sistemas-simples", "decisao-diferencas"}
+COMPARE_FIGURES = {
+    "pureza-sistemas", "pureza-sistemas-simples", "decisao-diferencas-qso", "decisao-diferencas-galaxy"
+}
 
 
 @pytest.mark.parametrize("status", ["unavailable", "error"])
@@ -459,6 +461,7 @@ def test_compare_not_ok_exports_without_compare_figures(
     manifest = _strict((out / RELEASE / "figures" / "figures.json").read_text("utf-8"))
     ids = set(manifest["figures"])
     assert not ids & COMPARE_FIGURES, ids
+    assert not any(i.startswith("decisao-diferencas") for i in ids), ids  # no class at all
     assert {"calibracao", "taxa-por-g", "dsc-diferencas"} <= ids
     assert not any((out / RELEASE / "figures" / f"{fid}.svg").exists() for fid in COMPARE_FIGURES)
 

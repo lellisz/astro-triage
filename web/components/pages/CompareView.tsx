@@ -9,6 +9,7 @@ import { Details } from "@/components/kit/Details";
 import { Panel } from "@/components/kit/Panel";
 import { Tabs, type TabItem } from "@/components/kit/Tabs";
 import { compareHref, compareLabels as L, overviewLabels } from "@/content/labels";
+import { decisionFigureId } from "@/lib/figure-ids";
 import type { Figures } from "@/lib/figures";
 import type { Compare, Meta } from "@/lib/schema";
 import { readState, withState, type UiState } from "@/lib/ui-state";
@@ -43,10 +44,10 @@ function Scroller({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Models({ c, tech }: { c: Ok; tech: boolean }) {
+function Models({ c, tech, purityName }: { c: Ok; tech: boolean; purityName: string }) {
   const ordered = [...c.purity].sort((a, b) => Number(b.reference) - Number(a.reference));
   return (
-    <Panel id="cmp-models" title={L.modelsTitle} subtitle={L.modelsSub}>
+    <Panel id="cmp-models" title={L.modelsTitle} subtitle={L.modelsSub(purityName)}>
       <ul className={cmp.cards}>
         {ordered.map((p) => {
           const pair = p.net === null ? undefined : c.pairs.find((x) => x.net === p.net);
@@ -71,11 +72,16 @@ function Models({ c, tech }: { c: Ok; tech: boolean }) {
   );
 }
 
-function Verdicts({ c }: { c: Ok }) {
+function gridClasses(c: Ok): { cls: string; label: string }[] {
   const classes: { cls: string; label: string }[] = [];
   for (const g of c.grid) {
     if (!classes.some((k) => k.cls === g.cls)) classes.push({ cls: g.cls, label: g.cls_label });
   }
+  return classes;
+}
+
+function Verdicts({ c }: { c: Ok }) {
+  const classes = gridClasses(c);
   return (
     <>
       <h3 className={cmp.subTitle}>{L.pairs}</h3>
@@ -117,7 +123,7 @@ function Purity({ c, figures, name }: { c: Ok; figures: Figures; name: string })
       <p className={styles.callout}>
         {L.purityRange} <strong>({L.notCi})</strong>
       </p>
-      <Scroller label={L.purityRegion}>
+      <Scroller label={L.purityRegion(name)}>
         <MplFigure id="pureza-sistemas" figures={figures} />
       </Scroller>
       <ul className={cmp.details}>
@@ -136,9 +142,11 @@ function Diffs({ c, figures }: { c: Ok; figures: Figures }) {
     <>
       <h3 className={cmp.subTitle}>{L.diffsTitle}</h3>
       <p className={styles.muted}>{L.diffsHint}</p>
-      <Scroller label={L.diffsRegion}>
-        <MplFigure id="decisao-diferencas" figures={figures} />
-      </Scroller>
+      {gridClasses(c).map((k) => (
+        <Scroller key={k.cls} label={L.diffsRegion(k.label)}>
+          <MplFigure id={decisionFigureId(k.cls)} figures={figures} />
+        </Scroller>
+      ))}
       {c.descriptive.length > 0 ? (
         <DataTable
           caption={L.descriptiveChart}
@@ -209,7 +217,7 @@ function Available({
 }) {
   const tabs: TabItem[] = [
     { key: "vereditos", label: L.tabVerdicts, content: <Verdicts c={c} /> },
-    { key: "pureza", label: L.tabPurity, content: <Purity c={c} figures={figures} name={purityName} /> },
+    { key: "pureza", label: purityName, content: <Purity c={c} figures={figures} name={purityName} /> },
     { key: "diferencas", label: L.tabDiffs, content: <Diffs c={c} figures={figures} /> },
     { key: "metodo", label: L.tabMethod, content: <Notes c={c} /> },
   ];
@@ -220,7 +228,7 @@ function Available({
         <p>{protocolText(c)}</p>
         {tech ? <p className={styles.muted}>{c.fixed_point.text}</p> : null}
       </Panel>
-      <Models c={c} tech={tech} />
+      <Models c={c} tech={tech} purityName={purityName} />
       {/* Modo simples: sem as abas (IC, sementes, regra de decisao); fica a figura simples,
           a ressalva de poder e o link para o modo tecnico. */}
       {tech ? (
@@ -228,7 +236,7 @@ function Available({
       ) : (
         <Panel id="cmp-purity" title={purityName}>
           <p className={styles.muted}>{c.fixed_point.text_simple}</p>
-          <Scroller label={L.purityRegion}>
+          <Scroller label={L.purityRegion(purityName)}>
             <MplFigure id="pureza-sistemas-simples" figures={figures} />
           </Scroller>
           {c.power_note ? <p className={styles.callout}>{c.power_note}</p> : null}

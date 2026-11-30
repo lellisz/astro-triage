@@ -37,7 +37,8 @@ EXPECTED_IDS = {
     "quasar-completude",
     "galaxia-erros",
     "dsc-diferencas",
-    "decisao-diferencas",
+    "decisao-diferencas-qso",
+    "decisao-diferencas-galaxy",
     "ganho-lgbm-full",
     "ganho-lgbm-noind",
     "pureza-sistemas",
@@ -357,8 +358,9 @@ def _source_values(p: dict[str, dict]) -> dict[str, list[str]]:
         "galaxia-erros": [r["n"]["text"] for r in ga["error_rows"]],
         "dsc-diferencas": [o["technical"]["dsc"]["n_rows"]["text"]]
         + [d["est"]["text"] for d in o["technical"]["dsc"]["paired_diffs"] if _rep(d["est"])],
-        "decisao-diferencas": [_pt(gr["d"] * 100, 2, sign=True).replace("-", "−") + " p.p."
-                               for gr in c["grid"]],
+        **{f"decisao-diferencas-{cls.lower()}": [_pt(gr["d"] * 100, 2, sign=True).replace("-", "−") + " p.p."
+                                                 for gr in c["grid"] if gr["cls"] == cls]
+           for cls in {gr["cls"] for gr in c["grid"]}},
         "ganho-lgbm-full": [i["gain"]["text"] for i in models["lgbm-full"]["importance"]],
         "ganho-lgbm-noind": [i["gain"]["text"] for i in models["lgbm-noind"]["importance"]],
         "pureza-sistemas": [_pt(r["median"] * 100, 2) + "%" for r in c["purity"]],
@@ -627,19 +629,26 @@ def _compare_unavailable(status: str):
     return change
 
 
-def _ts_compare_ids() -> tuple[str, set[str]]:
+def _ts_compare_ids(classes: list[str]) -> tuple[str, set[str]]:
+    """The compare ids the TS side expects for a grid with these classes (fixed ids + one per class)."""
     ts = (ROOT / "web" / "lib" / "figure-ids.ts").read_text(encoding="utf-8")
-    m = re.search(r'compareFigureIds[^{]*\{\s*return c\.status === "(\w+)" \? \[([^\]]*)\] : \[\];', ts)
+    m = re.search(r'compareFigureIds[^{]*\{\s*return c\.status === "(\w+)"\s*\?\s*'
+                  r'\[([^\]]*?),\s*\.\.\.decisionFigureIds\(c\.grid\)\]\s*:\s*\[\];', ts)
     assert m, "compareFigureIds changed shape: update this test"
-    return m.group(1), set(re.findall(r'"([^"]+)"', m.group(2)))
+    per = re.search(r"decisionFigureId = \(cls: string\): string => `([a-z-]+)\$\{cls\.toLowerCase\(\)\}`;", ts)
+    assert per, "decisionFigureId changed shape: update this test"
+    return m.group(1), set(re.findall(r'"([^"]+)"', m.group(2))) | {per.group(1) + k.lower() for k in classes}
 
 
 @pytest.mark.parametrize("status", ["unavailable", "error"])
 def test_int01c_compare_not_ok_drops_compare_figures(tmp_path, status, capsys):
     from astro_triage.web_export.figures.__main__ import main as fig_main
 
-    ok_status, ts_ids = _ts_compare_ids()
-    assert ok_status == "ok" and ts_ids == {"pureza-sistemas", "pureza-sistemas-simples", "decisao-diferencas"}
+    classes = [gr["cls"] for gr in json.loads((FIX / "compare.json").read_text(encoding="utf-8"))["grid"]]
+    ok_status, ts_ids = _ts_compare_ids(classes)
+    assert ok_status == "ok" and ts_ids == {
+        "pureza-sistemas", "pureza-sistemas-simples", "decisao-diferencas-qso", "decisao-diferencas-galaxy"
+    }
     data = _copy_fixture(tmp_path)
     _edit(data, "compare", _compare_unavailable(status))
     assert fig_main(["--release", REL, "--data", str(data), "--out", str(tmp_path / "out")]) == 0
@@ -755,5 +764,62 @@ def test_a9_fixture_figures_carry_the_warning_where_the_axis_leaves_zero_out(svg
     assert OFF_ZERO in pureza
     desc = unescape(re.search(r"<desc[^>]*>(.*?)</desc>", svgs["pureza-sistemas"], flags=re.DOTALL).group(1))
     assert desc.startswith(OFF_ZERO)
-    for fid in ("dsc-diferencas", "decisao-diferencas"):  # difference charts always include zero
+    for fid in ("dsc-diferencas", "decisao-diferencas-qso", "decisao-diferencas-galaxy"):  # always include zero
         assert OFF_ZERO not in [t for _, t in _texts(svgs[fid])], fid
+
+
+# ---------------------------------------------------------------- B8: decision charts by class
+DECISION = "decisao-diferencas-"
+
+
+def _desc(svg: str) -> str:
+    return unescape(re.search(r"<desc[^>]*>(.*?)</desc>", svg, flags=re.DOTALL).group(1))
+
+
+def test_b8_one_decision_chart_per_class_with_only_its_cells(gen, svgs, pages):
+    grid = pages["compare"]["grid"]
+    labels = {gr["cls"]: gr["cls_label"] for gr in grid}
+    assert len(labels) >= 2, "the fixture must have two classes for this check to mean anything"
+    manifest = json.loads((gen / "figures.json").read_text(encoding="utf-8"))["figures"]
+    assert sorted(i for i in manifest if i.startswith("decisao-")) == sorted(DECISION + k.lower() for k in labels)
+    for cls, label in labels.items():
+        fid = DECISION + cls.lower()
+        assert manifest[fid]["title"].endswith(label), manifest[fid]["title"]
+        desc = _desc(svgs[fid])
+        assert desc.count(f" − LightGBM, {label}: ") == sum(gr["cls"] == cls for gr in grid), desc
+        for other in set(labels.values()) - {label}:
+            assert f" − LightGBM, {other}: " not in desc, (fid, desc)
+
+
+def test_b8_delta_is_a_margin_in_pp_without_sign(svgs, pages):
+    for gr in pages["compare"]["grid"]:
+        fid = DECISION + gr["cls"].lower()
+        want = _pt(gr["delta"] * 100, 2) + " p.p."
+        texts = [t for _, t in _texts(svgs[fid])]
+        assert f"Faixa clara: ±δ = {want}" in texts, texts
+        desc = _desc(svgs[fid])
+        assert f"δ {want}," in desc, desc
+        assert not re.search(r"δ = ?[+\-−]|δ [+\-−]", " ".join(texts) + desc), desc
+
+
+def test_b8_off_zero_warning_reaches_the_desc_of_the_difference_charts(pages, monkeypatch):
+    from astro_triage.web_export.figures import charts
+
+    cls = pages["compare"]["grid"][0]["cls"]
+    builds = {"dsc-diferencas": charts.dsc_diffs, DECISION + cls.lower(): charts._decision(cls)}
+    for fid, build in builds.items():  # counter-proof: these axes include zero, so no warning
+        assert not _desc(build(pages).svg).startswith(OFF_ZERO), fid
+    # Built case: an axis whose ticks all sit above zero, as if zero were left out.
+    monkeypatch.setattr(charts, "nice_ticks", lambda lo, hi, n: ([1000.0, 2000.0, 3000.0], 1000.0))
+    for fid, build in builds.items():
+        fig = build(pages)
+        assert OFF_ZERO in [t for _, t in _texts(fig.svg)], fid
+        assert _desc(fig.svg).startswith(f"{OFF_ZERO}; "), fid
+        assert fig.aria_label.startswith(f"{fig.title}: {OFF_ZERO}; "), fid
+
+
+def test_b8_purity_range_is_named_by_meta_and_says_not_ci(svgs, pages):
+    name = pages["meta"]["purity_names"]["fixed_test"]
+    texts = [t for _, t in _texts(svgs["pureza-sistemas"])]
+    assert name in texts and "Linha: mín. a máx. (não é IC)" in texts and "Pureza (%)" in texts, texts
+    assert not any("absoluta" in t for t in texts), texts

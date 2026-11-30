@@ -29,6 +29,12 @@ export function overviewFigureIds(technical: Overview["technical"], states: Meta
 
 export const galaxiesFigureIds = (): string[] => ["galaxia-erros", "galaxia-erros-simples"];
 
+export const decisionFigureId = (cls: string): string => `decisao-diferencas-${cls.toLowerCase()}`;
+
+// Uma figura de decisao por classe de compare.grid, na ordem do grid.
+export const decisionFigureIds = (grid: { cls: string }[]): string[] =>
+  Array.from(new Set(grid.map((g) => decisionFigureId(g.cls))));
+
 export function compareFigureIds(c: Compare): string[] {
-  return c.status === "ok" ? ["pureza-sistemas", "pureza-sistemas-simples", "decisao-diferencas"] : [];
+  return c.status === "ok" ? ["pureza-sistemas", "pureza-sistemas-simples", ...decisionFigureIds(c.grid)] : [];
 }

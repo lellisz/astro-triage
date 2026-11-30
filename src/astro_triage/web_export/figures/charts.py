@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
-from astro_triage.dashboard.fmt import pt, pt_range
+from astro_triage.dashboard.fmt import pt, pt_margin, pt_range
 from astro_triage.web_export.figures import FigureError
 from astro_triage.web_export.figures.canvas import (
     ACCENT,
@@ -601,7 +601,8 @@ def dsc_diffs(p: Pages) -> Figure:
              d["est"]["text"], _ci(d["est"]["ci_text"]))
         for d in dsc["paired_diffs"] if d["est"]["point"] is not None and d["est"]["lo"] is not None
     ]
-    _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de F macro (escala 0 a 1)", zero=True)
+    off_zero = _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de F macro (escala 0 a 1)",
+                          zero=True)
     cv.notes([
         f"n = {dsc['n_rows']['text']} objetos pareados",
         "Traço horizontal: IC 95% pareado · traço vertical: estimativa",
@@ -609,37 +610,43 @@ def dsc_diffs(p: Pages) -> Figure:
     ])
     cv.source("LightGBM e Gaia DSC", rel, None)
     desc = "; ".join(f"{d['a']} − {d['b']}: {d['est']['text']}, {d['est']['ci_text']}" for d in dsc["paired_diffs"])
-    return _done(cv, sub, desc, rel)
+    return _done(cv, sub, f"{AXIS_OFF_ZERO}; {desc}" if off_zero else desc, rel)
 
 
-def decision_diffs(p: Pages) -> Figure:
-    c, rel = p["compare"], p["meta"]["release"]
-    sub = c["fixed_point"]["text"]
-    cv = Canvas("decisao-diferencas", "Diferenças nas células da decisão", sub)
-    desc = []
-    for cls_label in dict.fromkeys(gr["cls_label"] for gr in c["grid"]):
-        cells = [gr for gr in c["grid"] if gr["cls_label"] == cls_label]
-        cv.y += 30
-        cv.text(M, cv.y, f"{cls_label} · escala própria", "nm")
+def decision_id(cls: str) -> str:
+    """Same rule as decisionFigureId in web/lib/figure-ids.ts."""
+    return f"decisao-diferencas-{cls.lower()}"
+
+
+def _decision(cls: str) -> Callable[[Pages], Figure]:
+    def build(p: Pages) -> Figure:
+        c, rel = p["compare"], p["meta"]["release"]
+        cells = [gr for gr in c["grid"] if gr["cls"] == cls]
+        cls_label = cells[0]["cls_label"]
+        sub = c["fixed_point"]["text"]
+        cv = Canvas(decision_id(cls), f"Diferenças nas células da decisão: {cls_label}", sub)
         rows = [
             _Row(f"{gr['net']} − LightGBM · {gr['word']}", gr["lo"] * 100, gr["hi"] * 100, gr["d"] * 100,
                  pt(gr["d"], "pp"), pt_range(gr["lo"], gr["hi"], "pp", point=gr["d"]), band=gr["delta"] * 100)
             for gr in cells
         ]
-        _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de pureza (p.p.)", zero=True)
+        off_zero = _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de pureza (p.p.)",
+                              zero=True)
         cv.y += 4
-        cv.text(M, cv.y + 22, f"Faixa clara: ±δ = {pt(cells[0]['delta'] * 100, 'num', dec=2)} p.p.", "n")
+        cv.text(M, cv.y + 22, f"Faixa clara: ±δ = {pt_margin(cells[0]['delta'])}", "n")
         cv.y += 22
-        desc += [f"{gr['net']} − LightGBM, {cls_label}: {pt(gr['d'], 'pp')} (IC 95% "
-                 f"{pt_range(gr['lo'], gr['hi'], 'pp', point=gr['d'])}), "
-                 f"δ {pt(gr['delta'] * 100, 'num', dec=2)} p.p., {gr['word']}" for gr in cells]
-    metric = next((ln for ln in c["rule_lines"] if ln.startswith("Métrica")), None)
-    cv.notes([
-        "Traço horizontal: IC 95% · traço vertical: diferença D · tracejado: zero",
-        *([metric] if metric else []),
-    ])
-    cv.source("LightGBM, MLP e FT-Transformer", rel, None)
-    return _done(cv, sub, "; ".join(desc), rel)
+        metric = next((ln for ln in c["rule_lines"] if ln.startswith("Métrica")), None)
+        cv.notes([
+            "Traço horizontal: IC 95% · traço vertical: diferença D · tracejado: zero",
+            *([metric] if metric else []),
+        ])
+        cv.source("LightGBM, MLP e FT-Transformer", rel, None)
+        desc = "; ".join(f"{gr['net']} − LightGBM, {cls_label}: {pt(gr['d'], 'pp')} (IC 95% "
+                         f"{pt_range(gr['lo'], gr['hi'], 'pp', point=gr['d'])}), "
+                         f"δ {pt_margin(gr['delta'])}, {gr['word']}" for gr in cells)
+        return _done(cv, sub, f"{AXIS_OFF_ZERO}; {desc}" if off_zero else desc, rel)
+
+    return build
 
 
 # 7 ---------------------------------------------------------------- feature gain
@@ -684,15 +691,15 @@ def _importance(index: int) -> Callable[[Pages], Figure]:
 def purity_range(p: Pages) -> Figure:
     c, rel = p["compare"], p["meta"]["release"]
     pur = c["purity"]
-    sub = c["fixed_point"]["text"]
-    cv = Canvas("pureza-sistemas", "Pureza absoluta por sistema, no ponto fixo", sub)
+    sub = "Linha: mín. a máx. (não é IC)"
+    cv = Canvas("pureza-sistemas", p["meta"]["purity_names"]["fixed_test"], sub)
     rows = [
         _Row(r["label"] + (" · referência" if r["reference"] else ""), r["low"], r["high"], r["median"],
              pt(r["median"], "pct", dec=2), pt_range(r["low"], r["high"], "pct", dec=2), bold=r["reference"])
         for r in pur
     ]
     off_zero = _intervals(cv, rows, lambda v, d: pt_pct(v, max(d - 2, 0)),
-                          "Pureza absoluta (%)", zero=False, pad_frac=0.15)
+                          "Pureza (%)", zero=False, pad_frac=0.15)
     cv.notes([
         "Traço horizontal: mínimo a máximo entre sementes (não é IC) · traço vertical: mediana",
         *[f"{r['label']}: {r['detail_text']}" for r in pur],
@@ -727,6 +734,8 @@ def builders(p: Pages) -> list[Callable[[Pages], Figure]]:
     cmd_ok = p["graficos"]["cmd"] is not None
     # Same rule as web/lib/figure-ids.ts: one simple quasar summary per item of meta.states.
     summaries = [_quasar_summary(s["rule"], s["prior"]) for s in p["meta"]["states"]]
+    # Same rule as web/lib/figure-ids.ts: one decision chart per class of compare.grid, in grid order.
+    decisions = [_decision(cls) for cls in dict.fromkeys(gr["cls"] for gr in p["compare"]["grid"])] if cmp_ok else []
     return [
         calibration, rate_by_g, rate_by_g_simple, *zs,
         *([cmd_map] if cmd_ok else []),
@@ -734,7 +743,7 @@ def builders(p: Pages) -> list[Callable[[Pages], Figure]]:
         _quasar("completeness", "quasar-completude", "Completude de quasar por regra e prior",
                 "Completude de quasar (%)"),
         *summaries, galaxy_errors, galaxy_errors_simple, dsc_diffs,
-        *([decision_diffs] if cmp_ok else []), *_models(p),
+        *decisions, *_models(p),
         *([purity_range, purity_simple] if cmp_ok else []),
     ]
 

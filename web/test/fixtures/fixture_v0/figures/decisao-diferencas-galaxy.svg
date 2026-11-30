@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="390" viewBox="0 0 640 390" role="img" aria-labelledby="decisao-diferencas-galaxy-title" aria-describedby="decisao-diferencas-galaxy-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="decisao-diferencas-galaxy-title">Diferenças nas células da decisão: Galáxia</title><desc id="decisao-diferencas-galaxy-desc">MLP − LightGBM, Galáxia: +0,10 p.p. (IC 95% −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável; FTT − LightGBM, Galáxia: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor</desc>
+ <g id="decisao-diferencas-galaxy-figure_1">
+  <g id="decisao-diferencas-galaxy-patch_1">
+   <path d="M 0 390 
+L 640 390 
+L 640 0 
+L 0 0 
+L 0 390 
+z
+" style="fill: none"/>
+  </g>
+  <g id="decisao-diferencas-galaxy-axes_1">
+   <g id="decisao-diferencas-galaxy-patch_2">
+    <path d="M 74.4 110 
+L 141.6 110 
+L 141.6 134 
+L 74.4 134 
+z
+" style="fill: #ffffff; fill-opacity: 0.07"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-patch_3">
+    <path d="M 74.4 180 
+L 141.6 180 
+L 141.6 204 
+L 74.4 204 
+z
+" style="fill: #ffffff; fill-opacity: 0.07"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_1">
+    <path d="M 24 78 
+L 24 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_2">
+    <path d="M 108 78 
+L 108 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_3">
+    <path d="M 192 78 
+L 192 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_4">
+    <path d="M 276 78 
+L 276 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_5">
+    <path d="M 360 78 
+L 360 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_6">
+    <path d="M 444 78 
+L 444 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_7">
+    <path d="M 108 78 
+L 108 226 
+" style="fill: none; stroke-dasharray: 4,4; stroke-dashoffset: 0; stroke: #8c8c8c"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_8">
+    <path d="M 24 226 
+L 444 226 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_9">
+    <path d="M 91.2 122 
+L 124.8 122 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_10">
+    <path d="M 109.68 114 
+L 109.68 130 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_11">
+    <path d="M 192 192 
+L 360 192 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-line2d_12">
+    <path d="M 276 184 
+L 276 200 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_1">
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Diferenças nas células da decisão: Galáxia</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_2">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="42" transform="rotate(-0 16 42)">Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_3">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="62" transform="rotate(-0 16 62)">de ajustes não o muda)</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_4">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="100" transform="rotate(-0 16 100)">MLP − LightGBM · sem diferença detectável</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_5">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="170" transform="rotate(-0 16 170)">FTT − LightGBM · melhor</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_6">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="24" y="248" transform="rotate(-0 24 248)">−5</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_7">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="108" y="248" transform="rotate(-0 108 248)">0</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_8">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="192" y="248" transform="rotate(-0 192 248)">+5</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_9">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="276" y="248" transform="rotate(-0 276 248)">+10</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_10">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="360" y="248" transform="rotate(-0 360 248)">+15</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_11">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="444" y="248" transform="rotate(-0 444 248)">+20</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_12">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="454" y="127" transform="rotate(-0 454 127)">+0,10 p.p.</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_13">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="454" y="147" transform="rotate(-0 454 147)">−1,00 p.p. a +1,00 p.p.</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_14">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="454" y="197" transform="rotate(-0 454 197)">+10,00 p.p.</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_15">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="454" y="217" transform="rotate(-0 454 217)">+5,00 p.p. a +15,00 p.p.</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_16">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="234" y="272" transform="rotate(-0 234 272)">Diferença de pureza (p.p.)</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_17">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="298" transform="rotate(-0 16 298)">Faixa clara: ±δ = 2,00 p.p.</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_18">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="326" transform="rotate(-0 16 326)">Traço horizontal: IC 95% · traço vertical: diferença D · tracejado: zero</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_19">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="346" transform="rotate(-0 16 346)">Métrica: pureza à completude fixa C* = 80%, prior P2; sensibilidade em P1, P3.</text>
+   </g>
+   <g id="decisao-diferencas-galaxy-text_20">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="374" transform="rotate(-0 16 374)">LightGBM, MLP e FT-Transformer · fixture_v0</text>
+   </g>
+  </g>
+ </g>
+</svg>

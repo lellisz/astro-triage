@@ -23,6 +23,7 @@ import {
   overviewLabels as L_ov,
   skyLabels as L_sky,
 } from "@/content/labels";
+import { decisionFigureIds } from "@/lib/figure-ids";
 import { ptInt, ptPct } from "@/lib/fmt";
 import type { Compare, Est, Galaxies, Meta, Method, Overview, Sky } from "@/lib/schema";
 import { FIGS } from "./fixture-figures";
@@ -625,15 +626,19 @@ describe("A7 Comparacao: forest plot de diferencas", () => {
   const html = renderToStaticMarkup(<CompareView meta={meta} figures={FIGS} compare={v} />);
   nav.search = "";
 
-  it("decisao: a figura decisao-diferencas aparece uma vez", () => {
-    expect(count(html, 'data-figure="decisao-diferencas"')).toBe(1);
+  const decisionIds = decisionFigureIds(v.grid);
+
+  it("decisao: uma figura decisao-diferencas-<classe> por classe do grid, cada uma uma vez", () => {
+    expect(decisionIds).toEqual(["decisao-diferencas-qso", "decisao-diferencas-galaxy"]);
+    for (const id of decisionIds) expect(count(html, `data-figure="${id}"`)).toBe(1);
+    expect(count(html, 'data-figure="decisao-diferencas"')).toBe(0);
   });
 
   it("descritivo (Tarefa 31): sem grafico #cmp-descriptive; tabela com uma linha por item e a coluna de IC", () => {
     expect(html).not.toContain('id="cmp-descriptive"');
-    expect(count(html, 'data-figure="decisao-diferencas"')).toBe(1);
+    for (const id of decisionIds) expect(count(html, `data-figure="${id}"`)).toBe(1);
     expect(count(html, 'data-figure="pureza-sistemas"')).toBe(1);
-    expect(count(html, "<figure")).toBe(2);
+    expect(count(html, "<figure")).toBe(1 + decisionIds.length);
     // A DataTable poe a legenda num <p> antes da tabela (aria-labelledby), nao num <caption>.
     const t = tableAfterCaption(html, compareLabels.descriptiveChart);
     expect(t).toBeDefined();
@@ -669,7 +674,7 @@ describe("A7 Comparacao: forest plot de diferencas", () => {
     nav.search = "";
     expect(h2).not.toContain('id="cmp-descriptive"');
     expect(textOf(h2)).toContain(compareLabels.noDescriptive);
-    expect(count(h2, 'data-figure="decisao-diferencas"')).toBe(1);
+    for (const id of decisionIds) expect(count(h2, `data-figure="${id}"`)).toBe(1);
   });
 });
 
