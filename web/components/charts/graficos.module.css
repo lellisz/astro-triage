@@ -142,6 +142,11 @@
   color: var(--text);
 }
 
+/* O marcador n/a do kit usa --text-3, que nao passa sobre --cell-hit (3.91). */
+.diagonal .reason span {
+  color: var(--text-2);
+}
+
 .cmdCell {
   fill: var(--text-strong);
   stroke: var(--surface);
