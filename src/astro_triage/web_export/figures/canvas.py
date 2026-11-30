@@ -45,6 +45,9 @@ AXIS: Final = "#8a8a8a"
 GRID: Final = "#2a2a2a"
 HATCH: Final = "#3a3a3a"
 ACCENT: Final = "#8fb8e8"
+# Token --band: the ±δ margin of a difference chart, white at 7%.
+BAND: Final = "#ffffff"
+BAND_ALPHA: Final = 0.07
 SERIES: Final = ("#d6d6d6", "#a0a0a0", "#7a7a7a")
 SERIES_DASH: Final = (None, (6, 4), (8, 3, 2, 3))
 
@@ -81,8 +84,8 @@ LINE_STYLE: dict[str, tuple[str, float, tuple[float, ...] | None]] = {
     "ref": (TEXT3, 1, (4, 4)),
     "lead": (TEXT3, 1, None),
     "cil": (TEXT, 1.5, None),
-    "rng": (SERIES[1], 3, None),
-    "est": (TEXT, 2.5, None),
+    "rng": (TEXT, 1.5, None),
+    "est": (ACCENT, 2.5, None),
 }
 for _i, (_c, _d) in enumerate(zip(SERIES, SERIES_DASH, strict=True), start=1):
     LINE_STYLE[f"ln{_i}"] = (_c, 2, _d)

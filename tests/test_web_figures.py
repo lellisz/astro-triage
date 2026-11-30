@@ -731,3 +731,35 @@ def test_rev01_cmd_present_keeps_cmd_taxa(gen):
     # counter-proof: the fixture has a CMD map, so the figure is drawn
     assert json.loads((FIX / "graficos.json").read_text(encoding="utf-8"))["cmd"] is not None
     assert (gen / f"{_ts_cmd_rule()}.svg").is_file()
+
+
+# ---------------------------------------------------------------- A9: axis that leaves zero out
+OFF_ZERO = "Eixo não começa em zero"
+
+
+@pytest.mark.parametrize(
+    "lo,hi,pad_frac,warned",
+    [(0.4, 0.5, 0.15, True), (0.0, 0.5, 0.0, False)],
+    ids=["axis-min-above-zero", "axis-min-at-zero"],
+)
+def test_a9_interval_axis_warns_only_when_it_does_not_start_at_zero(lo, hi, pad_frac, warned):
+    from astro_triage.web_export.figures import charts
+    from astro_triage.web_export.figures.canvas import Canvas, nice_ticks, pt_pct
+
+    pad = (hi - lo) * pad_frac
+    assert (nice_ticks(lo - pad, hi + pad, 4)[0][0] > 0) is warned  # the case is what its id says
+    cv = Canvas("a9", "Título", "")
+    row = charts._Row("linha", lo, hi, (lo + hi) / 2, "valor", "detalhe")
+    got = charts._intervals(cv, [row], lambda v, d: pt_pct(v, d), "Eixo", zero=False, pad_frac=pad_frac)
+    texts = [t for _, t in _texts(cv.render("resumo"))]
+    assert got is warned
+    assert (OFF_ZERO in texts) is warned, texts
+
+
+def test_a9_fixture_figures_carry_the_warning_where_the_axis_leaves_zero_out(svgs):
+    pureza = [t for _, t in _texts(svgs["pureza-sistemas"])]
+    assert OFF_ZERO in pureza
+    desc = unescape(re.search(r"<desc[^>]*>(.*?)</desc>", svgs["pureza-sistemas"], flags=re.DOTALL).group(1))
+    assert desc.startswith(OFF_ZERO)
+    for fid in ("dsc-diferencas", "decisao-diferencas"):  # difference charts always include zero
+        assert OFF_ZERO not in [t for _, t in _texts(svgs[fid])], fid

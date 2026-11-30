@@ -10,6 +10,8 @@ from astro_triage.dashboard.fmt import pt, pt_range
 from astro_triage.web_export.figures import FigureError
 from astro_triage.web_export.figures.canvas import (
     ACCENT,
+    BAND,
+    BAND_ALPHA,
     LINE,
     SERIES,
     TEXT2,
@@ -497,7 +499,7 @@ def _hbars(cv: Canvas, bars: list[_Bar], top: float, axis: str, simple: bool = F
         y = y0 + i * rh + 18
         cv.text(M, y, b.name + (f" · {b.extra}" if b.extra else ""), "nm" if b.bold else "s")
         if not simple:
-            cv.text(W - M, y, _ci(b.est["ci_text"]), "n", "end")
+            cv.text(W - M, y, _ci(b.est["ci_text"]), "s", "end")
         e = b.est
         if e["point"] is None:
             cv.text(M, y + 22, e["text"], "n")
@@ -510,6 +512,7 @@ def _hbars(cv: Canvas, bars: list[_Bar], top: float, axis: str, simple: bool = F
             cv.rect(M, y + 9, x_(e["point"]) - M, 14, fill=SERIES[2])
         if not simple and e["lo"] is not None:
             cv.line(x_(e["lo"]), y + 16, x_(e["hi"]), y + 16, "cil")
+        cv.line(x_(e["point"]), y + 6, x_(e["point"]), y + 26, "est")
         hi = e["hi"] if not simple and e["hi"] is not None else 0
         vx = max(x_(e["point"]), x_(hi)) + 8
         cv.text(vx, y + 21, e["text"], "val")
@@ -613,8 +616,12 @@ class _Row:
     bold: bool = False
 
 
+AXIS_OFF_ZERO: Final = "Eixo não começa em zero"
+
+
 def _intervals(cv: Canvas, rows: list[_Row], fmt: Callable[[float, int], str], axis: str,
-               zero: bool, pad_frac: float = 0.08) -> None:
+               zero: bool, pad_frac: float = 0.08) -> bool:
+    """Draw one interval chart on its own axis; True when that axis leaves zero out (the warning is drawn)."""
     pxl = 24
     pw = W - pxl - M - 180
     bounds = [v for r in rows for v in (r.lo, r.hi)]
@@ -630,6 +637,10 @@ def _intervals(cv: Canvas, rows: list[_Row], fmt: Callable[[float, int], str], a
         return pxl + (v - ticks[0]) / (ticks[-1] - ticks[0]) * pw
 
     dec = decimals_for(step)
+    off_zero = not ticks[0] <= 0 <= ticks[-1]
+    if off_zero:
+        cv.y += LINE
+        cv.text(M, cv.y, AXIS_OFF_ZERO, "s")
     top = cv.y + 16
     y = top
     placed = []
@@ -647,7 +658,7 @@ def _intervals(cv: Canvas, rows: list[_Row], fmt: Callable[[float, int], str], a
         cv.text(x_(t), bottom + 22, fmt(t, dec), "tk", "middle")
     for r, iy in placed:
         if r.band is not None:
-            cv.rect(x_(-r.band), iy - 12, x_(r.band) - x_(-r.band), 24, fill=SERIES[2], alpha=0.35)
+            cv.rect(x_(-r.band), iy - 12, x_(r.band) - x_(-r.band), 24, fill=BAND, alpha=BAND_ALPHA)
     if zero:
         cv.line(x_(0), top, x_(0), bottom, "ref")
     cv.line(pxl, bottom, pxl + pw, bottom, "axis")
@@ -655,9 +666,10 @@ def _intervals(cv: Canvas, rows: list[_Row], fmt: Callable[[float, int], str], a
         cv.line(x_(r.lo), iy, x_(r.hi), iy, "rng")
         cv.line(x_(r.point), iy - 8, x_(r.point), iy + 8, "est")
         cv.text(pxl + pw + 10, iy + 5, r.value, "val")
-        cv.text(pxl + pw + 10, iy + 25, r.detail, "n")
+        cv.text(pxl + pw + 10, iy + 25, r.detail, "s")
     cv.text(pxl + pw / 2, bottom + 46, axis, "s", "middle")
     cv.y = bottom + 46
+    return off_zero
 
 
 def dsc_diffs(p: Pages) -> Figure:
@@ -699,7 +711,7 @@ def decision_diffs(p: Pages) -> Figure:
         ]
         _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de pureza (p.p.)", zero=True)
         cv.y += 4
-        cv.text(M, cv.y + 22, f"Faixa cinza: ±δ = {pt(cells[0]['delta'] * 100, 'num', dec=2)} p.p.", "n")
+        cv.text(M, cv.y + 22, f"Faixa clara: ±δ = {pt(cells[0]['delta'] * 100, 'num', dec=2)} p.p.", "n")
         cv.y += 22
         desc += [f"{gr['net']} − LightGBM, {cls_label}: {pt(gr['d'], 'pp')} (IC 95% "
                  f"{pt_range(gr['lo'], gr['hi'], 'pp', point=gr['d'])}), "
@@ -762,15 +774,15 @@ def purity_range(p: Pages) -> Figure:
              pt(r["median"], "pct", dec=2), pt_range(r["low"], r["high"], "pct", dec=2), bold=r["reference"])
         for r in pur
     ]
-    _intervals(cv, rows, lambda v, d: pt_pct(v, max(d - 2, 0)),
-               "Pureza absoluta (%)", zero=False, pad_frac=0.15)
+    off_zero = _intervals(cv, rows, lambda v, d: pt_pct(v, max(d - 2, 0)),
+                          "Pureza absoluta (%)", zero=False, pad_frac=0.15)
     cv.notes([
-        "Atenção: o eixo não começa em zero",
         "Traço horizontal: mínimo a máximo entre sementes (não é IC) · traço vertical: mediana",
         *[f"{r['label']}: {r['detail_text']}" for r in pur],
     ])
     cv.source("LightGBM, MLP e FT-Transformer", rel, None)
-    return _done(cv, sub, "; ".join(f"{r['label']}: {r['detail_text']}" for r in pur), rel)
+    desc = "; ".join(f"{r['label']}: {r['detail_text']}" for r in pur)
+    return _done(cv, sub, f"{AXIS_OFF_ZERO}; {desc}" if off_zero else desc, rel)
 
 
 def purity_simple(p: Pages) -> Figure:
