@@ -12,6 +12,7 @@ from typing import Final
 import pandas as pd
 
 from astro_triage.dashboard import fmt
+from astro_triage.dashboard.data_dl import ClassVerdict, PairVerdict
 from astro_triage.dashboard.html_dl import class_label
 from astro_triage.dashboard.kit_types import NA_WORD
 
@@ -28,12 +29,22 @@ TITLES: Final[Mapping[str, str]] = {
     KEY_NA: "Comparação indisponível",
 }
 PROTOCOL_PROPOSED: Final = (
-    "Protocolo da comparação em proposta (aceitação aberta); resultado provisório."
+    "Protocolo da comparação: proposto, ainda não aceito; o resultado é provisório."
 )
-SUMMARY_EN: Final = (
-    "Star, galaxy and quasar classifier on Gaia DR3 with SDSS spectroscopic labels, "
-    "comparing LightGBM with neural networks; every result is provisional."
+SUMMARY_PT: Final = (
+    "Classificador de estrela, galáxia e quasar no Gaia DR3, com rótulos "
+    "espectroscópicos do SDSS."
 )
+# Words of the class verdict inside the Overview paragraph (owner decision D-12: "melhor").
+CELL_PHRASE: Final[Mapping[str, str]] = {
+    ClassVerdict.WIN: "melhor que o LightGBM",
+    ClassVerdict.TIE: "sem diferença detectável",
+    ClassVerdict.WORSE: "pior (descritivo)",
+    ClassVerdict.NA: "sem resultado, poucos objetos para relatar",
+}
+UNDECIDED: Final = "os dados não bastam para decidir"
+# The class whose result is always given net by net, with the difference.
+DETAILED_CLASS: Final = "QSO"
 ERROR_ROWS_NOTE: Final = (
     "As faixas listadas são pequenas (veja o n de cada uma); a taxa de todas as "
     "galáxias é calculada sobre o conjunto inteiro, por isso as duas não se contradizem."
@@ -196,6 +207,72 @@ def headline_caveat(power_phrase: str, classes: list[str]) -> str:
         f"Com esta amostra não dá para afirmar que as redes igualam o LightGBM{scope}: "
         f"o que há é {power_phrase}."
     )
+
+
+def _join(words: list[str]) -> str:
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} e {words[-1]}"
+
+
+def _undecided(g: Mapping) -> bool:
+    return ClassVerdict(g["state"]) is ClassVerdict.TIE and bool(g["underpowered"])
+
+
+def _cell(g: Mapping) -> str:
+    """One network in one class; the number is the exported ``diff.text``, never a new one."""
+    state = ClassVerdict(g["state"])
+    if state is ClassVerdict.NA:
+        return f"{g['net']}, {CELL_PHRASE[state]}"
+    phrase = f"{CELL_PHRASE[state]}, mas {UNDECIDED}" if _undecided(g) else CELL_PHRASE[state]
+    return f"{g['net']}, {phrase} ({g['diff']['text']})"
+
+
+def _class_sentence(cells: list[Mapping]) -> str:
+    label = cells[0]["cls_label"].lower()
+    if cells[0]["cls"] != DETAILED_CLASS and all(_undecided(g) for g in cells):
+        return f"Em {label}, {UNDECIDED}."
+    return f"Em {label}: " + "; ".join(_cell(g) for g in cells) + "."
+
+
+def verdict_paragraph(grid: list[Mapping], pairs: list[Mapping]) -> str:
+    """The pair rule, each class result and the pair outcome, from ``compare.grid``/``pairs``.
+
+    Only a pair can win, so a network better in one class alone is said not to win: this is
+    what reconciles a class marked better with a headline where no network won. Empty grid or
+    pairs give "".
+    """
+    by_cls: dict[str, list[Mapping]] = {}
+    for g in grid:
+        by_cls.setdefault(g["cls"], []).append(g)
+    if not by_cls or not pairs:
+        return ""
+    labels = [cells[0]["cls_label"].lower() for cells in by_cls.values()]
+    parts = [
+        (
+            f"Uma rede só vence o LightGBM se for melhor em {' e também em '.join(labels)}; "
+            "o veredito é do par (rede contra LightGBM), não de cada classe."
+        ),
+        *(_class_sentence(cells) for cells in by_cls.values()),
+    ]
+    winners = [p["net"] for p in pairs if PairVerdict(p["verdict"]) is PairVerdict.WIN]
+    for p in pairs:
+        if p["net"] in winners:
+            continue
+        better = [
+            cells[0]["cls_label"].lower()
+            for cells in by_cls.values()
+            for g in cells
+            if g["net"] == p["net"] and ClassVerdict(g["state"]) is ClassVerdict.WIN
+        ]
+        if better:
+            parts.append(
+                f"{p['net']} foi melhor só em {_join(better)}, o que não basta para vencer o par."
+            )
+    if winners:
+        verb = "vence" if len(winners) == 1 else "vencem"
+        parts.append(f"Resultado: {_join(winners)} {verb} o LightGBM no par.")
+    else:
+        parts.append("Resultado: nenhuma rede venceu o LightGBM no par.")
+    return " ".join(parts)
 
 
 def contrast_text(

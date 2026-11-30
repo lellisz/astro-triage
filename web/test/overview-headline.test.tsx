@@ -58,7 +58,7 @@ describe("Visao geral: bloco da resposta", () => {
   const html = render(tie);
   const pos = (s: string) => html.indexOf(escapeHtml(s));
 
-  it("mostra pergunta, titulo, lead, aviso, pares, contraste e linha em ingles", () => {
+  it("mostra pergunta, titulo, lead, aviso, pares, contraste, vereditos e subtitulo", () => {
     for (const s of [
       tie.question,
       tie.title,
@@ -66,14 +66,15 @@ describe("Visao geral: bloco da resposta", () => {
       tie.caveat!,
       tie.contrast.accuracy.text,
       tie.contrast.qso_purity.text,
-      tie.summary_en,
+      tie.verdict_text!,
+      tie.summary_pt,
     ]) {
       expect(pos(s), s).toBeGreaterThan(-1);
     }
     for (const p of tie.pairs) {
       expect(html).toContain(`<strong>${escapeHtml(p.net)}</strong>: ${escapeHtml(p.text)}`);
     }
-    expect(html).toContain('lang="en"');
+    expect(html).not.toContain('lang="en"');
     expect(pos(tie.contrast.text), "contraste com jargao fora do modo simples").toBe(-1);
     expect(render(tie, "tecnico=1")).toContain(escapeHtml(tie.contrast.text));
   });
@@ -96,13 +97,13 @@ describe("Visao geral: bloco da resposta", () => {
 
   it("linha de protocolo em proposta logo abaixo do titulo (Tarefa 28, AUD-01)", () => {
     const proto = overview.headline.protocol_text;
-    expect(proto).toContain("em proposta");
+    expect(proto).toContain("ainda não aceito");
     const fixture = render(overview.headline);
     const at = fixture.indexOf(escapeHtml(proto!));
     expect(at).toBeGreaterThan(fixture.indexOf(escapeHtml(overview.headline.title)));
     expect(at).toBeLessThan(fixture.indexOf(escapeHtml(overview.headline.lead)));
     // nulo (protocolo aceito) nao deixa rastro
-    expect(render({ ...overview.headline, protocol_text: null })).not.toContain("em proposta");
+    expect(render({ ...overview.headline, protocol_text: null })).not.toContain("ainda não aceito");
   });
 
   it("frase do par sem vitoria da fixture segue a D-1 (o titulo TIE e provado no pytest)", () => {

@@ -71,11 +71,11 @@ const renderHtml = (route: Route, search: string, withShell = true) => {
 };
 
 // Termos de jargao (sem caixa). Fronteiras unicode-aware para IC e prior.
+// "p.p." liberado no modo simples pela decisao D-06 (2026-11-30).
 const JARGON: [string, RegExp][] = [
   ["IC", /(?<![\p{L}\p{N}])IC(?![\p{L}\p{N}])/giu],
   ["intervalo", /intervalo/giu],
   ["bootstrap", /bootstrap/giu],
-  ["p.p.", /p\.p\./giu],
   ["prior", /(?<![\p{L}\p{N}])prior/giu],
   ["regra", /regra/giu],
   ["F macro", /F macro/giu],

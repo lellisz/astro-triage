@@ -19,7 +19,8 @@ from astro_triage.web_export import __main__ as export
 from astro_triage.web_export import pages, web_text
 from astro_triage.web_export.types import clean
 
-TEXT_FIELDS = ("question", "title", "lead", "caveat", "summary_en")
+TEXT_FIELDS = ("question", "title", "lead", "caveat", "summary_pt")
+NUMBER = re.compile(r"[+−-]?\d[\d.,]*")
 
 
 @pytest.fixture
@@ -76,7 +77,7 @@ def test_missing_results_dl_is_unavailable(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv(paths.ENV_VAR, str(tmp_path))
     h = _headline(export._load(NAME))
     assert h["key"] == "unavailable"
-    assert h["pairs"] == [] and h["caveat"] is None
+    assert h["pairs"] == [] and h["caveat"] is None and h["verdict_text"] is None
     assert h["lead"] and h["title"] == web_text.TITLES[web_text.KEY_NA]
 
 
@@ -97,6 +98,16 @@ def test_exported_texts_have_no_digits(synthetic, monkeypatch) -> None:
     shown = [h[f] for f in TEXT_FIELDS if h[f]] + [p["text"] for p in h["pairs"]]
     for text in shown:
         assert not re.search(r"\d", re.sub(r"[A-Za-z_]+\d+", "", text)), text
+
+
+def test_verdict_text_numbers_are_grid_diff_texts(synthetic) -> None:
+    text = _headline(synthetic)["verdict_text"]
+    grid = clean(pages.compare(synthetic))["grid"]
+    allowed = {g["diff"]["text"] for g in grid}
+    found = re.findall(r"\(([^()]*\d[^()]*)\)", text)
+    assert found and set(found) <= allowed, (found, allowed)
+    # No digit outside the quoted differences.
+    assert not NUMBER.search(re.sub(r"\([^()]*\)", "", text)), text
 
 
 def test_contrast_uses_the_shipped_row_and_formats_from_it(synthetic) -> None:

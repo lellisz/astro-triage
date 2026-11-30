@@ -111,7 +111,7 @@ def test_protocol_text_follows_the_adr_status(synthetic, monkeypatch, status, ex
     monkeypatch.setattr(data_dl, "adr_status", lambda *a, **k: status)
     h = clean(pages.overview(synthetic, None))["headline"]
     if expect_text:
-        assert "em proposta" in h["protocol_text"]
+        assert h["protocol_text"] == web_text.PROTOCOL_PROPOSED
     else:
         assert h["protocol_text"] is None
 
@@ -121,7 +121,7 @@ def test_protocol_text_present_when_dl_is_missing(tmp_path, monkeypatch) -> None
     monkeypatch.setenv(paths.ENV_VAR, str(tmp_path))
     monkeypatch.setattr(data_dl, "adr_status", lambda *a, **k: "Proposed")
     h = clean(pages.overview(export._load(NAME), None))["headline"]
-    assert "em proposta" in h["protocol_text"]
+    assert h["protocol_text"] == web_text.PROTOCOL_PROPOSED
 
 
 def test_real_adr_0006_is_still_proposed_so_the_line_shows() -> None:

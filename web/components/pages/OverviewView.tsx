@@ -61,9 +61,8 @@ function Headline({ h, meta, state }: { h: OverviewHeadline; meta: Meta; state: 
           {state.tech ? <p className={o.contrastText}>{h.contrast.text}</p> : null}
         </>
       )}
-      <p className={o.summaryEn} lang="en">
-        {h.summary_en}
-      </p>
+      {h.verdict_text ? <p className={o.lead}>{h.verdict_text}</p> : null}
+      <p className={o.summaryEn}>{h.summary_pt}</p>
       {state.tech ? null : (
         <Link
           className={o.techLink}

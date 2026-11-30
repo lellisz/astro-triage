@@ -390,6 +390,7 @@ def _headline(rel: D.Release) -> dict:
     base = {
         "question": web_text.QUESTION,
         "caveat": None,
+        "verdict_text": None,
         "pairs": [],
         "protocol_text": None if status == ACCEPTED_STATUS else web_text.PROTOCOL_PROPOSED,
     }
@@ -409,6 +410,7 @@ def _headline(rel: D.Release) -> dict:
         "title": web_text.TITLES[key],
         "lead": web_text.headline_lead(key, [n for n, _ in model.pairs], wins),
         "caveat": None if wins else web_text.headline_caveat(CT.POWER_PHRASE, weak),
+        "verdict_text": web_text.verdict_paragraph(_grid(model), _pairs(model)),
         "pairs": [
             {
                 "net": net,
@@ -456,7 +458,7 @@ def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
         "headline": {
             **_headline(rel),
             "contrast": _contrast(rows),
-            "summary_en": web_text.SUMMARY_EN,
+            "summary_pt": web_text.SUMMARY_PT,
         },
         "rows": rows,
         "accuracy_note": overview_text.ACCURACY_NOTE,
@@ -836,6 +838,38 @@ def _method_limit_text(rel: D.Release, original: str) -> str:
     return shown + UPDATED_MARK if translated else _limit_text(original)
 
 
+def _pairs(model: CM.CompareModel) -> list[dict]:
+    return [
+        {"net": net, "verdict": v.value, "text": CT.PAIR_WORD[v]} for net, v in model.pairs
+    ]
+
+
+def _grid(model: CM.CompareModel) -> list[dict]:
+    """compare.grid; the Overview verdict paragraph reads the same cells."""
+    return [
+        {
+            "cls": g.cls,
+            "cls_label": HD.class_label(g.cls),
+            "net": g.net,
+            "state": g.state.value,
+            "word": g.verdict.word,
+            "d": g.verdict.d,
+            "lo": None if g.verdict.ci is None else g.verdict.ci.lo,
+            "hi": None if g.verdict.ci is None else g.verdict.ci.hi,
+            "diff": est(
+                g.verdict.d,
+                None if g.verdict.ci is None else g.verdict.ci.lo,
+                None if g.verdict.ci is None else g.verdict.ci.hi,
+                kind="pp",
+                signed=True,
+            ),
+            "delta": g.verdict.delta,
+            "underpowered": g.underpowered,
+        }
+        for g in model.grid
+    ]
+
+
 def _compare_blocks(rel: D.Release, results: dict) -> dict:
     model = CM.build(results)
     hl = data_dl.headline(results)
@@ -853,32 +887,8 @@ def _compare_blocks(rel: D.Release, results: dict) -> dict:
         "reasons_text": HD.reasons_text(status, freeze, below, limitations is not None),
         "protocol_accepted": None if status is None else status == ACCEPTED_STATUS,
         "freeze_exists": freeze,
-        "pairs": [
-            {"net": net, "verdict": v.value, "text": CT.PAIR_WORD[v]}
-            for net, v in model.pairs
-        ],
-        "grid": [
-            {
-                "cls": g.cls,
-                "cls_label": HD.class_label(g.cls),
-                "net": g.net,
-                "state": g.state.value,
-                "word": g.verdict.word,
-                "d": g.verdict.d,
-                "lo": None if g.verdict.ci is None else g.verdict.ci.lo,
-                "hi": None if g.verdict.ci is None else g.verdict.ci.hi,
-                "diff": est(
-                    g.verdict.d,
-                    None if g.verdict.ci is None else g.verdict.ci.lo,
-                    None if g.verdict.ci is None else g.verdict.ci.hi,
-                    kind="pp",
-                    signed=True,
-                ),
-                "delta": g.verdict.delta,
-                "underpowered": g.underpowered,
-            }
-            for g in model.grid
-        ],
+        "pairs": _pairs(model),
+        "grid": _grid(model),
         "power_note": _power_note(any(g.underpowered for g in model.grid)),
         "purity": [
             {

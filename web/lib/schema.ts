@@ -71,10 +71,12 @@ export type OverviewHeadline = {
   title: string;
   lead: string;
   caveat: string | null;
+  // Paragrafo dos vereditos por classe; null quando a comparacao esta indisponivel.
+  verdict_text: string | null;
   protocol_text: string | null;
   pairs: { net: string; text: string }[];
   contrast: { accuracy: Num; qso_purity: Est; text: string };
-  summary_en: string;
+  summary_pt: string;
 };
 
 export type Overview = Head & {
