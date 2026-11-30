@@ -136,11 +136,12 @@ describe("(d) OverviewView: ContextStrip", () => {
     />,
   );
 
-  it("tem 3 chips com os .text de n_test, n_pixels e n_pairs", () => {
+  // B4: a faixa de chips virou a tabela "Numeros do teste" da coluna lateral.
+  it("a tabela Numeros do teste tem os .text de n_test, n_pixels e n_pairs", () => {
     const box = overview.technical.data_box;
-    const ul = html.match(/<ul class="[^"]*strip[^"]*">([\s\S]*?)<\/ul>/);
-    expect(ul).not.toBeNull();
-    const chips = [...ul![1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+    const panel = html.match(/aria-labelledby="ov-numbers"[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/);
+    expect(panel).not.toBeNull();
+    const chips = [...panel![1].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => m[1]);
     expect(chips).toHaveLength(3);
     const texts = [box.n_test.text, box.n_pixels.text, box.n_pairs.text];
     texts.forEach((t, i) => {

@@ -66,8 +66,9 @@ const pageIds = {
   galaxias: galaxiesFigureIds(),
   comparacao: compareFigureIds(compare),
 };
+// B4: a Visao geral simples nao tem mais figura (a de barras 0-100%, quasar-resumo, saiu).
 const SIMPLE: Record<keyof typeof pages, string[]> = {
-  overview: [quasarSummaryFigureId(meta.default_state.rule, meta.default_state.prior)],
+  overview: [],
   graficos: ["taxa-por-g-simples"],
   galaxias: ["galaxia-erros-simples"],
   comparacao: ["pureza-sistemas-simples"],
@@ -76,7 +77,7 @@ const SIMPLE: Record<keyof typeof pages, string[]> = {
 describe("criterio 5: roteamento modo simples x tecnico=1", () => {
   it("pre-condicoes da fixture: compare ok, estado padrao as_shipped/P2, 4 estados", () => {
     expect(compare.status).toBe("ok");
-    expect(SIMPLE.overview).toEqual(["quasar-resumo-as-shipped-p2"]);
+    expect(meta.default_state).toMatchObject({ rule: "as_shipped", prior: "P2" });
     expect(meta.states).toHaveLength(4);
   });
 
@@ -96,15 +97,20 @@ describe("criterio 5: roteamento modo simples x tecnico=1", () => {
     });
   }
 
-  it("visao geral simples ignora o estado da URL e mostra o quasar-resumo do padrao (decisao do owner)", () => {
-    // Sem seletor de regra/prior no modo simples, o estado escolhido no tecnico nao vaza.
+  it("visao geral simples nao mostra nenhum quasar-resumo, com qualquer estado na URL (B4)", () => {
+    // B4 removeu a figura de barras 0-100% do simples; o estado escolhido no tecnico nao a traz de volta.
     expect(at("regra=prior_matched&prior=P3", pages.overview)).toEqual(SIMPLE.overview);
     expect(at("regra=prior_matched&prior=P1&tecnico=0", pages.overview)).toEqual(SIMPLE.overview);
-    nav.search = "regra=prior_matched&prior=P3";
-    const html = renderToStaticMarkup(pages.overview());
-    nav.search = "";
-    expect(html).toContain(FIGS["quasar-resumo-as-shipped-p2"].svg.slice(0, 200));
-    expect(html).not.toContain(FIGS["quasar-resumo-prior-matched-p3"].svg.slice(0, 200));
+    for (const s of meta.states) {
+      nav.search = `regra=${s.rule}&prior=${s.prior}`;
+      const html = renderToStaticMarkup(pages.overview());
+      nav.search = "";
+      for (const t of meta.states) {
+        const fid = quasarSummaryFigureId(t.rule, t.prior);
+        expect(FIGS[fid], fid).toBeDefined();
+        expect(html, `${s.rule}/${s.prior} -> ${fid}`).not.toContain(FIGS[fid].svg.slice(0, 200));
+      }
+    }
   });
 
   it("estado invalido na URL cai no padrao; tecnico=1 com estado nao mostra resumo", () => {

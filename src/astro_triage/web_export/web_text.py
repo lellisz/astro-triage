@@ -11,6 +11,7 @@ from typing import Final
 
 import pandas as pd
 
+from astro_triage.dashboard import constants as C
 from astro_triage.dashboard import fmt
 from astro_triage.dashboard.data_dl import ClassVerdict, PairVerdict
 from astro_triage.dashboard.html_dl import class_label
@@ -282,17 +283,21 @@ def why_purity_text(
 
     Every argument is the ``text`` of a value exported elsewhere: the sky share of quasars
     and the completeness of the shipped rule, then the level, the LightGBM median purity and
-    the number of seeds of the network comparison.
+    the number of seeds of the network comparison. The sky share is an assumed prior, not a
+    measurement, so it is worded as an estimate (REV-02); the last sentence keeps the
+    fixed-point purity apart from the sky purity shown in the KPIs.
     """
     if NA_WORD in (prior, completeness, level, purity, seeds):
         return NA_WORD
     return (
-        f"Quasares são raros no céu: só {prior} dos objetos são quasares. "
+        f"Quasares são raros no céu: estima-se que só {prior} dos objetos sejam quasares. "
         f"A regra entregue encontra {completeness} deles, mas estrelas e galáxias são tão "
         "mais numerosas que mesmo uma fração pequena delas tomada por quasar pesa muito "
         "na conta. "
         f"No ponto usado na comparação com as redes, em que o LightGBM encontra {level} "
-        f"dos quasares, a pureza dele é {purity} (mediana de {seeds} sementes)."
+        f"dos quasares, a pureza dele é {purity} (mediana de {seeds} sementes). "
+        "Essa é outra medida, com outro ponto de corte: não é o número de "
+        f"“{C.SKY_PURITY_NAME}”."
     )
 
 

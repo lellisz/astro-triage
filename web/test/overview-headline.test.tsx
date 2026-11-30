@@ -5,9 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { GalaxiesView } from "@/components/pages/GalaxiesView";
 import { OverviewView } from "@/components/pages/OverviewView";
-import { overviewLabels as L } from "@/content/labels";
+import { kitLabels, overviewLabels as L } from "@/content/labels";
 import type { Galaxies, Meta, Overview } from "@/lib/schema";
-import { withState } from "@/lib/ui-state";
 import { FIGS } from "./fixture-figures";
 
 const nav = vi.hoisted(() => ({ search: "" }));
@@ -58,16 +57,14 @@ describe("Visao geral: bloco da resposta", () => {
   const html = render(tie);
   const pos = (s: string) => html.indexOf(escapeHtml(s));
 
-  it("mostra pergunta, titulo, lead, aviso, pares, contraste, vereditos e subtitulo", () => {
+  // B4: o subtitulo foi para o PageHeader e os dois numeros do contraste sairam (duplicavam os KPIs).
+  it("mostra pergunta, titulo, lead, aviso, pares e vereditos", () => {
     for (const s of [
       tie.question,
       tie.title,
       tie.lead,
       tie.caveat!,
-      tie.contrast.accuracy.text,
-      tie.contrast.qso_purity.text,
       tie.verdict_text!,
-      tie.summary_pt,
     ]) {
       expect(pos(s), s).toBeGreaterThan(-1);
     }
@@ -81,18 +78,13 @@ describe("Visao geral: bloco da resposta", () => {
 
   it("o bloco vem antes dos KPIs", () => {
     expect(pos(tie.title)).toBeGreaterThan(-1);
-    expect(pos(tie.title)).toBeLessThan(html.indexOf(`${L.purity}</p>`));
+    expect(pos(tie.title)).toBeLessThan(html.indexOf(`${meta.purity_names.sky}</p>`));
   });
 
-  it("o link de detalhes tecnicos aponta para o mesmo caminho com tecnico=1", () => {
-    const href = withState("/", { ...meta.default_state, tech: true }, meta.release);
-    expect(href).toContain("tecnico=1");
-    expect(html).toContain(`href="${escapeHtml(href)}"`);
-    expect(html).toContain(L.techLink);
-  });
-
-  it("sem o link quando o modo tecnico ja esta ativo", () => {
-    expect(render(tie, "tecnico=1")).not.toContain(`>${L.techLink}<`);
+  // B4: "Ver detalhes" (componente unico) substitui o link "Ver detalhes tecnicos".
+  it("o card tem Ver detalhes e nao tem mais o link de detalhes tecnicos", () => {
+    expect(html).toContain(`>${kitLabels.details}</summary>`);
+    expect(html).not.toContain(`>${L.techLink}<`);
   });
 
   it("linha de protocolo em proposta logo abaixo do titulo (Tarefa 28, AUD-01)", () => {
@@ -137,9 +129,6 @@ describe("Visao geral: comparacao indisponivel", () => {
     expect(html).toContain(unavailable.lead);
     for (const p of unavailable.pairs) expect(html).not.toContain(escapeHtml(p.text));
     expect(html).not.toContain(escapeHtml(unavailable.contrast.text));
-    // o bloco de contraste inteiro some (a palavra "Acuracia" continua no KPI)
-    expect(html).not.toContain(`aria-label="${escapeHtml(L.contrastRegion)}"`);
-    expect(render(tie)).toContain(`role="group" aria-label="${escapeHtml(L.contrastRegion)}"`);
   });
 
   it("os KPIs e os atalhos continuam", () => {

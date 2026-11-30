@@ -84,7 +84,9 @@ describe("REV-02 linha escolhida abaixo das figuras de quasar", () => {
     const def = meta.states.find(
       (s) => s.rule === meta.default_state.rule && s.prior === meta.default_state.prior,
     )!;
-    expect(selectedParas(render(""))).toEqual([`${overviewLabels.selectedRow}: ${def.label}`]);
+    // B4: o painel das figuras de quasar (e a linha escolhida) existe so no modo tecnico.
+    expect(selectedParas(render("tecnico=1"))).toEqual([`${overviewLabels.selectedRow}: ${def.label}`]);
+    expect(selectedParas(render(""))).toEqual([]);
   });
 
   it.each(["quasar-pureza", "quasar-completude"])(
@@ -109,10 +111,11 @@ describe("REV-02 linha escolhida abaixo das figuras de quasar", () => {
       states: meta.states.filter((s) => !(s.rule === d.rule && s.prior === d.prior)),
     };
     expect(noDefault.states.length).toBe(meta.states.length - 1);
-    const html = render("", noDefault);
+    // B4: renderiza no tecnico, unico modo em que o paragrafo pode existir.
+    const html = render("tecnico=1", noDefault);
     expect(html).not.toContain("data-selected-row");
     expect(html).not.toContain(`${overviewLabels.selectedRow}:`);
     // contraprova: com o meta completo o paragrafo existe
-    expect(render("")).toContain("data-selected-row");
+    expect(render("tecnico=1")).toContain("data-selected-row");
   });
 });

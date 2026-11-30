@@ -9,13 +9,14 @@ export default function OverviewPage() {
   const meta = loadPage("meta");
   const overview = loadPage("overview");
   const sky = loadPage("sky");
-  const { eyebrow, title, lead } = pages.overview;
+  const { eyebrow, title } = pages.overview;
   return (
     <>
-      <PageHeader eyebrow={eyebrow} title={title} lead={lead} showStateChip meta={meta} />
+      <PageHeader eyebrow={eyebrow} title={title} lead={overview.headline.summary_pt} showStateChip meta={meta} />
       <OverviewView
         meta={meta}
         headline={overview.headline}
+        whyPurity={overview.why_purity}
         rows={overview.rows}
         accuracyNote={overview.accuracy_note}
         technical={overview.technical}

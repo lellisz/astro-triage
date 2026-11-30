@@ -139,13 +139,26 @@ describe("A3 Visao geral", () => {
   const kpi = (html: string, label: string) =>
     html.match(new RegExp(`${label}</p><p[^>]*>([^<]*)</p>`))?.[1];
 
+  // B4: os KPIs sao Acuracia (+ n do teste), Quasares encontrados (+ IC) e a pureza com o nome
+  // fixo do estado (no padrao, "Pureza no ceu real", + IC); a segunda linha de KPIs saiu.
+  const kpiSub = (html: string, label: string) =>
+    html.match(new RegExp(`${label}</p><p[^>]*>[^<]*</p><p[^>]*>([^<]*)</p>`))?.[1];
+
   it("estado default: 3 KPIs com o .text da linha default", () => {
     const html = render("");
     const row = overview.rows[0];
-    expect(kpi(html, overviewLabels.purity)).toBe(row.purity.text);
+    const purityName = meta.states[0].purity_name;
+    expect(purityName).toBe(meta.purity_names.sky);
+    expect(kpi(html, purityName)).toBe(row.purity.text);
     expect(kpi(html, overviewLabels.completeness)).toBe(row.completeness.text);
     expect(kpi(html, overviewLabels.accuracy)).toBe(row.accuracy.text);
     expect(row.accuracy.text).not.toBe("n/a");
+    expect(kpiSub(html, purityName)).toBe(escapeHtml(row.purity.ci_text));
+    expect(kpiSub(html, overviewLabels.completeness)).toBe(escapeHtml(row.completeness.ci_text));
+    expect(kpiSub(html, overviewLabels.accuracy)).toBe(
+      escapeHtml(`${overviewLabels.nTest}: ${overview.technical.data_box.n_test.text}`),
+    );
+    expect(count(html, /class="_kpi_[0-9a-f]+"/g)).toBe(3);
   });
 
   it("prior_matched: KPI de acuracia mostra o motivo (accuracyNA) e pureza muda", () => {
@@ -153,7 +166,9 @@ describe("A3 Visao geral", () => {
     expect(overview.rows[2].accuracy.value).toBeNull();
     expect(overviewLabels.accuracyNA).toMatch(/mistura do teste/);
     expect(kpi(html, overviewLabels.accuracy)).toBe(overviewLabels.accuracyNA);
-    expect(kpi(html, overviewLabels.purity)).toBe(overview.rows[2].purity.text);
+    expect(meta.states[2].purity_name).not.toBe(meta.states[0].purity_name);
+    expect(kpi(html, meta.states[2].purity_name)).toBe(overview.rows[2].purity.text);
+    expect(overview.rows[2].purity.text).not.toBe(overview.rows[0].purity.text);
   });
 
   it("REV-03: as_shipped com accuracy null e sem motivo mostra o texto exportado, nao accuracyNA", () => {
@@ -193,12 +208,17 @@ describe("A3 Visao geral", () => {
     // As figuras matplotlib repetem a nota dentro do SVG; conta-se so o HTML da pagina.
     const noFig = (h: string) => h.replace(/<figure[^>]*data-figure="[^"]*"[\s\S]*?<\/figure>/g, "");
     const p3 = noFig(render("tecnico=1&regra=prior_matched&prior=P3"));
+    const techDef = noFig(render("tecnico=1"));
     const def = noFig(render(""));
-    // no default aparece so a nota fixa do grafico; em P3 ha tambem o callout
-    expect(countText(def, notice)).toBe(1);
+    // B4: a nota parcial de P3 so existe no tecnico. No tecnico padrao fica so a nota fixa do
+    // grafico; em P3 ha tambem o callout. No simples, nenhuma, nem com P3 na URL.
+    expect(countText(techDef, notice)).toBe(1);
     expect(countText(p3, notice)).toBe(2);
     expect(p3).toMatch(/callout[^"]*">/);
     expect(p3.includes(`>${notice}</p>`)).toBe(true);
+    expect(techDef).not.toMatch(/callout[^"]*">/);
+    expect(countText(def, notice)).toBe(0);
+    expect(countText(noFig(render("regra=prior_matched&prior=P3")), notice)).toBe(0);
     expect(def).not.toMatch(/callout[^"]*">/);
   });
 
@@ -237,7 +257,8 @@ describe("A3 Visao geral", () => {
     }
     expect(on).toMatch(/href="\/graficos\/?(\?[^"]*)?"[^>]*>[^<]*Calibra/);
     expect(on).toContain(overviewLabels.calibrationLink);
-    // Modo simples: so o resumo do estado selecionado; as duas figuras por regra e prior sao tecnicas.
+    // B4: a figura de barras 0-100% (quasar-resumo) saiu do modo simples, que nao tem mais
+    // nenhuma figura matplotlib; as duas figuras por regra e prior continuam so no tecnico.
     const summary = `data-figure="quasar-resumo-${meta.default_state.rule}-${meta.default_state.prior}"`
       .replace(/_/g, "-")
       .toLowerCase();
@@ -245,7 +266,8 @@ describe("A3 Visao geral", () => {
       expect(off, marker).not.toContain(marker);
       expect(on, marker).toContain(marker);
     }
-    expect(off).toContain(summary);
+    expect(off).not.toContain(summary);
+    expect(off).not.toContain('data-figure="');
     expect(on).not.toContain(summary);
     expect(off).not.toContain(overviewLabels.techTitle);
     expect(on).toContain(overviewLabels.techTitle);

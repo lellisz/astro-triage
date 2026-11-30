@@ -70,21 +70,17 @@ const renderHtml = (route: Route, search: string, withShell = true) => {
   }
 };
 
-// Termos de jargao (sem caixa). Fronteiras unicode-aware para IC e prior.
-// "p.p." liberado no modo simples pela decisao D-06 (2026-11-30).
+// Termos de jargao (sem caixa). Fronteira unicode-aware para prior.
+// Decisao D-06, opcao (a) (2026-11-30): o modo simples libera IC, intervalo, p.p., regra,
+// semente e δ; nada alem disso.
 const JARGON: [string, RegExp][] = [
-  ["IC", /(?<![\p{L}\p{N}])IC(?![\p{L}\p{N}])/giu],
-  ["intervalo", /intervalo/giu],
   ["bootstrap", /bootstrap/giu],
   ["prior", /(?<![\p{L}\p{N}])prior/giu],
-  ["regra", /regra/giu],
   ["F macro", /F macro/giu],
   ["piso", /piso/giu],
   ["calibra", /calibra/giu],
   ["temperatura", /temperatura/giu],
   ["redshift", /redshift/giu],
-  ["δ", /δ/giu],
-  ["semente", /semente/giu],
 ];
 
 type Hit = { page: string; term: string; snippet: string };
@@ -109,7 +105,9 @@ describe("criterio 1: modo simples sem jargao no texto visivel", () => {
       "<p>com bootstrap e IC</p></div>";
     const text = visibleText(html);
     expect(text).toBe("ok com bootstrap e IC");
-    expect(scanJargon("t", text).map((h) => h.term).sort()).toEqual(["IC", "bootstrap"]);
+    expect(scanJargon("t", text).map((h) => h.term)).toEqual(["bootstrap"]);
+    // D-06 (a): os termos liberados nao contam
+    expect(scanJargon("t", "IC 95% intervalo +1,00 p.p. regra sementes δ")).toEqual([]);
     // fronteira: palavras que contem as letras mas nao o termo
     expect(scanJargon("t", "público lógica técnica anterior Pisos")).toEqual([
       { page: "t", term: "piso", snippet: "...público lógica técnica anterior Pisos..." },
@@ -117,11 +115,10 @@ describe("criterio 1: modo simples sem jargao no texto visivel", () => {
     // \bprior e prefixo: "prioridade" conta (como pedido no criterio)
     expect(scanJargon("t", "prioridade").map((h) => h.term)).toEqual(["prior"]);
     // sem caixa
-    expect(scanJargon("t", "Calibração; PRIOR; Semente; Δ").map((h) => h.term)).toEqual([
+    expect(scanJargon("t", "Calibração; PRIOR; Redshift").map((h) => h.term)).toEqual([
       "prior",
       "calibra",
-      "δ",
-      "semente",
+      "redshift",
     ]);
   });
 
@@ -182,4 +179,35 @@ describe("criterio 3: modo tecnico congelado (snapshot do texto visivel, sem fig
       expect(text).toMatchSnapshot();
     });
   }
+});
+
+describe("Visao geral simples: texto proibido e ordem do DOM (B4)", () => {
+  const FORBIDDEN = ["P3", "freeze", "results_dl", "Congelamento", "Texto original"];
+
+  for (const search of ["", "tecnico=0"]) {
+    it(`/${search ? `?${search}` : ""}: sem lang="en" nem texto interno`, () => {
+      const html = renderHtml("/", search);
+      expect(html).not.toContain('lang="en"');
+      const text = visibleText(html);
+      for (const word of FORBIDDEN) expect(text, word).not.toContain(word);
+    });
+  }
+
+  // Abaixo de 640 px as colunas empilham na ordem do DOM: resposta, KPIs, explicacao, mapa, tabelas.
+  it("ordem do DOM: resposta, KPIs, explicacao, mapa, tabelas", () => {
+    const html = renderHtml("/", "", false);
+    const at = (marker: string) => {
+      const i = html.indexOf(marker);
+      expect(i, marker).toBeGreaterThan(-1);
+      return i;
+    };
+    const order = [
+      at('id="ov-headline-title"'),
+      at('role="group" aria-labelledby'),
+      at('id="ov-why"'),
+      at('id="ov-sky"'),
+      at('id="ov-numbers"'),
+    ];
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
 });
