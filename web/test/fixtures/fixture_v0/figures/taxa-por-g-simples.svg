@@ -146,7 +146,7 @@ L 497 94.230769
 " style="fill: none; stroke: #8c8c8c"/>
    </g>
    <g id="taxa-por-g-simples-text_1">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="22" transform="rotate(-0 16 22)">Taxa de erro por brilho do objeto</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Taxa de erro por brilho do objeto</text>
    </g>
    <g id="taxa-por-g-simples-text_2">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="71.339844" y="297" transform="rotate(-0 71.339844 297)">0%</text>
@@ -206,28 +206,28 @@ L 497 94.230769
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="479.23005" y="302" transform="rotate(-90 479.23005 302)">≥ 22</text>
    </g>
    <g id="taxa-por-g-simples-text_21">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="500" y="137.230769" transform="rotate(-0 500 137.230769)">Estrela</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="500" y="137.230769" transform="rotate(-0 500 137.230769)">Estrela</text>
    </g>
    <g id="taxa-por-g-simples-text_22">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="500" y="155.230769" transform="rotate(-0 500 155.230769)">61,5%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="500" y="155.230769" transform="rotate(-0 500 155.230769)">61,5%</text>
    </g>
    <g id="taxa-por-g-simples-text_23">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="500" y="61.230769" transform="rotate(-0 500 61.230769)">Galáxia</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="500" y="61.230769" transform="rotate(-0 500 61.230769)">Galáxia</text>
    </g>
    <g id="taxa-por-g-simples-text_24">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="500" y="79.230769" transform="rotate(-0 500 79.230769)">76,9%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="500" y="79.230769" transform="rotate(-0 500 79.230769)">76,9%</text>
    </g>
    <g id="taxa-por-g-simples-text_25">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="500" y="99.230769" transform="rotate(-0 500 99.230769)">Quasar</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="500" y="99.230769" transform="rotate(-0 500 99.230769)">Quasar</text>
    </g>
    <g id="taxa-por-g-simples-text_26">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="500" y="117.230769" transform="rotate(-0 500 117.230769)">69,2%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="500" y="117.230769" transform="rotate(-0 500 117.230769)">69,2%</text>
    </g>
    <g id="taxa-por-g-simples-text_27">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="284.669922" y="373.675" transform="rotate(-0 284.669922 373.675)">Magnitude G (do mais brilhante ao mais fraco)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="284.669922" y="373.675" transform="rotate(-0 284.669922 373.675)">Magnitude G (do mais brilhante ao mais fraco)</text>
    </g>
    <g id="taxa-por-g-simples-text_28">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="21.89707" y="172" transform="rotate(-90 21.89707 172)">Taxa de erro (%)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="21.89707" y="172" transform="rotate(-90 21.89707 172)">Taxa de erro (%)</text>
    </g>
   </g>
  </g>

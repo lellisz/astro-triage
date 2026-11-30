@@ -2447,13 +2447,13 @@ L 65.0875 494.4
 " style="fill: none; stroke: #8a8a8a"/>
    </g>
    <g id="cmd-taxa-text_1">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="22" transform="rotate(-0 16 22)">Taxa de erro no diagrama cor-magnitude</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Taxa de erro no diagrama cor-magnitude</text>
    </g>
    <g id="cmd-taxa-text_2">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="42" transform="rotate(-0 16 42)">LightGBM completo · célula de magnitude G por cor BP-RP</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="42" transform="rotate(-0 16 42)">LightGBM completo · célula de magnitude G por cor BP-RP</text>
    </g>
    <g id="cmd-taxa-text_3">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="65.0875" y="516.4" transform="rotate(-0 65.0875 516.4)">-0,5</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="65.0875" y="516.4" transform="rotate(-0 65.0875 516.4)">−0,5</text>
    </g>
    <g id="cmd-taxa-text_4">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="133.0875" y="516.4" transform="rotate(-0 133.0875 516.4)">0,0</text>
@@ -2507,19 +2507,19 @@ L 65.0875 494.4
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="56.0875" y="499.4" transform="rotate(-0 56.0875 499.4)">21</text>
    </g>
    <g id="cmd-taxa-text_21">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="303.0875" y="540.4" transform="rotate(-0 303.0875 540.4)">Cor BP-RP (mag)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="303.0875" y="540.4" transform="rotate(-0 303.0875 540.4)">Cor BP-RP (mag)</text>
    </g>
    <g id="cmd-taxa-text_22">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="21.89707" y="280.2" transform="rotate(-90 21.89707 280.2)">Magnitude G (mag)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="21.89707" y="280.2" transform="rotate(-90 21.89707 280.2)">Magnitude G (mag)</text>
    </g>
    <g id="cmd-taxa-text_23">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="566.4" transform="rotate(-0 16 566.4)">Nenhuma célula acima do piso</text>
    </g>
    <g id="cmd-taxa-text_24">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="638.4" transform="rotate(-0 16 638.4)">Taxa de erro (%)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="638.4" transform="rotate(-0 16 638.4)">Taxa de erro (%)</text>
    </g>
    <g id="cmd-taxa-text_25">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="57.0875" y="665.4" transform="rotate(-0 57.0875 665.4)">0%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="57.0875" y="665.4" transform="rotate(-0 57.0875 665.4)">0,0%</text>
    </g>
    <g id="cmd-taxa-text_26">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="273.0875" y="665.4" transform="rotate(-0 273.0875 665.4)">n/a ou mais</text>

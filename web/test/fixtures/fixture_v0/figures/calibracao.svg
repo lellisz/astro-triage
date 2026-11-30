@@ -393,10 +393,10 @@ L 457.883594 587.232057
 " style="fill: none; stroke: #8c8c8c"/>
    </g>
    <g id="calibracao-text_1">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="22" transform="rotate(-0 16 22)">Diagrama de confiabilidade</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Diagrama de confiabilidade</text>
    </g>
    <g id="calibracao-text_2">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="42" transform="rotate(-0 16 42)">LightGBM completo · conjunto de teste</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="42" transform="rotate(-0 16 42)">LightGBM completo · conjunto de teste</text>
    </g>
    <g id="calibracao-text_3">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="88.883594" y="450" transform="rotate(-0 88.883594 450)">0%</text>
@@ -432,34 +432,34 @@ L 457.883594 587.232057
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="443.883594" y="418" transform="rotate(-0 443.883594 418)">Calibração perfeita</text>
    </g>
    <g id="calibracao-text_14">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #eeeeee" x="93.415085" y="183" transform="rotate(-0 93.415085 183)">Estrela</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #ededed" x="93.415085" y="183" transform="rotate(-0 93.415085 183)">Estrela</text>
    </g>
    <g id="calibracao-text_15">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #6db3ff" x="93.415085" y="200" transform="rotate(-0 93.415085 200)">4,6% / 60,0%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8fb8e8" x="93.415085" y="200" transform="rotate(-0 93.415085 200)">4,6% / 60,0%</text>
    </g>
    <g id="calibracao-text_16">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #eeeeee" x="100.154892" y="255" transform="rotate(-0 100.154892 255)">Galáxia</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #ededed" x="100.154892" y="255" transform="rotate(-0 100.154892 255)">Galáxia</text>
    </g>
    <g id="calibracao-text_17">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #6db3ff" x="100.154892" y="272" transform="rotate(-0 100.154892 272)">6,5% / 40,0%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8fb8e8" x="100.154892" y="272" transform="rotate(-0 100.154892 272)">6,5% / 40,0%</text>
    </g>
    <g id="calibracao-text_18">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #eeeeee" x="95.515977" y="255" transform="rotate(-0 95.515977 255)">Quasar</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #ededed" x="95.515977" y="255" transform="rotate(-0 95.515977 255)">Quasar</text>
    </g>
    <g id="calibracao-text_19">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #6db3ff" x="95.515977" y="272" transform="rotate(-0 95.515977 272)">5,2% / 40,0%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8fb8e8" x="95.515977" y="272" transform="rotate(-0 95.515977 272)">5,2% / 40,0%</text>
    </g>
    <g id="calibracao-text_20">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="22.19707" y="248" transform="rotate(-90 22.19707 248)">Frequência observada (%)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="22.19707" y="248" transform="rotate(-90 22.19707 248)">Frequência observada (%)</text>
    </g>
    <g id="calibracao-text_21">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="486" transform="rotate(-0 16 486)">Desvio da diagonal: observada − prevista (p.p.)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="486" transform="rotate(-0 16 486)">Desvio da diagonal: observada − prevista (p.p.)</text>
    </g>
    <g id="calibracao-text_22">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="80.883594" y="657" transform="rotate(-0 80.883594 657)">-100</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="80.883594" y="657" transform="rotate(-0 80.883594 657)">−100</text>
    </g>
    <g id="calibracao-text_23">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="80.883594" y="619.5" transform="rotate(-0 80.883594 619.5)">-50</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="80.883594" y="619.5" transform="rotate(-0 80.883594 619.5)">−50</text>
    </g>
    <g id="calibracao-text_24">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="80.883594" y="582" transform="rotate(-0 80.883594 582)">0</text>
@@ -486,16 +486,16 @@ L 457.883594 587.232057
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="448.883594" y="674" transform="rotate(-0 448.883594 674)">100%</text>
    </g>
    <g id="calibracao-text_32">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="460.883594" y="567.171118" transform="rotate(-0 460.883594 567.171118)">Quasar</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="460.883594" y="567.171118" transform="rotate(-0 460.883594 567.171118)">Quasar</text>
    </g>
    <g id="calibracao-text_33">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="460.883594" y="547.171118" transform="rotate(-0 460.883594 547.171118)">Galáxia</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="460.883594" y="547.171118" transform="rotate(-0 460.883594 547.171118)">Galáxia</text>
    </g>
    <g id="calibracao-text_34">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="460.883594" y="592.232057" transform="rotate(-0 460.883594 592.232057)">Estrela</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="460.883594" y="592.232057" transform="rotate(-0 460.883594 592.232057)">Estrela</text>
    </g>
    <g id="calibracao-text_35">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="268.883594" y="700" transform="rotate(-0 268.883594 700)">Probabilidade média prevista (%)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="268.883594" y="700" transform="rotate(-0 268.883594 700)">Probabilidade média prevista (%)</text>
    </g>
    <g id="calibracao-text_36">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="728" transform="rotate(-0 16 728)">n = 4 a 5 objetos por faixa</text>

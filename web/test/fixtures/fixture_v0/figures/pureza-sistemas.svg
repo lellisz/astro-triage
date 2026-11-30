@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="464" viewBox="0 0 640 464" role="img" aria-labelledby="pureza-sistemas-title" aria-describedby="pureza-sistemas-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="pureza-sistemas-title">Pureza absoluta por sistema, no ponto fixo</title><desc id="pureza-sistemas-desc">LightGBM: mediana de 5 sementes 40,00%; mínimo a máximo 30,00% a 50,00% (não é IC); MLP completo: mediana de 5 sementes 45,00%; mínimo a máximo 35,00% a 55,00% (não é IC)</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="464" viewBox="0 0 640 464" role="img" aria-labelledby="pureza-sistemas-title" aria-describedby="pureza-sistemas-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="pureza-sistemas-title">Pureza absoluta por sistema, no ponto fixo</title><desc id="pureza-sistemas-desc">Eixo não começa em zero; LightGBM: mediana de 5 sementes 40,00%; mínimo a máximo 30,00% a 50,00% (não é IC); MLP completo: mediana de 5 sementes 45,00%; mínimo a máximo 35,00% a 55,00% (não é IC)</desc>
  <g id="pureza-sistemas-figure_1">
   <g id="pureza-sistemas-patch_1">
    <path d="M 0 464 
@@ -11,102 +11,102 @@ z
   </g>
   <g id="pureza-sistemas-axes_1">
    <g id="pureza-sistemas-line2d_1">
-    <path d="M 24 78 
-L 24 226 
+    <path d="M 24 98 
+L 24 246 
 " style="fill: none; stroke: #2a2a2a"/>
    </g>
    <g id="pureza-sistemas-line2d_2">
-    <path d="M 129 78 
-L 129 226 
+    <path d="M 129 98 
+L 129 246 
 " style="fill: none; stroke: #2a2a2a"/>
    </g>
    <g id="pureza-sistemas-line2d_3">
-    <path d="M 234 78 
-L 234 226 
+    <path d="M 234 98 
+L 234 246 
 " style="fill: none; stroke: #2a2a2a"/>
    </g>
    <g id="pureza-sistemas-line2d_4">
-    <path d="M 339 78 
-L 339 226 
+    <path d="M 339 98 
+L 339 246 
 " style="fill: none; stroke: #2a2a2a"/>
    </g>
    <g id="pureza-sistemas-line2d_5">
-    <path d="M 444 78 
-L 444 226 
+    <path d="M 444 98 
+L 444 246 
 " style="fill: none; stroke: #2a2a2a"/>
    </g>
    <g id="pureza-sistemas-line2d_6">
-    <path d="M 24 226 
-L 444 226 
+    <path d="M 24 246 
+L 444 246 
 " style="fill: none; stroke: #8a8a8a"/>
    </g>
    <g id="pureza-sistemas-line2d_7">
-    <path d="M 129 122 
-L 339 122 
-" style="fill: none; stroke: #a0a0a0; stroke-width: 3"/>
+    <path d="M 129 142 
+L 339 142 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
    </g>
    <g id="pureza-sistemas-line2d_8">
-    <path d="M 234 114 
-L 234 130 
-" style="fill: none; stroke: #eeeeee; stroke-width: 2.5"/>
+    <path d="M 234 134 
+L 234 150 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
    </g>
    <g id="pureza-sistemas-line2d_9">
-    <path d="M 181.5 192 
-L 391.5 192 
-" style="fill: none; stroke: #a0a0a0; stroke-width: 3"/>
+    <path d="M 181.5 212 
+L 391.5 212 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
    </g>
    <g id="pureza-sistemas-line2d_10">
-    <path d="M 286.5 184 
-L 286.5 200 
-" style="fill: none; stroke: #eeeeee; stroke-width: 2.5"/>
+    <path d="M 286.5 204 
+L 286.5 220 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
    </g>
    <g id="pureza-sistemas-text_1">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="22" transform="rotate(-0 16 22)">Pureza absoluta por sistema, no ponto fixo</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Pureza absoluta por sistema, no ponto fixo</text>
    </g>
    <g id="pureza-sistemas-text_2">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="42" transform="rotate(-0 16 42)">Regra · prior: P2 · C* = 0,80 (ponto fixo da comparação com as redes; a barra</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="42" transform="rotate(-0 16 42)">Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra</text>
    </g>
    <g id="pureza-sistemas-text_3">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="62" transform="rotate(-0 16 62)">de ajustes não o muda)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="62" transform="rotate(-0 16 62)">de ajustes não o muda)</text>
    </g>
    <g id="pureza-sistemas-text_4">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="100" transform="rotate(-0 16 100)">LightGBM · referência</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="82" transform="rotate(-0 16 82)">Eixo não começa em zero</text>
    </g>
    <g id="pureza-sistemas-text_5">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="170" transform="rotate(-0 16 170)">MLP completo</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="120" transform="rotate(-0 16 120)">LightGBM · referência</text>
    </g>
    <g id="pureza-sistemas-text_6">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="24" y="248" transform="rotate(-0 24 248)">20%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="190" transform="rotate(-0 16 190)">MLP completo</text>
    </g>
    <g id="pureza-sistemas-text_7">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="129" y="248" transform="rotate(-0 129 248)">30%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="24" y="268" transform="rotate(-0 24 268)">20%</text>
    </g>
    <g id="pureza-sistemas-text_8">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="234" y="248" transform="rotate(-0 234 248)">40%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="129" y="268" transform="rotate(-0 129 268)">30%</text>
    </g>
    <g id="pureza-sistemas-text_9">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="339" y="248" transform="rotate(-0 339 248)">50%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="234" y="268" transform="rotate(-0 234 268)">40%</text>
    </g>
    <g id="pureza-sistemas-text_10">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="444" y="248" transform="rotate(-0 444 248)">60%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="339" y="268" transform="rotate(-0 339 268)">50%</text>
    </g>
    <g id="pureza-sistemas-text_11">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="454" y="127" transform="rotate(-0 454 127)">40,00%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="444" y="268" transform="rotate(-0 444 268)">60%</text>
    </g>
    <g id="pureza-sistemas-text_12">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="454" y="147" transform="rotate(-0 454 147)">30,00% a 50,00%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="454" y="147" transform="rotate(-0 454 147)">40,00%</text>
    </g>
    <g id="pureza-sistemas-text_13">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="454" y="197" transform="rotate(-0 454 197)">45,00%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="454" y="167" transform="rotate(-0 454 167)">30,00% a 50,00%</text>
    </g>
    <g id="pureza-sistemas-text_14">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="454" y="217" transform="rotate(-0 454 217)">35,00% a 55,00%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="454" y="217" transform="rotate(-0 454 217)">45,00%</text>
    </g>
    <g id="pureza-sistemas-text_15">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="234" y="272" transform="rotate(-0 234 272)">Pureza absoluta (%)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="454" y="237" transform="rotate(-0 454 237)">35,00% a 55,00%</text>
    </g>
    <g id="pureza-sistemas-text_16">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="300" transform="rotate(-0 16 300)">Atenção: o eixo não começa em zero</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="234" y="292" transform="rotate(-0 234 292)">Pureza absoluta (%)</text>
    </g>
    <g id="pureza-sistemas-text_17">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="320" transform="rotate(-0 16 320)">Traço horizontal: mínimo a máximo entre sementes (não é IC) · traço vertical:</text>

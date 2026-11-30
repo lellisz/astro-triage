@@ -87,52 +87,52 @@ z
 " style="fill: none"/>
    </g>
    <g id="confusao-simples-text_1">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="22" transform="rotate(-0 16 22)">Para cada tipo real, o que o modelo respondeu</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Para cada tipo real, o que o modelo respondeu</text>
    </g>
    <g id="confusao-simples-text_2">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="360.380078" y="52" transform="rotate(-0 360.380078 52)">Resposta do modelo</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="360.380078" y="52" transform="rotate(-0 360.380078 52)">Resposta do modelo</text>
    </g>
    <g id="confusao-simples-text_3">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="74" transform="rotate(-0 16 74)">Tipo real</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="74" transform="rotate(-0 16 74)">Tipo real</text>
    </g>
    <g id="confusao-simples-text_4">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #eeeeee" x="184.633464" y="74" transform="rotate(-0 184.633464 74)">Estrela</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #ededed" x="184.633464" y="74" transform="rotate(-0 184.633464 74)">Estrela</text>
    </g>
    <g id="confusao-simples-text_5">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #eeeeee" x="360.380078" y="74" transform="rotate(-0 360.380078 74)">Galáxia</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #ededed" x="360.380078" y="74" transform="rotate(-0 360.380078 74)">Galáxia</text>
    </g>
    <g id="confusao-simples-text_6">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #eeeeee" x="536.126693" y="74" transform="rotate(-0 536.126693 74)">Quasar</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #ededed" x="536.126693" y="74" transform="rotate(-0 536.126693 74)">Quasar</text>
    </g>
    <g id="confusao-simples-text_7">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="117" transform="rotate(-0 16 117)">Estrela</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="117" transform="rotate(-0 16 117)">Estrela</text>
    </g>
    <g id="confusao-simples-text_8">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #6db3ff" x="184.633464" y="118" transform="rotate(-0 184.633464 118)">40,0%</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8fb8e8" x="184.633464" y="118" transform="rotate(-0 184.633464 118)">40,0%</text>
    </g>
    <g id="confusao-simples-text_9">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #6db3ff" x="360.380078" y="118" transform="rotate(-0 360.380078 118)">40,0%</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8fb8e8" x="360.380078" y="118" transform="rotate(-0 360.380078 118)">40,0%</text>
    </g>
    <g id="confusao-simples-text_10">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="536.126693" y="118" transform="rotate(-0 536.126693 118)">n/a</text>
    </g>
    <g id="confusao-simples-text_11">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="173" transform="rotate(-0 16 173)">Galáxia</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="173" transform="rotate(-0 16 173)">Galáxia</text>
    </g>
    <g id="confusao-simples-text_12">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #6db3ff" x="184.633464" y="174" transform="rotate(-0 184.633464 174)">46,7%</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8fb8e8" x="184.633464" y="174" transform="rotate(-0 184.633464 174)">46,7%</text>
    </g>
    <g id="confusao-simples-text_13">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="360.380078" y="174" transform="rotate(-0 360.380078 174)">n/a</text>
    </g>
    <g id="confusao-simples-text_14">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #6db3ff" x="536.126693" y="174" transform="rotate(-0 536.126693 174)">33,3%</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8fb8e8" x="536.126693" y="174" transform="rotate(-0 536.126693 174)">33,3%</text>
    </g>
    <g id="confusao-simples-text_15">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="229" transform="rotate(-0 16 229)">Quasar</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="229" transform="rotate(-0 16 229)">Quasar</text>
    </g>
    <g id="confusao-simples-text_16">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #6db3ff" x="184.633464" y="230" transform="rotate(-0 184.633464 230)">46,7%</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8fb8e8" x="184.633464" y="230" transform="rotate(-0 184.633464 230)">46,7%</text>
    </g>
    <g id="confusao-simples-text_17">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="360.380078" y="230" transform="rotate(-0 360.380078 230)">n/a</text>

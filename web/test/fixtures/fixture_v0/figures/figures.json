@@ -21,8 +21,8 @@
    "title": "Para cada tipo real, o que o modelo respondeu"
   },
   "decisao-diferencas": {
-   "aria_label": "Diferenças nas células da decisão: MLP − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 a +15,00), δ 2,00 p.p., vitória; FTT − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 a +15,00), δ 2,00 p.p., vitória; MLP − LightGBM, Galáxia: +0,10 p.p. (IC 95% -1,00 a +1,00), δ 2,00 p.p., sem diferença detectável; FTT − LightGBM, Galáxia: +10,00 p.p. (IC 95% +5,00 a +15,00), δ 2,00 p.p., vitória",
-   "caption": "Diferenças nas células da decisão. Regra · prior: P2 · C* = 0,80 (ponto fixo da comparação com as redes; a barra de ajustes não o muda). fixture_v0.",
+   "aria_label": "Diferenças nas células da decisão: MLP − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória; FTT − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória; MLP − LightGBM, Galáxia: +0,10 p.p. (IC 95% −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável; FTT − LightGBM, Galáxia: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., vitória",
+   "caption": "Diferenças nas células da decisão. Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra de ajustes não o muda). fixture_v0.",
    "title": "Diferenças nas células da decisão"
   },
   "dsc-diferencas": {
@@ -51,8 +51,8 @@
    "title": "Ganho por atributo: LightGBM sem indicadores de astrometria"
   },
   "pureza-sistemas": {
-   "aria_label": "Pureza absoluta por sistema, no ponto fixo: LightGBM: mediana de 5 sementes 40,00%; mínimo a máximo 30,00% a 50,00% (não é IC); MLP completo: mediana de 5 sementes 45,00%; mínimo a máximo 35,00% a 55,00% (não é IC)",
-   "caption": "Pureza absoluta por sistema, no ponto fixo. Regra · prior: P2 · C* = 0,80 (ponto fixo da comparação com as redes; a barra de ajustes não o muda). fixture_v0.",
+   "aria_label": "Pureza absoluta por sistema, no ponto fixo: Eixo não começa em zero; LightGBM: mediana de 5 sementes 40,00%; mínimo a máximo 30,00% a 50,00% (não é IC); MLP completo: mediana de 5 sementes 45,00%; mínimo a máximo 35,00% a 55,00% (não é IC)",
+   "caption": "Pureza absoluta por sistema, no ponto fixo. Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra de ajustes não o muda). fixture_v0.",
    "title": "Pureza absoluta por sistema, no ponto fixo"
   },
   "pureza-sistemas-simples": {

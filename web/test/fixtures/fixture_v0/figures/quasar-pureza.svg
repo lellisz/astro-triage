@@ -17,7 +17,7 @@ L 628 122
 L 12 122 
 L 12 70 
 z
-" style="fill: none; stroke: #b4b4b4; stroke-linejoin: miter"/>
+" style="fill: none; stroke: #a3a3a3; stroke-linejoin: miter"/>
    </g>
    <g id="quasar-pureza-patch_3">
     <path d="M 16 95 
@@ -85,28 +85,48 @@ L 514 292
    <g id="quasar-pureza-line2d_7">
     <path d="M 160.42 102 
 L 180.34 102 
-" style="fill: none; stroke: #eeeeee; stroke-width: 1.5"/>
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
    </g>
    <g id="quasar-pureza-line2d_8">
-    <path d="M 205.24 158 
-L 225.16 158 
-" style="fill: none; stroke: #eeeeee; stroke-width: 1.5"/>
+    <path d="M 170.38 92 
+L 170.38 112 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
    </g>
    <g id="quasar-pureza-line2d_9">
-    <path d="M 255.04 214 
-L 274.96 214 
-" style="fill: none; stroke: #eeeeee; stroke-width: 1.5"/>
+    <path d="M 205.24 158 
+L 225.16 158 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
    </g>
    <g id="quasar-pureza-line2d_10">
+    <path d="M 215.2 148 
+L 215.2 168 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="quasar-pureza-line2d_11">
+    <path d="M 255.04 214 
+L 274.96 214 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
+   </g>
+   <g id="quasar-pureza-line2d_12">
+    <path d="M 265 204 
+L 265 224 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="quasar-pureza-line2d_13">
     <path d="M 304.84 270 
 L 324.76 270 
-" style="fill: none; stroke: #eeeeee; stroke-width: 1.5"/>
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
+   </g>
+   <g id="quasar-pureza-line2d_14">
+    <path d="M 314.8 260 
+L 314.8 280 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
    </g>
    <g id="quasar-pureza-text_1">
-    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="22" transform="rotate(-0 16 22)">Pureza de quasar por regra e prior</text>
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Pureza de quasar por regra e prior</text>
    </g>
    <g id="quasar-pureza-text_2">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="42" transform="rotate(-0 16 42)">LightGBM completo · conjunto de teste · por regra e prior</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="42" transform="rotate(-0 16 42)">LightGBM completo · conjunto de teste · por regra e prior</text>
    </g>
    <g id="quasar-pureza-text_3">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="16" y="314" transform="rotate(-0 16 314)">0%</text>
@@ -124,43 +144,43 @@ L 324.76 270
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="514" y="314" transform="rotate(-0 514 314)">100%</text>
    </g>
    <g id="quasar-pureza-text_8">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #eeeeee" x="16" y="86" transform="rotate(-0 16 86)">como entregue · P2</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="86" transform="rotate(-0 16 86)">como entregue · P2</text>
    </g>
    <g id="quasar-pureza-text_9">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="624" y="86" transform="rotate(-0 624 86)">29,0% a 33,0%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #a3a3a3" x="624" y="86" transform="rotate(-0 624 86)">29,0% a 33,0%</text>
    </g>
    <g id="quasar-pureza-text_10">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="188.34" y="107" transform="rotate(-0 188.34 107)">31,0%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="188.34" y="107" transform="rotate(-0 188.34 107)">31,0%</text>
    </g>
    <g id="quasar-pureza-text_11">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="142" transform="rotate(-0 16 142)">ajustada ao prior · P1</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="142" transform="rotate(-0 16 142)">ajustada ao prior · P1</text>
    </g>
    <g id="quasar-pureza-text_12">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="624" y="142" transform="rotate(-0 624 142)">38,0% a 42,0%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #a3a3a3" x="624" y="142" transform="rotate(-0 624 142)">38,0% a 42,0%</text>
    </g>
    <g id="quasar-pureza-text_13">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="233.16" y="163" transform="rotate(-0 233.16 163)">40,0%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="233.16" y="163" transform="rotate(-0 233.16 163)">40,0%</text>
    </g>
    <g id="quasar-pureza-text_14">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="198" transform="rotate(-0 16 198)">ajustada ao prior · P2</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="198" transform="rotate(-0 16 198)">ajustada ao prior · P2</text>
    </g>
    <g id="quasar-pureza-text_15">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="624" y="198" transform="rotate(-0 624 198)">48,0% a 52,0%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #a3a3a3" x="624" y="198" transform="rotate(-0 624 198)">48,0% a 52,0%</text>
    </g>
    <g id="quasar-pureza-text_16">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="282.96" y="219" transform="rotate(-0 282.96 219)">50,0%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="282.96" y="219" transform="rotate(-0 282.96 219)">50,0%</text>
    </g>
    <g id="quasar-pureza-text_17">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #b4b4b4" x="16" y="254" transform="rotate(-0 16 254)">ajustada ao prior · P3 (parcial)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="254" transform="rotate(-0 16 254)">ajustada ao prior · P3 (parcial)</text>
    </g>
    <g id="quasar-pureza-text_18">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="624" y="254" transform="rotate(-0 624 254)">58,0% a 62,0%</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #a3a3a3" x="624" y="254" transform="rotate(-0 624 254)">58,0% a 62,0%</text>
    </g>
    <g id="quasar-pureza-text_19">
-    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #6db3ff" x="332.76" y="275" transform="rotate(-0 332.76 275)">60,0%</text>
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="332.76" y="275" transform="rotate(-0 332.76 275)">60,0%</text>
    </g>
    <g id="quasar-pureza-text_20">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #b4b4b4" x="265" y="338" transform="rotate(-0 265 338)">Pureza de quasar (%)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="265" y="338" transform="rotate(-0 265 338)">Pureza de quasar (%)</text>
    </g>
    <g id="quasar-pureza-text_21">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="366" transform="rotate(-0 16 366)">n = 45 objetos no teste</text>
