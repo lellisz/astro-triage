@@ -592,6 +592,7 @@ def _bands(stats: pd.DataFrame, min_pixels: int) -> list[dict]:
                 "errors": int(r.errors),
                 "rate": _band_rate(r, reportable),
                 "reportable": reportable,
+                "status_text": web_text.band_status(reportable, min_pixels),
             }
         )
     return out
@@ -626,6 +627,7 @@ def sky(rel: D.Release, pixels: pd.DataFrame) -> dict:
             "n_regions": num(sc.n_regions),
             "n_objects": num(sc.n_objects),
             "n_below": num(sc.n_below),
+            "below_note": web_text.below_note(floor),
             "max_rate": from_value(sc.max_rate),
             "diverges": sc.diverges,
             "diverge_note": (

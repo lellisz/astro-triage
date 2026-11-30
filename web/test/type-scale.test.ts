@@ -92,7 +92,12 @@ describe("escala do texto dos graficos SVG", () => {
     const viewW = Number(/const VIEW_W = ([\d.]+);/.exec(read("components", "sky", "scale.ts"))![1]);
     const wrap = ruleOf(sky, ".wrap");
     const at = (px: number) => (label * px) / viewW;
-    expect(at(width(wrap, "min-width"))).toBeGreaterThanOrEqual(TEXT_SM);
+    // Mapa fluido (B6): sem piso de largura; abaixo do limite os rotulos somem.
+    expect(wrap).not.toMatch(/min-width/);
+    expect(ruleOf(sky, ".svg")).toMatch(/width:\s*100%/);
+    const q = /@container\s*\(max-width:\s*(\d+)px\)\s*\{\s*\.gratLat,\s*\.gratLon\s*\{\s*display:\s*none;/.exec(stripCss(sky));
+    expect(q, "rotulos escondidos no mapa estreito").not.toBeNull();
+    expect(at(Number(q![1]) + 1)).toBeGreaterThanOrEqual(TEXT_SM);
     expect(at(width(wrap, "max-width"))).toBeLessThanOrEqual(TEXT_SM * MAX_GROWTH);
   });
 });

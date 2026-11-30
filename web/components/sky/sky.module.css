@@ -1,6 +1,7 @@
+/* O mapa ocupa a largura do painel (sem rolagem): o conteiner de consulta e a moldura. */
 .scroll {
   max-width: 100%;
-  overflow-x: auto;
+  container-type: inline-size;
 }
 
 .scroll:focus-visible {
@@ -9,12 +10,12 @@
 }
 
 /* O rotulo do grafico (.gratLon, 0.13 unidades de um viewBox de 6.7) so vale
- * --text-sm (15px) com a largura abaixo: 15 / 0.13 * 6.7 = 773px no piso; o teto
- * evita rotulo gigante no desktop (900px = 17,5px). */
+ * --text-sm (15px) com o mapa a partir de 15 / 0.13 * 6.7 = 773px; abaixo disso a
+ * @container no fim do arquivo esconde os rotulos. O teto evita rotulo gigante no
+ * desktop (900px = 17,5px). */
 .wrap {
   position: relative;
   width: 100%;
-  min-width: 780px;
   max-width: 900px;
   margin-inline: auto;
 }
@@ -169,4 +170,13 @@
 
 .howText {
   margin: 0;
+}
+
+/* Mapa estreito: rotulo abaixo de 15px nao e desenhado; as coordenadas seguem nas
+ * tabelas e no texto do mapa. */
+@container (max-width: 779px) {
+  .gratLat,
+  .gratLon {
+    display: none;
+  }
 }

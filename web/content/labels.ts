@@ -182,13 +182,16 @@ export const skyLabels = {
   regions: "Regiões com dados",
   objects: "Objetos no teste",
   below: "Regiões abaixo do piso",
+  // Modo simples (decisao de jargao): o mesmo numero, sem a palavra "piso".
+  belowSimple: "Regiões com poucos objetos",
   maxRate: "Maior taxa entre as regiões acima do piso (o máximo tende a exagerar)",
+  maxRateSimple: "Maior taxa entre as regiões com objetos suficientes (o máximo tende a exagerar)",
   rateSource: "medida no conjunto de teste",
   mapTitle: "Mapa Mollweide do céu",
   toolbarAria: "Controles do mapa",
-  modeGroupAria: "Grandeza exibida no mapa",
+  modeGroupLegend: "O que o mapa mostra",
   modeRateBtn: "Taxa de erro",
-  modeCountBtn: "Quantidade de objetos",
+  modeCountBtn: "Quantidade",
   hideBelow: "Ocultar regiões abaixo do piso",
   topTitle: "Regiões com as maiores taxas de erro",
   bandsTitle: "Faixas de latitude galáctica",
@@ -196,10 +199,11 @@ export const skyLabels = {
   colObjects: "Objetos",
   colErrors: "Erros",
   colRate: "Taxa de erro",
-  colRateCi: "Intervalo de confiança (Wilson, por objeto)",
+  // Sem digito: o nivel vem de ptCiLabel() (lib/fmt).
+  colRateCiMethod: "(Wilson)",
   colBand: "Faixa",
   colPixels: "Regiões",
-  bandBelowFloor: "abaixo do piso de regiões",
+  colStatus: "Situação",
 };
 
 export const skyMapLabels = {
@@ -214,13 +218,14 @@ export const skyMapLabels = {
   belowFloor: "abaixo do piso",
   tooltipRegion: "Detalhes da região",
   legendTitle: "Escala de cinza",
-  legendRing: "Anel vazio: região abaixo do piso, sem taxa",
   atLeast: "≥",
-  ringLegendAria: "Símbolo de região abaixo do piso",
   howLabel: "Como ler:",
   hiddenInCountNote: "Regiões abaixo do piso ocultas também neste modo.",
-  mapScrollAria: "Mapa do céu, rolável na horizontal",
+  mapScrollAria: "Mapa do céu",
 };
+
+// Modo simples (sem jargao): o tooltip troca "abaixo do piso" por palavras comuns.
+export const skyMapLabelsSimple: SkyMapLabels = { ...skyMapLabels, belowFloor: "poucos objetos" };
 
 export type SkyMapLabels = typeof skyMapLabels;
 

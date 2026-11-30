@@ -153,6 +153,8 @@ export type Sky = Head & {
     n_regions: Num;
     n_objects: Num;
     n_below: Num;
+    // Nota do KPI: o piso em objetos, ja formatado no exportador.
+    below_note: string;
     max_rate: Est;
     diverges: boolean;
     diverge_note: string | null;
@@ -185,6 +187,8 @@ export type Sky = Head & {
     // Abaixo do piso de regioes (meta.floor.min_pixels) rate vem n/a e reportable e false.
     rate: Est;
     reportable: boolean;
+    // Celula Situacao: acima ou abaixo do piso de regioes, com o minimo.
+    status_text: string;
   }[];
   top_regions: {
     hp: number;

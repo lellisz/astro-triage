@@ -160,10 +160,11 @@ def how(by_rate: bool, n_hidden: int, floor: int, hidden_on_map: bool) -> str:
         base = "quanto mais claro o ponto, mais objetos de teste a região tem. "
         if hidden_on_map:
             return base + "Anel vazio não aparece neste modo."
+        # Decision D-07: the count layer keeps SEC-02, so a region below the floor shows no n.
         return (
             base
-            + f"Regiões com menos de {fmt.pt(floor, 'count')} objetos não têm contagem exibida "
-            "e aparecem no tom mais fraco. Anel vazio não aparece neste modo."
+            + f"Regiões com menos de {fmt.pt(floor, 'count')} objetos ficam no tom mais fraco, "
+            "com a contagem retida. Anel vazio não aparece neste modo."
         )
     few = f"{fmt.pt(n_hidden, 'count')} regiões com menos de {fmt.pt(floor, 'count')} objetos"
     tail = (
@@ -172,6 +173,18 @@ def how(by_rate: bool, n_hidden: int, floor: int, hidden_on_map: bool) -> str:
         else f"Anel vazio = {few}, sem taxa confiável."
     )
     return f"quanto mais claro o ponto, maior a taxa de erro da região. {tail}"
+
+
+def below_note(floor: int) -> str:
+    """KPI note under the count of regions below the floor, worded without the word floor."""
+    return f"menos de {fmt.pt(floor, 'count')} objetos"
+
+
+def band_status(reportable: bool, min_pixels: int) -> str:
+    """'Situação' cell of the latitude band table (technical mode only)."""
+    if reportable:
+        return "acima do piso"
+    return f"abaixo do piso (mínimo {fmt.pt(min_pixels, 'count')} regiões)"
 
 
 def missing_note(by_g: pd.DataFrame) -> str:

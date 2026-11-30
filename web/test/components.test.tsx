@@ -435,7 +435,7 @@ describe("A5 MollweideMap", () => {
       const m = html.match(/legendBar[^>]*><span>([^<]*)<\/span>[\s\S]*?<\/svg><span>([^<]*)<\/span>/)!;
       expect(m[2]).toBe(skyMapLabels.notAvailable);
       expect(m[2]).not.toMatch(/^0/);
-      expect(html).toContain(skyMapLabels.legendRing);
+      expect(count(html, /<circle/g)).toBe(1);
     });
 
     it("legenda em count nao e afetada por cap.rate nulo", () => {
@@ -443,7 +443,7 @@ describe("A5 MollweideMap", () => {
         <MapLegend mode="count" colorCap={cap} howText="como" labels={skyMapLabels} saturated={false} />,
       );
       expect(html).toContain(`<span>${ptInt(cap.count!)}</span>`);
-      expect(html).not.toContain(skyMapLabels.legendRing);
+      expect(count(html, /<circle/g)).toBe(0);
     });
   });
 });

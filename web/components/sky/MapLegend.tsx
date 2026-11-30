@@ -43,17 +43,17 @@ export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelo
         </svg>
         <span>{max}</span>
       </div>
-      {mode === "rate" ? (
-        <span className={styles.legendRing}>
-          <svg className={styles.legendRingIcon} width="16" height="16" viewBox="0 0 16 16" role="img" aria-label={labels.ringLegendAria}>
+      {/* Legenda unica: o anel vazio e explicado so pelo texto de leitura (web_text.how). */}
+      <div className={styles.legendRing}>
+        {mode === "rate" ? (
+          <svg className={styles.legendRingIcon} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <circle className={styles.ringIcon} cx="8" cy="8" r="6" fill="none" />
           </svg>
-          {labels.legendRing}
-        </span>
-      ) : null}
-      <p className={styles.howText}>
-        <strong>{labels.howLabel}</strong> {howText}
-      </p>
+        ) : null}
+        <p className={styles.howText}>
+          <strong>{labels.howLabel}</strong> {howText}
+        </p>
+      </div>
       {hideBelowCount ? <p className={styles.howText}>{labels.hiddenInCountNote}</p> : null}
     </div>
   );

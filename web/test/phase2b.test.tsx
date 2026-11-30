@@ -937,7 +937,7 @@ describe("Tarefa 33: faixas do ceu com coluna de IC e banda abaixo do piso em n/
 
   it("coluna de IC; reportavel mostra taxa e IC, abaixo do piso mostra n/a com o rotulo do piso", () => {
     const html = bandsTable(sky);
-    expect(textOf(html.match(/<thead>[\s\S]*?<\/thead>/)![0])).toContain(L_sky.colRateCi);
+    expect(textOf(html.match(/<thead>[\s\S]*?<\/thead>/)![0])).toContain(`IC 95% ${L_sky.colRateCiMethod}`);
     const rows = bodyRows(html).map(textOf);
     expect(rows).toHaveLength(sky.bands.length);
     expect(sky.bands[0].band).toBe("A");
@@ -948,9 +948,10 @@ describe("Tarefa 33: faixas do ceu com coluna de IC e banda abaixo do piso em n/
         expect(b.rate.ci_text).toMatch(/^IC 95%/);
         expect(rows[i]).toContain(b.rate.text);
         expect(rows[i]).toContain(b.rate.ci_text);
-        expect(rows[i]).not.toContain(L_sky.bandBelowFloor);
+        expect(rows[i]).toContain(b.status_text);
       } else {
-        expect(rows[i]).toContain(`n/a (${L_sky.bandBelowFloor})`);
+        expect(rows[i]).toContain(`n/a`);
+        expect(rows[i]).toContain(b.status_text);
         expect(rows[i]).not.toMatch(/\d,\d%/);
       }
     });
@@ -961,7 +962,7 @@ describe("Tarefa 33: faixas do ceu com coluna de IC e banda abaixo do piso em n/
     s.bands[0] = { ...s.bands[0], n_pixels: 13, n: 1284, errors: 29, reportable: false, rate: NA_EST };
     const rowA = textOf(bodyRows(bandsTable(s))[0]);
     expect(rowA).toContain(ptInt(1284));
-    expect(rowA).toContain(`n/a (${L_sky.bandBelowFloor})`);
+    expect(rowA).toContain(s.bands[0].status_text);
     expect(rowA).not.toMatch(/IC 95%/);
   });
 });

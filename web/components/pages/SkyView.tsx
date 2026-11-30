@@ -1,15 +1,15 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Kpi } from "@/components/kit/Kpi";
 import { Panel } from "@/components/kit/Panel";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
 import { MapLegend } from "@/components/sky/MapLegend";
 import { MollweideMap, isSaturated, type MapMode } from "@/components/sky/MollweideMap";
-import { methodLabels, skyLabels as L, skyMapLabels } from "@/content/labels";
+import { methodLabels, skyLabels as L, skyMapLabels, skyMapLabelsSimple } from "@/content/labels";
 import type { Meta, Sky } from "@/lib/schema";
-import { ptInt } from "@/lib/fmt";
+import { ptCiLabel, ptInt } from "@/lib/fmt";
 import { readState } from "@/lib/ui-state";
 import skyStyles from "./sky.module.css";
 import styles from "./page.module.css";
@@ -21,7 +21,7 @@ const topColumns: readonly DataColumn[] = [
   { key: "n", label: L.colObjects, numeric: true },
   { key: "errors", label: L.colErrors, numeric: true },
   { key: "rate", label: L.colRate, numeric: true },
-  { key: "ci", label: L.colRateCi },
+  { key: "ci", label: `${ptCiLabel()} ${L.colRateCiMethod}` },
 ];
 
 const bandColumns: readonly DataColumn[] = [
@@ -30,13 +30,23 @@ const bandColumns: readonly DataColumn[] = [
   { key: "n", label: L.colObjects, numeric: true },
   { key: "errors", label: L.colErrors, numeric: true },
   { key: "rate", label: L.colRate, numeric: true },
-  { key: "ci", label: L.colRateCi },
+  { key: "ci", label: `${ptCiLabel()} ${L.colRateCiMethod}` },
+  { key: "status", label: L.colStatus },
+];
+
+const MODES: readonly { mode: MapMode; label: string }[] = [
+  { mode: "rate", label: L.modeRateBtn },
+  { mode: "count", label: L.modeCountBtn },
 ];
 
 function Body({ props, tech }: { props: Props; tech: boolean }) {
   const { cards, texts, regions, graticule, color_cap: colorCap, bands, top_regions: top } = props.sky;
   const [mode, setMode] = useState<MapMode>("rate");
   const [hide, setHide] = useState(false);
+  const radioName = useId();
+  const mapLabels = tech ? skyMapLabels : skyMapLabelsSimple;
+  const belowLabel = tech ? L.below : L.belowSimple;
+  const maxRateLabel = tech ? L.maxRate : L.maxRateSimple;
   const hideBelow = tech && hide;
   const cap = mode === "rate" ? colorCap.rate : colorCap.count;
   const howText =
@@ -49,7 +59,7 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
         : texts.how_rate;
   // Procedencia: contagens nao tem IC nem n proprio; a maior taxa usa o IC dela.
   const countSub = methodLabels.factCount;
-  const summary = `${texts.lead} ${L.below}: ${cards.n_below.text}. ${L.maxRate}: ${cards.max_rate.text}.`;
+  const summary = `${texts.lead} ${belowLabel}: ${cards.n_below.text}. ${maxRateLabel}: ${cards.max_rate.text}.`;
 
   const topRows = top.map((r) => ({
     position: r.position_text,
@@ -63,8 +73,9 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
     pixels: ptInt(b.n_pixels),
     n: ptInt(b.n),
     errors: ptInt(b.errors),
-    rate: b.reportable ? b.rate.text : `${b.rate.text} (${L.bandBelowFloor})`,
+    rate: b.rate.text,
     ci: b.rate.ci_text,
+    status: b.status_text,
   }));
 
   return (
@@ -75,31 +86,29 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
       <div className={skyStyles.kpis}>
         <Kpi label={L.regions} text={cards.n_regions.text} sub={countSub} compact />
         <Kpi label={L.objects} text={cards.n_objects.text} sub={countSub} compact />
-        <Kpi label={L.below} text={cards.n_below.text} sub={countSub} compact />
-        <Kpi label={L.maxRate} text={cards.max_rate.text} sub={cards.max_rate.ci_text || L.rateSource} compact />
+        <Kpi label={belowLabel} text={cards.n_below.text} sub={cards.below_note} compact />
+        <Kpi label={maxRateLabel} text={cards.max_rate.text} sub={cards.max_rate.ci_text || L.rateSource} compact />
       </div>
       {cards.diverge_note ? <p className={styles.callout}>{cards.diverge_note}</p> : null}
 
       <Panel id="sky-map" title={L.mapTitle}>
         <div className={skyStyles.toolbar} role="group" aria-label={L.toolbarAria}>
-          <div className={skyStyles.modes} role="group" aria-label={L.modeGroupAria}>
-            <button
-              type="button"
-              className={skyStyles.mode}
-              aria-pressed={mode === "rate"}
-              onClick={() => setMode("rate")}
-            >
-              {L.modeRateBtn}
-            </button>
-            <button
-              type="button"
-              className={skyStyles.mode}
-              aria-pressed={mode === "count"}
-              onClick={() => setMode("count")}
-            >
-              {L.modeCountBtn}
-            </button>
-          </div>
+          {/* Radios nativos: setas trocam a opcao e Tab entra no grupo uma vez so. */}
+          <fieldset className={skyStyles.modes}>
+            <legend className={skyStyles.srOnly}>{L.modeGroupLegend}</legend>
+            {MODES.map((m) => (
+              <label key={m.mode} className={skyStyles.mode}>
+                <input
+                  type="radio"
+                  name={radioName}
+                  value={m.mode}
+                  checked={mode === m.mode}
+                  onChange={() => setMode(m.mode)}
+                />
+                <span>{m.label}</span>
+              </label>
+            ))}
+          </fieldset>
           {tech ? (
             <label className={skyStyles.check}>
               <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />
@@ -114,7 +123,7 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
           bands={bands}
           mode={mode}
           hideBelow={hideBelow}
-          labels={skyMapLabels}
+          labels={mapLabels}
           summary={summary}
         />
         <MapLegend
@@ -123,7 +132,7 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
           saturated={isSaturated(regions, mode, cap, hideBelow)}
           howText={howText}
           hideBelowCount={hideBelow && mode === "count"}
-          labels={skyMapLabels}
+          labels={mapLabels}
         />
         <div className={skyStyles.notes}>
           <p>{texts.position_note}</p>
