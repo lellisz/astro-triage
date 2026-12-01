@@ -227,13 +227,25 @@ const readableText = (html: string): string => {
     .trim();
 };
 
+// Decisao do owner (2026-12-01): so a pagina /glossario, que define estes termos, pode
+// mostra-los. Vale so para ela; as outras 6 rotas seguem estritas.
+const GLOSSARY_ALLOWED = ["P1", "P2", "P3", "piso"];
+
 // Jargao (lista JARGON) entra junto, exceto no glossario, cuja funcao e explicar esses termos.
-const scanForbidden = (page: string, text: string, withJargon = true): Hit[] => {
+// `allowed` descarta so os achados cujo trecho casado e um desses termos (sem caixa).
+const scanForbidden = (
+  page: string,
+  text: string,
+  withJargon = true,
+  allowed: readonly string[] = [],
+): Hit[] => {
+  const skip = allowed.map((t) => t.toLowerCase());
   const hits: Hit[] = [];
   // "piso" ja esta em FORBIDDEN (vale tambem no glossario); nao conta duas vezes.
   const jargon = JARGON.filter(([t]) => t !== "piso");
   for (const [term, re] of withJargon ? [...FORBIDDEN, ...jargon] : FORBIDDEN) {
     for (const m of text.matchAll(re)) {
+      if (skip.includes(m[0].toLowerCase())) continue;
       const i = m.index ?? 0;
       const snippet = text.slice(Math.max(0, i - 50), i + m[0].length + 50);
       hits.push({ page, term: `${term}: ${m[0]}`, snippet: `...${snippet}...` });
@@ -263,6 +275,21 @@ describe("D-06: as 7 rotas do modo simples sem texto proibido nem ingles", () =>
       "IC 95% intervalo +1,00 p.p. regra sementes semente δ. Uma rede só vence se for melhor em quasar; " +
       "MP2 P23 P2a teste testes as redes no céu a pureza objetos estrelas galáxias";
     expect(fmtHits(scanForbidden("t", allowed))).toBe("");
+    // lista do glossario: libera so P1-P3 e piso; o resto segue proibido
+    expect(
+      scanForbidden("t", "P1, P2 e P3; Piso de relato", false, GLOSSARY_ALLOWED),
+    ).toEqual([]);
+    expect(
+      scanForbidden("t", "P2 freeze results_dl bandas Texto original the", false, GLOSSARY_ALLOWED).map(
+        (h) => h.term,
+      ),
+    ).toEqual([
+      "freeze: freeze",
+      "results_dl: results_dl",
+      "bandas: bandas",
+      "Texto original: Texto original",
+      "ingles: the",
+    ]);
   });
 
   it("o extrator le title/desc de SVG e aria-label, alem do texto visivel", () => {
@@ -280,29 +307,15 @@ describe("D-06: as 7 rotas do modo simples sem texto proibido nem ingles", () =>
     ]);
   });
 
-  // Violacoes conhecidas (findings TST-01..TST-04 do B12, 2026-12-01): estas rotas ainda mostram
-  // texto proibido no modo simples. O teste abaixo exige que a violacao exista; quando a
-  // correcao chegar ele falha, e a rota sai daqui e passa a ser cobrada pelo teste estrito.
-  const KNOWN_VIOLATIONS: Partial<Record<Route, string>> = {
-    "/glossario": "TST-03: P1, P2, P3 e 'Piso de relato'",
-  };
   for (const route of ALL_ROUTES) {
-    const known = KNOWN_VIOLATIONS[route];
     for (const search of ["", "tecnico=0"]) {
-      if (known) {
-        it(`${route}${search ? `?${search}` : ""}: violacao conhecida ainda presente (${known})`, () => {
-          const html = renderHtml(route, search);
-          const hits = scanForbidden(route, readableText(html), route !== "/glossario");
-          expect(hits.length, `${route} ficou limpa: tire-a de KNOWN_VIOLATIONS`).toBeGreaterThan(0);
-        });
-        continue;
-      }
       it(`${route}${search ? `?${search}` : ""}: sem lang="en", P1-3, freeze, piso, bandas, ingles`, () => {
         const html = renderHtml(route, search);
-        expect(html).not.toMatch(/\blang="en"/);
+        expect(html).not.toMatch(/lang="en"/);
         const text = readableText(html);
         expect(text.length).toBeGreaterThan(100);
-        const hits = scanForbidden(route, text, route !== "/glossario");
+        const glossary = route === "/glossario";
+        const hits = scanForbidden(route, text, !glossary, glossary ? GLOSSARY_ALLOWED : []);
         expect(fmtHits(hits), `texto proibido em ${route} (pagina, termo, trecho)`).toBe("");
       });
     }
