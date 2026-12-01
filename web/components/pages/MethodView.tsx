@@ -97,6 +97,7 @@ function TechOnlyWithState({ meta, children }: { meta: Meta; children: ReactNode
 
 // Modo simples (D-06, D-14): fichas de parametros, limites em ingles, detalhes tecnicos
 // (com o "Texto original") e notas que nomeiam os priors so aparecem no modo tecnico.
+// O modo tecnico e decidido no navegador e exige JavaScript (decisao do owner, 2026-12-01).
 export function TechOnly({ meta, children }: { meta: Meta; children: ReactNode }) {
   return (
     <Suspense fallback={meta.default_state.tech ? <>{children}</> : null}>

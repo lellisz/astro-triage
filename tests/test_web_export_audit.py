@@ -106,14 +106,22 @@ def test_charts_scope_names_the_diagonal_as_completeness() -> None:
 
 
 # ------------------------------------------------------------------ task 4 (protocol line)
-@pytest.mark.parametrize(("status", "expect_text"), [("Proposed", True), (None, True), ("Accepted", False)])
-def test_protocol_text_follows_the_adr_status(synthetic, monkeypatch, status, expect_text) -> None:
+_PROTOCOL_LINE = "Protocolo da comparação: {}; o resultado é provisório."
+
+
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [
+        ("Proposed", _PROTOCOL_LINE.format("proposto, ainda não aceito")),
+        (None, _PROTOCOL_LINE.format("situação não disponível")),
+        ("Rascunho", _PROTOCOL_LINE.format("situação não disponível")),
+        ("Accepted", None),
+    ],
+)
+def test_protocol_text_follows_the_adr_status(synthetic, monkeypatch, status, expected) -> None:
     monkeypatch.setattr(data_dl, "adr_status", lambda *a, **k: status)
     h = clean(pages.overview(synthetic, None))["headline"]
-    if expect_text:
-        assert h["protocol_text"] == web_text.headline_protocol_text(status)
-    else:
-        assert h["protocol_text"] is None
+    assert h["protocol_text"] == expected
 
 
 def test_protocol_text_present_when_dl_is_missing(tmp_path, monkeypatch) -> None:
@@ -121,7 +129,9 @@ def test_protocol_text_present_when_dl_is_missing(tmp_path, monkeypatch) -> None
     monkeypatch.setenv(paths.ENV_VAR, str(tmp_path))
     monkeypatch.setattr(data_dl, "adr_status", lambda *a, **k: "Proposed")
     h = clean(pages.overview(export._load(NAME), None))["headline"]
-    assert h["protocol_text"] == web_text.PROTOCOL_PROPOSED
+    assert h["protocol_text"] == (
+        "Protocolo da comparação: proposto, ainda não aceito; o resultado é provisório."
+    )
 
 
 def test_real_adr_0006_is_still_proposed_so_the_line_shows() -> None:

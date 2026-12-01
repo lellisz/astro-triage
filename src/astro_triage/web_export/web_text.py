@@ -30,9 +30,6 @@ TITLES: Final[Mapping[str, str]] = {
     KEY_WIN: "Vitória sobre o LightGBM",
     KEY_NA: "Comparação indisponível",
 }
-PROTOCOL_PROPOSED: Final = (
-    "Protocolo da comparação: proposto, ainda não aceito; o resultado é provisório."
-)
 _PROTOCOL_STATE: Final[Mapping[str, str]] = {
     "Accepted": "aceito",
     "Proposed": "proposto, ainda não aceito",

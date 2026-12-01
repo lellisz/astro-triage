@@ -31,8 +31,10 @@ function isHttps(url: string): boolean {
 const shown = (n: Num): string => (n.value === null ? text.notAvailable : n.text);
 
 // Fatos sem IC nem n proprio: a procedencia e o tipo do fato (contagem ou parametro).
+const SIMPLE_FACT_KEYS: ReadonlyArray<(typeof FACT_KEYS)[number]> = ["n_test", "n_pixels"];
+
 function factSub(key: (typeof FACT_KEYS)[number]): string {
-  return key === "n_test" || key === "n_pixels" ? text.factCount : text.factFixed;
+  return SIMPLE_FACT_KEYS.includes(key) ? text.factCount : text.factFixed;
 }
 
 export default function MethodPage() {
@@ -70,7 +72,7 @@ export default function MethodPage() {
               <Kpi label={text.facts[key]} text={shown(method.facts[key])} sub={factSub(key)} compact />
             );
             // Modo simples: so as contagens; os parametros fixos (prior, piso, bootstrap) sao tecnicos.
-            return factSub(key) === text.factCount ? (
+            return SIMPLE_FACT_KEYS.includes(key) ? (
               <Fragment key={key}>{kpi}</Fragment>
             ) : (
               <TechOnly key={key} meta={meta}>

@@ -10,10 +10,11 @@ import { OverviewTechnical } from "@/components/pages/OverviewTechnical";
 import { OverviewView } from "@/components/pages/OverviewView";
 import { SkyView } from "@/components/pages/SkyView";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { StateChip } from "@/components/shell/StateControls";
 import { MapLegend } from "@/components/sky/MapLegend";
 import { MollweideMap } from "@/components/sky/MollweideMap";
 import { RegionTooltip, regionDescription } from "@/components/sky/RegionTooltip";
-import { chartLabels, overviewLabels, skyLabels, skyMapLabels } from "@/content/labels";
+import { chartLabels, controls, overviewLabels, skyLabels, skyMapLabels } from "@/content/labels";
 import { ptInt, ptPct } from "@/lib/fmt";
 import type { Est, Meta, Overview, Sky } from "@/lib/schema";
 import { FIGS } from "./fixture-figures";
@@ -304,6 +305,16 @@ describe("A4 selo provisorio", () => {
       );
       expect(count(html, /role="status"/g), `chip=${chip}`).toBe(1);
     }
+  });
+
+  it("StateChip: sem aria-label orfao no simples; o rotulo mora no chip tecnico", () => {
+    const label = `aria-label="${escapeHtml(controls.currentState)}"`;
+    nav.search = "";
+    expect(renderToStaticMarkup(<StateChip meta={meta} />)).not.toContain("aria-label");
+    nav.search = "tecnico=1";
+    const tech = renderToStaticMarkup(<StateChip meta={meta} />);
+    expect(count(tech, new RegExp(label, "g"))).toBe(1);
+    expect(tech).toMatch(new RegExp(`<span class="[^"]*chip[^"]*" ${label}>`));
   });
 
   it("paginas renderizadas (visao geral e ceu), tecnico off e on: um role=status", async () => {
