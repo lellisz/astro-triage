@@ -468,25 +468,6 @@ def _plain(est: Mapping[str, Any]) -> dict[str, Any]:
     return {**est, "lo": None, "hi": None, "ci_text": ""}
 
 
-def quasar_summary_id(rule: str, prior: str) -> str:
-    return f"quasar-resumo-{rule}-{prior}".replace("_", "-").lower()
-
-
-def _quasar_summary(rule: str, prior: str) -> Callable[[Pages], Figure]:
-    def build(p: Pages) -> Figure:
-        rel = p["meta"]["release"]
-        row = next(r for r in p["overview"]["rows"] if (r["rule"], r["prior"]) == (rule, prior))
-        cv = Canvas(quasar_summary_id(rule, prior), "Quasares: quanto o modelo acerta", "", simple=True)
-        bars = [
-            _Bar("Dos que o modelo chamou de quasar, quantos eram", _plain(row["purity"])),
-            _Bar("Dos quasares reais, quantos encontrou", _plain(row["completeness"])),
-        ]
-        _hbars(cv, bars, 1.0, "Porcentagem (%)", simple=True)
-        return _done(cv, "", "; ".join(f"{b.name}: {b.est['text']}" for b in bars), rel)
-
-    return build
-
-
 def galaxy_errors(p: Pages) -> Figure:
     ga, meta, g = p["galaxies"], p["meta"], p["graficos"]
     rel = meta["release"]
@@ -764,8 +745,6 @@ def builders(p: Pages) -> list[Callable[[Pages], Figure]]:
     cmp_ok = p["compare"]["status"] == "ok"
     # Same rule as web/lib/figure-ids.ts: "cmd-taxa" exists only when graficos.cmd is not null.
     cmd_ok = p["graficos"]["cmd"] is not None
-    # Same rule as web/lib/figure-ids.ts: one simple quasar summary per item of meta.states.
-    summaries = [_quasar_summary(s["rule"], s["prior"]) for s in p["meta"]["states"]]
     # Same rule as web/lib/figure-ids.ts: one decision chart per class of compare.grid, in grid order.
     decisions = [_decision(cls) for cls in dict.fromkeys(gr["cls"] for gr in p["compare"]["grid"])] if cmp_ok else []
     # Same rule as web/lib/figure-ids.ts: "galaxia-redes" exists only when a network has a cell.
@@ -776,7 +755,7 @@ def builders(p: Pages) -> list[Callable[[Pages], Figure]]:
         _quasar("purity", "quasar-pureza", "Pureza de quasar por regra e prior", "Pureza de quasar (%)"),
         _quasar("completeness", "quasar-completude", "Completude de quasar por regra e prior",
                 "Completude de quasar (%)"),
-        *summaries, galaxy_errors, galaxy_errors_simple, *([galaxy_networks] if nets_ok else []), dsc_diffs,
+        galaxy_errors, galaxy_errors_simple, *([galaxy_networks] if nets_ok else []), dsc_diffs,
         *decisions, *_models(p),
         *([purity_range, purity_simple] if cmp_ok else []),
     ]

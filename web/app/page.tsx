@@ -17,11 +17,13 @@ export default function OverviewPage() {
         meta={meta}
         headline={overview.headline}
         whyPurity={overview.why_purity}
+        purities={overview.purities}
+        protocol={overview.protocol}
         rows={overview.rows}
         accuracyNote={overview.accuracy_note}
         technical={overview.technical}
         sky={sky}
-        figures={loadFigures(overviewFigureIds(overview.technical, meta.states))}
+        figures={loadFigures(overviewFigureIds(overview.technical))}
       />
     </>
   );

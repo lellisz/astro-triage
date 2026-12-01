@@ -89,9 +89,20 @@ export type WhyPurity = {
   text: string;
 };
 
+// Os tres cartoes de pureza do tecnico; um cartao sem valor no artefato nao e exportado.
+export type PurityCard = {
+  key: keyof PurityNames;
+  name: string;
+  condition: string;
+  value: Num | Est;
+  source: string;
+};
+
 export type Overview = Head & {
   headline: OverviewHeadline;
   why_purity: WhyPurity | null;
+  purities: { cards: PurityCard[]; why_text: string };
+  protocol: string;
   rows: OverviewRow[];
   accuracy_note: string;
   technical: {
@@ -268,6 +279,7 @@ type CompareOk = Head & {
   result_text: string;
   reasons_text: string;
   protocol_accepted: boolean | null;
+  protocol_state_text: string;
   freeze_exists: boolean;
   pairs: { net: string; verdict: "tie" | "win"; text: string }[];
   grid: {
@@ -317,6 +329,7 @@ type CompareUnavailable = Head & {
   result_text: null;
   reasons_text: null;
   protocol_accepted: null;
+  protocol_state_text: null;
   freeze_exists: boolean;
   pairs: null;
   grid: null;

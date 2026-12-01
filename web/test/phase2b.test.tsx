@@ -401,6 +401,7 @@ describe("A4 Comparacao: unavailable/error e 3 cartoes", () => {
     result_text: null,
     reasons_text: null,
     protocol_accepted: null,
+    protocol_state_text: null,
     pairs: null,
     grid: null,
     power_note: null,
@@ -1038,22 +1039,22 @@ describe("Tarefas 40b, 40c e validacao: Visao geral tecnica", () => {
     expect(widths[1][1]).toBeCloseTo(full / 2);
   });
 
-  it("validacao: com o objeto montado no teste o prior P2 aparece; com null o bloco some", () => {
+  it("validacao: vira o terceiro cartao de pureza, com condicao e procedencia; sem o cartao, some", () => {
     expect(tech.validation).toBeNull();
-    const t = clone(tech);
-    t.validation = {
-      purity: { text: "71,3%", value: 0.713 },
-      completeness: { text: "80,0%", value: 0.8 },
-      prior: "P2",
-    } as unknown as NonNullable<Overview["technical"]["validation"]>;
-    const text = textOf(renderToStaticMarkup(<OverviewTechnical figures={FIGS} technical={t} />));
-    expect(text).toContain(L_ov.validationTitle);
-    expect(text).toContain(`${L_ov.validationPrior}: P2`);
-    expect(text).toContain("71,3%");
-    expect(text).toContain("80,0%");
+    const card = {
+      key: "fixed_val",
+      name: "NOME-VAL-XYZ",
+      condition: "ponto fixo · 80% · P2",
+      value: { text: "71,3%", value: 0.713 },
+      source: "validação · sem IC",
+    } as Overview["purities"]["cards"][number];
+    const purities = { cards: [card], why_text: "POR-QUE-XYZ" };
+    const text = textOf(renderToStaticMarkup(<OverviewTechnical figures={FIGS} technical={tech} purities={purities} />));
+    for (const want of ["NOME-VAL-XYZ", "ponto fixo · 80% · P2", "71,3%", "validação · sem IC", "POR-QUE-XYZ"]) {
+      expect(text).toContain(want);
+    }
     const none = textOf(renderToStaticMarkup(<OverviewTechnical figures={FIGS} technical={tech} />));
-    expect(none).not.toContain(L_ov.validationTitle);
-    expect(none).not.toContain(`${L_ov.validationPrior}: P2`);
+    expect(none).not.toContain("NOME-VAL-XYZ");
   });
 });
 

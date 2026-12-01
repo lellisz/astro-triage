@@ -21,6 +21,8 @@ type Props = {
   meta: Meta;
   headline?: OverviewHeadline;
   whyPurity?: WhyPurity | null;
+  purities?: Overview["purities"];
+  protocol?: string;
   rows: Overview["rows"];
   accuracyNote: string;
   technical: Overview["technical"];
@@ -64,7 +66,7 @@ function Headline({ h, state }: { h: OverviewHeadline; state: UiState }) {
 }
 
 function Body({ props, state }: { props: Props; state: UiState }) {
-  const { meta, headline, whyPurity, rows, accuracyNote, technical, sky, figures } = props;
+  const { meta, headline, whyPurity, purities, protocol, rows, accuracyNote, technical, sky, figures } = props;
   const row = rows.find((r) => r.rule === state.rule && r.prior === state.prior);
   const partialRow = rows.find((r) => r.partial && r.partial_notice);
   // The static figures draw every row alike; name the chosen one with the same label as the SVG.
@@ -168,7 +170,9 @@ function Body({ props, state }: { props: Props; state: UiState }) {
         </div>
       </div>
 
-      {state.tech ? <OverviewTechnical technical={technical} figures={figures} /> : null}
+      {state.tech ? (
+        <OverviewTechnical technical={technical} figures={figures} purities={purities} protocol={protocol} />
+      ) : null}
     </div>
   );
 }

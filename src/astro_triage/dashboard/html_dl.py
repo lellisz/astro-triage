@@ -136,34 +136,32 @@ def error_html(message: str) -> str:
     return hs.lang_root(box("Dados da comparação ilegíveis", body))
 
 
-def reasons_text(status: str | None, freeze: bool, below: int, has_limits: bool) -> str:
-    """Reason sentence derived from the protocol record header and the artifacts read."""
+def reasons_text(status: str | None, below: int, has_limits: bool) -> str:
+    """Reason sentence derived from the protocol record header and the artifacts read.
+
+    The validation freeze is not a reason here: ``web_text.protocol_state_text`` words it.
+    """
     word = _STATUS_PT.get(status or "")
     if word is None:
         protocol = f"{PROTOCOL}: {NA}"
+    elif status == _ACCEPTED:
+        protocol = f"{PROTOCOL} {word}"
     else:
-        extra = [] if status == _ACCEPTED else ["aceitação aberta"]
-        extra.append("o freeze existe" if freeze else f"freeze {NA}")
-        protocol = f"{PROTOCOL} {word} ({'; '.join(extra)})"
+        protocol = f"{PROTOCOL} {word} (aceitação aberta)"
     reasons = [protocol]
     if below > 0:
         reasons.append("células do destaque abaixo do piso de relato")
     reasons.append(
-        "limitações do results_dl listadas abaixo"
+        "limitações da avaliação listadas abaixo"
         if has_limits
-        else f"limitações do results_dl: {NA}"
+        else f"limitações da avaliação: {NA}"
     )
     return "Razões: " + "; ".join(reasons) + "."
 
 
-def reasons_html(
-    status: str | None,
-    freeze: bool,
-    floor_cells: int,
-    limitations: bool,
-) -> str:
+def reasons_html(status: str | None, floor_cells: int, limitations: bool) -> str:
     """Reason line as HTML. The PROVISIONAL seal itself is printed once per tab by the shell."""
-    return _p(reasons_text(status, freeze, floor_cells, limitations), "at-cap")
+    return _p(reasons_text(status, floor_cells, limitations), "at-cap")
 
 
 def _cell_rows(cells: Sequence[PairCell]) -> list[list[str]]:

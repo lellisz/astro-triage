@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ConfidenceTable } from "@/components/charts/ConfidenceTable";
 import { MplFigure } from "@/components/charts/MplFigure";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
+import { Details } from "@/components/kit/Details";
+import { Kpi } from "@/components/kit/Kpi";
 import { chartsHref, overviewLabels as L } from "@/content/labels";
 import { gainFigureId } from "@/lib/figure-ids";
 import type { Figures } from "@/lib/figures";
@@ -37,15 +39,22 @@ function Facts({ items }: { items: [string, Num][] }) {
   );
 }
 
-export function OverviewTechnical({ technical, figures }: { technical: Overview["technical"]; figures: Figures }) {
-  const { data_box: box, validation, error_directions: directions, triage, dsc, models, confidence_hist: hist } = technical;
+type Props = {
+  technical: Overview["technical"];
+  figures: Figures;
+  purities?: Overview["purities"];
+  protocol?: string;
+};
+
+export function OverviewTechnical({ technical, figures, purities, protocol }: Props) {
+  const { data_box: box, error_directions: directions, triage, dsc, models, confidence_hist: hist } = technical;
   const boxItems: [string, Num][] = [
     [L.nPairs, box.n_pairs],
     [L.nTest, box.n_test],
     [L.nErrors, box.n_errors],
     [L.nPixels, box.n_pixels],
     [L.accuracyBox, box.accuracy],
-    [L.qsoHits, box.qso_hits],
+    [L.qsoHitsCount, box.qso_hits],
     [L.qsoTotal, box.qso_total],
   ];
   const mixItems: [string, Num][] = CLASS_ORDER.map((c) => [L.classNames[c], box.class_mix[c]]);
@@ -62,27 +71,34 @@ export function OverviewTechnical({ technical, figures }: { technical: Overview[
       <h2 id="ov-tech" className={styles.panelTitle}>{L.techTitle}</h2>
       <p className={styles.panelSub}>{L.techSub}</p>
       <div className={overviewStyles.tech}>
+        {purities && purities.cards.length > 0 ? (
+          <div className={overviewStyles.techBlock}>
+            <h3>{L.puritiesTitle}</h3>
+            <div className={overviewStyles.kpis}>
+              {purities.cards.map((c) => (
+                <Kpi key={c.key} label={c.name} text={c.value.text} sub={c.condition} note={c.source} />
+              ))}
+            </div>
+            <h3>{L.puritiesWhyTitle}</h3>
+            <p className={overviewStyles.note}>{purities.why_text}</p>
+          </div>
+        ) : null}
+
+        {protocol ? (
+          <div className={overviewStyles.techBlock}>
+            <h3>{L.protocolTitle}</h3>
+            <Details>
+              <p className={overviewStyles.note}>{protocol}</p>
+            </Details>
+          </div>
+        ) : null}
+
         <div className={overviewStyles.techBlock}>
           <h3>{L.dataBoxTitle}</h3>
           <Facts items={boxItems} />
           <h3>{L.classMixTitle}</h3>
           <Facts items={mixItems} />
         </div>
-
-        {validation ? (
-          <div className={overviewStyles.techBlock}>
-            <h3>{L.validationTitle}</h3>
-            <Facts
-              items={[
-                [L.validationPurity, validation.purity],
-                [L.validationCompleteness, validation.completeness],
-              ]}
-            />
-            <p className={overviewStyles.note}>
-              {L.validationPrior}: {validation.prior}
-            </p>
-          </div>
-        ) : null}
 
         <div className={overviewStyles.techBlock}>
           <h3>{L.errorsTitle}</h3>

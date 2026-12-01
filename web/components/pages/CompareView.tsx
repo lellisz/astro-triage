@@ -183,10 +183,7 @@ function Notes({ c }: { c: Ok }) {
       </ul>
       <h4 className={cmp.minorTitle}>{L.reasons}</h4>
       <p>{c.reasons_text}</p>
-      <ul className={cmp.list}>
-        <li>{protocolText(c)}</li>
-        <li>{c.freeze_exists ? L.freezeYes : L.freezeNo}</li>
-      </ul>
+      <p>{c.protocol_state_text}</p>
       {c.limitations && c.limitations.length > 0 ? (
         <Details summary={L.limitations}>
           <ul className={cmp.list}>

@@ -1,6 +1,6 @@
 """Independent tests of the simple-mode site figures (lay reader), from the acceptance criteria.
 
-Simple figures: every ``*-simples`` id and every ``quasar-resumo-*`` id. They must carry no
+Simple figures: every ``*-simples`` id (the ``quasar-resumo-*`` ids are gone, TST-01). They must carry no
 statistical jargon, no interval marks, no notes and no source/release line, and every number
 they show must come from the exported JSON. Checks run on the committed fixture ``fixture_v0``.
 """
@@ -36,7 +36,7 @@ from astro_triage.web_export.figures.canvas import TEXT2, Canvas
 
 
 def _is_simple(fid: str) -> bool:
-    return fid.endswith("-simples") or fid.startswith("quasar-resumo-")
+    return fid.endswith("-simples")
 
 
 @pytest.fixture(scope="module")
@@ -51,8 +51,9 @@ def svgs(gen) -> dict[str, str]:
 
 @pytest.fixture(scope="module")
 def simple(svgs) -> dict[str, str]:
+    assert not [k for k in svgs if k.startswith("quasar-resumo-")]
     out = {k: v for k, v in svgs.items() if _is_simple(k)}
-    assert len(out) == 7, sorted(out)  # 2 *-simples + galaxia + pureza + 4 quasar-resumo (one per state)
+    assert len(out) == 3, sorted(out)  # taxa-por-g, galaxia-erros and pureza-sistemas
     return out
 
 
@@ -79,17 +80,13 @@ JARGON_RE = [re.compile(p, re.IGNORECASE) for p in JARGON]
 
 def _null_estimates(fid: str, p: dict[str, dict]) -> int:
     """How many of the JSON values a simple figure shows are null (each may print as n/a)."""
-    g, o, ga, c = p["graficos"], p["overview"], p["galaxies"], p["compare"]
+    g, ga, c = p["graficos"], p["galaxies"], p["compare"]
     if fid == "taxa-por-g-simples":
         ests = [r["rate"] for s in g["error_by_g"]["series"] for r in s["rows"]]
     elif fid == "galaxia-erros-simples":
         ests = [r["rate"] for r in ga["error_rows"] if r["label"] not in (NEAREST, FARTHEST)]
     elif fid == "pureza-sistemas-simples":
         ests = [{"point": r["median"]} for r in c["purity"]]
-    elif fid.startswith("quasar-resumo-"):
-        row = next(r for r in o["rows"]
-                   if f"quasar-resumo-{r['rule']}-{r['prior']}".replace("_", "-").lower() == fid)
-        ests = [row["purity"], row["completeness"]]
     else:
         raise AssertionError(f"unknown simple figure {fid}")
     return sum(1 for e in ests if e.get("point") is None)
@@ -128,9 +125,9 @@ def test_1_technical_counterparts_do_carry_jargon(svgs):
     [
         ("taxa-por-g-simples", "</title>", " por redshift</title>"),
         ("galaxia-erros-simples", "</desc>", "; semente 3</desc>"),
-        ("quasar-resumo-as-shipped-p2", ">Porcentagem (%)<", ">Porcentagem, n = 15<"),
-        ("quasar-resumo-prior-matched-p1", ">Porcentagem (%)<", ">LightGBM<"),
-        ("quasar-resumo-prior-matched-p2", ">Porcentagem (%)<", ">n/a<"),
+        ("galaxia-erros-simples", ">Taxa de erro (%)<", ">Taxa de erro, n = 15<"),
+        ("galaxia-erros-simples", ">Taxa de erro (%)<", ">LightGBM<"),
+        ("galaxia-erros-simples", ">Taxa de erro (%)<", ">n/a<"),
         ("pureza-sistemas-simples", "</title>", " após calibração</title>"),
     ],
 )
@@ -144,17 +141,17 @@ def test_1_mutation_planted_term_is_flagged(simple, pages, fid, old, new):
 
 
 def test_1_na_is_allowed_when_the_json_value_is_null(tmp_path):
-    # boundary: a quasar row with a null purity prints n/a in the summary and that is not a violation
+    # boundary: a galaxy group with a null rate prints n/a in the simple figure and that is not a violation
     data = _copy_fixture(tmp_path)
 
-    def null_purity(doc: dict) -> None:
-        doc["rows"][1]["purity"] = {"point": None, "lo": None, "hi": None, "text": "n/a", "ci_text": "n/a"}
+    def null_rate(doc: dict) -> None:
+        doc["error_rows"][1]["rate"] = {"point": None, "lo": None, "hi": None, "text": "n/a", "ci_text": "n/a"}
 
-    _edit(data, "overview", null_purity)
+    _edit(data, "galaxies", null_rate)
     from astro_triage.web_export.figures import write_figures
 
     write_figures(data, tmp_path / "out", REL)
-    fid = "quasar-resumo-prior-matched-p1"
+    fid = "galaxia-erros-simples"
     svg = (tmp_path / "out" / REL / "figures" / f"{fid}.svg").read_text(encoding="utf-8")
     p = {n: json.loads((data / REL / f"{n}.json").read_text(encoding="utf-8")) for n in PAGES}
     assert any(t == "n/a" for _, t in _texts(svg))
@@ -202,7 +199,7 @@ def _annotation_violations(calls: list[tuple[str, str, str]]) -> list[str]:
 
 def test_2_simple_figures_draw_no_interval_and_no_note(ops):
     simple_ids = [f for f in ops if _is_simple(f)]
-    assert len(simple_ids) == 7, simple_ids
+    assert len(simple_ids) == 3, simple_ids  # TST-01: no quasar-resumo
     found = {f: v for f in simple_ids if (v := _annotation_violations(ops[f]))}
     assert not found, found
 
@@ -262,12 +259,7 @@ def test_3_every_number_in_a_simple_figure_comes_from_the_json(simple, allowed):
 
 
 def test_3_each_simple_figure_shows_some_json_value(simple, pages):
-    o, ga, c = pages["overview"], pages["galaxies"], pages["compare"]
-    for r in o["rows"]:
-        fid = f"quasar-resumo-{r['rule']}-{r['prior']}".replace("_", "-").lower()
-        texts = [t for _, t in _texts(simple[fid])]
-        # the summary of a state shows that state's values, not another row's
-        assert r["purity"]["text"] in texts and r["completeness"]["text"] in texts, fid
+    ga, c = pages["galaxies"], pages["compare"]
     gtexts = [t for _, t in _texts(simple["galaxia-erros-simples"])]
     assert ga["error_rows"][0]["rate"]["text"] in gtexts
     ptexts = [t for _, t in _texts(simple["pureza-sistemas-simples"])]

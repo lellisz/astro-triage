@@ -14,7 +14,6 @@ import {
   galaxiesFigureIds,
   graficosFigureIds,
   overviewFigureIds,
-  quasarSummaryFigureId,
 } from "@/lib/figure-ids";
 import type { Compare, Galaxies, Graficos, Meta, Overview } from "@/lib/schema";
 import { FIGS } from "./fixture-figures";
@@ -35,7 +34,7 @@ const galaxies = load<Galaxies>("galaxies");
 const graficos = load<Graficos>("graficos");
 const compare = load<Compare>("compare");
 
-const isSimple = (id: string) => id.endsWith("-simples") || id.startsWith("quasar-resumo-");
+const isSimple = (id: string) => id.endsWith("-simples");
 const ids = (html: string) => [...html.matchAll(/data-figure="([^"]+)"/g)].map((m) => m[1]);
 const at = (search: string, el: () => React.ReactElement) => {
   nav.search = search;
@@ -61,7 +60,7 @@ const pages = {
   comparacao: () => <CompareView meta={meta} compare={compare} figures={FIGS} />,
 };
 const pageIds = {
-  overview: overviewFigureIds(overview.technical, meta.states),
+  overview: overviewFigureIds(overview.technical),
   graficos: graficosFigureIds(graficos),
   galaxias: galaxiesFigureIds(galaxies),
   comparacao: compareFigureIds(compare),
@@ -103,15 +102,9 @@ describe("criterio 5: roteamento modo simples x tecnico=1", () => {
     expect(at("regra=prior_matched&prior=P3", pages.overview)).toEqual(SIMPLE.overview);
     expect(at("regra=prior_matched&prior=P1&tecnico=0", pages.overview)).toEqual(SIMPLE.overview);
     for (const s of meta.states) {
-      nav.search = `regra=${s.rule}&prior=${s.prior}`;
-      const html = renderToStaticMarkup(pages.overview());
-      nav.search = "";
-      for (const t of meta.states) {
-        const fid = quasarSummaryFigureId(t.rule, t.prior);
-        expect(FIGS[fid], fid).toBeDefined();
-        expect(html, `${s.rule}/${s.prior} -> ${fid}`).not.toContain(FIGS[fid].svg.slice(0, 200));
-      }
+      expect(at(`regra=${s.rule}&prior=${s.prior}`, pages.overview), `${s.rule}/${s.prior}`).toEqual(SIMPLE.overview);
     }
+    expect(Object.keys(FIGS).filter((id) => id.startsWith("quasar-resumo-"))).toEqual([]);
   });
 
   it("estado invalido na URL cai no padrao; tecnico=1 com estado nao mostra resumo", () => {
@@ -137,12 +130,9 @@ describe("criterio 6: paridade figure-ids.ts x figures.json (builders) na fixtur
     expect([...all].sort()).toEqual([...generated].sort());
   });
 
-  it("um quasar-resumo por item de meta.states, com o mesmo nome do Python", () => {
-    expect(pageIds.overview.filter((id) => id.startsWith("quasar-resumo-"))).toEqual([
-      "quasar-resumo-as-shipped-p2",
-      "quasar-resumo-prior-matched-p1",
-      "quasar-resumo-prior-matched-p2",
-      "quasar-resumo-prior-matched-p3",
-    ]);
+  // TST-01: as figuras quasar-resumo nunca apareciam; nao sao mais geradas nem carregadas.
+  it("nenhum quasar-resumo nos ids das paginas nem no figures.json gerado", () => {
+    expect(all.filter((id) => id.startsWith("quasar-resumo-"))).toEqual([]);
+    expect(Object.keys(manifest.figures).filter((id) => id.startsWith("quasar-resumo-"))).toEqual([]);
   });
 });

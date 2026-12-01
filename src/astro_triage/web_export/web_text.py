@@ -11,6 +11,7 @@ from typing import Final
 
 import pandas as pd
 
+from astro_triage.dashboard import compare_text as CT
 from astro_triage.dashboard import constants as C
 from astro_triage.dashboard import fmt
 from astro_triage.dashboard.data_dl import ClassVerdict, PairVerdict
@@ -36,6 +37,9 @@ SUMMARY_PT: Final = (
     "Classificador de estrela, galáxia e quasar no Gaia DR3, com rótulos "
     "espectroscópicos do SDSS."
 )
+# Provenance of the purity cards; the validation purity has no interval in the artifact (D-10).
+TEST_SOURCE: Final = "teste"
+FIXED_VAL_SOURCE: Final = "validação · sem IC"
 # Words of the class verdict inside the Overview paragraph (owner decision D-12: "melhor").
 CELL_PHRASE: Final[Mapping[str, str]] = {
     ClassVerdict.WIN: "melhor que o LightGBM",
@@ -319,8 +323,48 @@ def why_purity_text(
         "na conta. "
         f"No ponto usado na comparação com as redes, em que o LightGBM encontra {level} "
         f"dos quasares, a pureza dele é {purity} (mediana de {seeds} sementes). "
-        "Essa é outra medida, com outro ponto de corte: não é o número de "
-        f"“{C.SKY_PURITY_NAME}”."
+        "Essa é outra medida, com outro ponto de corte: não é a "
+        f"“{C.SKY_PURITY_NAME}” da regra entregue nem a pureza de uma regra ajustada."
+    )
+
+
+def protocol_state_text(accepted: bool | None, freeze: bool) -> str:
+    """State of the comparison protocol and of the validation freeze (D-11).
+
+    ``accepted`` is None when the protocol record is unreadable. The artifact only says whether
+    the freeze exists, not when it was made (B-03), so no order in time is stated.
+    """
+    if accepted is None:
+        protocol = "Protocolo da comparação: situação não disponível."
+    elif accepted:
+        protocol = "Protocolo da comparação: aceito."
+    else:
+        protocol = "Protocolo da comparação: proposto, ainda não aceito."
+    validation = "Validação: congelada." if freeze else "Validação: não consta como congelada."
+    return f"{protocol} {validation}"
+
+
+def sky_purity_source(ci_text: str) -> str:
+    """Provenance line of the sky purity card: the test set and the exported interval."""
+    return f"{TEST_SOURCE} · {ci_text}"
+
+
+def fixed_test_source(seeds: str, range_text: str) -> str:
+    """Provenance line of the fixed-point purity on the test: the seeds and their min-max."""
+    return (
+        f"{TEST_SOURCE} · mediana de {seeds} sementes · mín. a máx.: {range_text} "
+        f"({CT.NOT_CI_LABEL})"
+    )
+
+
+def three_purities_text(names: Mapping[str, str], prior: str) -> str:
+    """Why the three purity cards differ; no number but the ones inside the names."""
+    return (
+        "As três purezas medem coisas diferentes e não precisam coincidir. "
+        f"“{names['sky']}” é a da regra entregue no conjunto de teste, com o prior {prior} "
+        f"do céu. “{names['fixed_test']}” usa um corte fixo, o mesmo em que as redes neurais "
+        "foram comparadas ao LightGBM, e vale a mediana das sementes. "
+        f"“{names['fixed_val']}” usa esse mesmo corte no conjunto de validação, não no de teste."
     )
 
 

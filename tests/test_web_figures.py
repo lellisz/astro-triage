@@ -43,12 +43,8 @@ EXPECTED_IDS = {
     "ganho-lgbm-full",
     "ganho-lgbm-noind",
     "pureza-sistemas",
-    # simple mode (lay reader): one quasar summary per meta.states item
+    # simple mode (lay reader); the quasar-resumo-* summaries were never shown and are gone (TST-01)
     "taxa-por-g-simples",
-    "quasar-resumo-as-shipped-p2",
-    "quasar-resumo-prior-matched-p1",
-    "quasar-resumo-prior-matched-p2",
-    "quasar-resumo-prior-matched-p3",
     "galaxia-erros-simples",
     "pureza-sistemas-simples",
 }
@@ -132,8 +128,9 @@ def test_malformed_chart_json_leaves_no_half_set(tmp_path):
 
 
 # ---------------------------------------------------------------- 1. ids
-def test_1_generates_exactly_the_22_ids_plus_manifest(gen):
+def test_1_generates_exactly_the_18_ids_plus_manifest(gen):
     names = {p.name for p in gen.iterdir()}
+    assert not [n for n in names if n.startswith("quasar-resumo-")]
     assert names == {f"{i}.svg" for i in EXPECTED_IDS} | {"figures.json"}
     manifest = json.loads((gen / "figures.json").read_text(encoding="utf-8"))
     assert set(manifest["figures"]) == EXPECTED_IDS
@@ -367,8 +364,6 @@ def _source_values(p: dict[str, dict]) -> dict[str, list[str]]:
         "ganho-lgbm-noind": [i["gain"]["text"] for i in models["lgbm-noind"]["importance"]],
         "pureza-sistemas": [_pt(r["median"] * 100, 2) + "%" for r in c["purity"]],
         "taxa-por-g-simples": rates([r for s in g["error_by_g"]["series"] for r in s["rows"]]),
-        **{f"quasar-resumo-{r['rule']}-{r['prior']}".replace("_", "-").lower():
-           [r["purity"]["text"], r["completeness"]["text"]] for r in o["rows"]},
         "galaxia-erros-simples": [r["rate"]["text"] for r in ga["error_rows"] if _rep(r["rate"])],
         "pureza-sistemas-simples": [_pt(r["median"] * 100, 2) + "%" for r in c["purity"]],
     }

@@ -1,11 +1,9 @@
 // Ids das figuras de cada pagina, derivados do JSON da pagina com a mesma regra do export
 // (astro_triage.web_export.figures.charts.builders). Sem disco: serve a pagina e a view.
-import type { Compare, Galaxies, Graficos, Meta, Overview } from "./schema";
+import type { Compare, Galaxies, Graficos, Overview } from "./schema";
 
 export const zFigureId = (cls: string): string => `taxa-por-z-${cls.toLowerCase()}`;
 export const gainFigureId = (model: string): string => `ganho-${model.replace(/_/g, "-")}`;
-export const quasarSummaryFigureId = (rule: string, prior: string): string =>
-  `quasar-resumo-${rule}-${prior}`.replace(/_/g, "-").toLowerCase();
 
 export function graficosFigureIds(g: Graficos): string[] {
   return [
@@ -17,11 +15,10 @@ export function graficosFigureIds(g: Graficos): string[] {
   ];
 }
 
-export function overviewFigureIds(technical: Overview["technical"], states: Meta["states"]): string[] {
+export function overviewFigureIds(technical: Overview["technical"]): string[] {
   return [
     "quasar-pureza",
     "quasar-completude",
-    ...states.map((s) => quasarSummaryFigureId(s.rule, s.prior)),
     "dsc-diferencas",
     ...technical.models.map((m) => gainFigureId(m.model)),
   ];

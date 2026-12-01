@@ -36,8 +36,8 @@ describe("criterio 8: MplFigure renderiza a partir de figures.json da fixture", 
     vi.stubEnv("ASTRO_WEB_DATA", FIX_ROOT);
   });
 
-  it("a fixture tem as 22 figuras (15 tecnicas, uma de decisao por classe, e 7 simples; sem a matriz, D-08)", () => {
-    expect(Object.keys(manifest.figures)).toHaveLength(22);
+  it("a fixture tem as 18 figuras (15 tecnicas, uma de decisao por classe, e 3 simples; sem a matriz, D-08, e sem quasar-resumo, TST-01)", () => {
+    expect(Object.keys(manifest.figures)).toHaveLength(18);
   });
 
   it.each(Object.keys(manifest.figures))("%s: figure, aria-label e SVG, sem legenda repetida", (id) => {

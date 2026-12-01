@@ -70,6 +70,7 @@ COMPARE_BLOCKS: Final = (
     "result_text",
     "reasons_text",
     "protocol_accepted",
+    "protocol_state_text",
     "freeze_exists",
     "pairs",
     "grid",
@@ -480,6 +481,65 @@ def _why_purity(model: CM.CompareModel | None, rows: list[dict]) -> dict | None:
     return {**parts, "text": text}
 
 
+def _accepted(status: str | None) -> bool | None:
+    """Whether the protocol record says Accepted; None when the record is unreadable."""
+    return None if status is None else status == ACCEPTED_STATUS
+
+
+def _card(key: str, name: str, condition: str, value: dict, source: str) -> dict:
+    return {"key": key, "name": name, "condition": condition, "value": value, "source": source}
+
+
+def _purity_cards(
+    model: CM.CompareModel | None, rows: list[dict], validation: dict | None
+) -> list[dict]:
+    """The three named QSO purities of the technical overview (D-10, D-19), each with its
+    condition and provenance; a purity the artifacts do not have is left out, never zeroed.
+    """
+    names = C.purity_names(VR.RULE_COMPLETENESS)
+    shipped = _shipped_row(rows)
+    cards = []
+    if shipped["purity"]["text"] != NA_WORD:
+        cards.append(
+            _card(
+                "sky",
+                names["sky"],
+                C.condition_tech(ui_state.Rule.SHIPPED.value, shipped["prior"]),
+                shipped["purity"],
+                web_text.sky_purity_source(shipped["purity"]["ci_text"]),
+            )
+        )
+    ref = [] if model is None else [
+        (low, median, high)
+        for system, low, median, high in model.purity
+        if system == CM.REFERENCE_SYSTEM
+    ]
+    if ref:
+        low, median, high = ref[0]
+        cards.append(
+            _card(
+                "fixed_test",
+                names["fixed_test"],
+                C.fixed_condition(float(model.level), model.prior),
+                num(median, kind="pct", digits=2),
+                web_text.fixed_test_source(
+                    fmt.pt(dl_compare.N_SEEDS, "count"), fmt.pt_range(low, high, "pct", 2)
+                ),
+            )
+        )
+    if validation is not None and validation["purity"]["text"] != NA_WORD:
+        cards.append(
+            _card(
+                "fixed_val",
+                names["fixed_val"],
+                C.fixed_condition(validation["completeness"]["value"], validation["prior"]),
+                validation["purity"],
+                web_text.FIXED_VAL_SOURCE,
+            )
+        )
+    return cards
+
+
 def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
     """overview.json: the four QSO rows and the technical blocks.
 
@@ -489,6 +549,7 @@ def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
     del pixels
     rows = _rows(rel)
     model, lead = _compare_model(rel)
+    technical = _technical(rel)
     return {
         **head(rel.name, "overview"),
         "headline": {
@@ -499,7 +560,16 @@ def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
         "why_purity": _why_purity(model, rows),
         "rows": rows,
         "accuracy_note": overview_text.ACCURACY_NOTE,
-        "technical": _technical(rel),
+        "technical": technical,
+        "purities": {
+            "cards": _purity_cards(model, rows, technical["validation"]),
+            "why_text": web_text.three_purities_text(
+                C.purity_names(VR.RULE_COMPLETENESS), ui_state.SHIPPED_PRIOR
+            ),
+        },
+        "protocol": web_text.protocol_state_text(
+            _accepted(data_dl.adr_status()), data_dl.freeze_exists(rel)
+        ),
     }
 
 
@@ -946,8 +1016,9 @@ def _compare_blocks(rel: D.Release, results: dict) -> dict:
         "result_text": CT.result_line(
             list(dict.fromkeys(HD.class_label(g.cls) for g in model.grid)), list(model.pairs)
         ),
-        "reasons_text": HD.reasons_text(status, freeze, below, limitations is not None),
-        "protocol_accepted": None if status is None else status == ACCEPTED_STATUS,
+        "reasons_text": HD.reasons_text(status, below, limitations is not None),
+        "protocol_accepted": _accepted(status),
+        "protocol_state_text": web_text.protocol_state_text(_accepted(status), freeze),
         "freeze_exists": freeze,
         "pairs": _pairs(model),
         "grid": _grid(model),

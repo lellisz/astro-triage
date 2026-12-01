@@ -70,26 +70,6 @@
    "caption": "Pureza de quasar por regra e prior. LightGBM completo · conjunto de teste · por regra e prior. fixture_v0.",
    "title": "Pureza de quasar por regra e prior"
   },
-  "quasar-resumo-as-shipped-p2": {
-   "aria_label": "Quasares: quanto o modelo acerta: Dos que o modelo chamou de quasar, quantos eram: 31,0%; Dos quasares reais, quantos encontrou: 90,0%",
-   "caption": "Quasares: quanto o modelo acerta. fixture_v0.",
-   "title": "Quasares: quanto o modelo acerta"
-  },
-  "quasar-resumo-prior-matched-p1": {
-   "aria_label": "Quasares: quanto o modelo acerta: Dos que o modelo chamou de quasar, quantos eram: 40,0%; Dos quasares reais, quantos encontrou: 80,0%",
-   "caption": "Quasares: quanto o modelo acerta. fixture_v0.",
-   "title": "Quasares: quanto o modelo acerta"
-  },
-  "quasar-resumo-prior-matched-p2": {
-   "aria_label": "Quasares: quanto o modelo acerta: Dos que o modelo chamou de quasar, quantos eram: 50,0%; Dos quasares reais, quantos encontrou: 80,0%",
-   "caption": "Quasares: quanto o modelo acerta. fixture_v0.",
-   "title": "Quasares: quanto o modelo acerta"
-  },
-  "quasar-resumo-prior-matched-p3": {
-   "aria_label": "Quasares: quanto o modelo acerta: Dos que o modelo chamou de quasar, quantos eram: 60,0%; Dos quasares reais, quantos encontrou: 80,0%",
-   "caption": "Quasares: quanto o modelo acerta. fixture_v0.",
-   "title": "Quasares: quanto o modelo acerta"
-  },
   "taxa-por-g": {
    "aria_label": "Taxa de erro por faixa de magnitude G: Estrela: ≥ 22 61,5% (35,5% a 82,3%); Galáxia: ≥ 22 76,9% (49,7% a 91,8%); Quasar: ≥ 22 69,2% (42,4% a 87,3%)",
    "caption": "Taxa de erro por faixa de magnitude G. LightGBM completo · conjunto de teste · por classe. fixture_v0.",
