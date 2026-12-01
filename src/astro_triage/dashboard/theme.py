@@ -13,7 +13,7 @@ HAIRLINE = "#262d3d"
 GRID = "#181d2a"
 # Design value #4b546a gives only 2.57:1 on BG; this is the nearest tone that reaches 3:1.
 DASH = "#566077"
-ACCENT = "#6db3ff"  # blue: the single highlight (focus, errors, selected values)
+ACCENT = "#8fb8e8"  # blue: the single highlight (focus, errors, selected values)
 RAMP_LOW = "#59647c"  # low end of every sequential scale; the high end is ACCENT
 # Information is never carried by colour alone: shapes and direct labels stay.
 # Contrast (contrast_ratio) is asserted in tests/test_dashboard_phase2_theme.py:
