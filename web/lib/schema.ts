@@ -101,7 +101,7 @@ export type PurityCard = {
 export type Overview = Head & {
   headline: OverviewHeadline;
   why_purity: WhyPurity | null;
-  purities: { cards: PurityCard[]; why_text: string };
+  purities: { cards: PurityCard[]; title: string; why_title: string | null; why_text: string | null };
   protocol: string;
   rows: OverviewRow[];
   accuracy_note: string;

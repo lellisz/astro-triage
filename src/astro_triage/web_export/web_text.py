@@ -357,15 +357,35 @@ def fixed_test_source(seeds: str, range_text: str) -> str:
     )
 
 
-def three_purities_text(names: Mapping[str, str], prior: str) -> str:
-    """Why the three purity cards differ; no number but the ones inside the names."""
-    return (
-        "As três purezas medem coisas diferentes e não precisam coincidir. "
-        f"“{names['sky']}” é a da regra entregue no conjunto de teste, com o prior {prior} "
-        f"do céu. “{names['fixed_test']}” usa um corte fixo, o mesmo em que as redes neurais "
-        "foram comparadas ao LightGBM, e vale a mediana das sementes. "
-        f"“{names['fixed_val']}” usa esse mesmo corte no conjunto de validação, não no de teste."
-    )
+_FIXED_CUT = "um corte fixo, o mesmo em que as redes neurais foram comparadas ao LightGBM"
+# Indexed by card count: (title word, text word, "why" word); one card compares nothing.
+_COUNT_WORDS = (None, None, ("Duas", "duas", "dois"), ("Três", "três", "três"))
+
+
+def purities_text(names: Mapping[str, str], prior: str, keys: list[str]) -> dict:
+    """Title and "why" of the purity cards, naming only the cards in ``keys`` (in order);
+    no number but the ones inside the names. One card (or none): no "why" panel."""
+    words = _COUNT_WORDS[len(keys)] if len(keys) < len(_COUNT_WORDS) else None
+    if words is None:
+        return {"title": "Pureza de quasar", "why_title": None, "why_text": None}
+    title_word, word, why_word = words
+    said = {
+        "sky": f"“{names['sky']}” é a da regra entregue no conjunto de teste, com o prior "
+        f"{prior} do céu.",
+        "fixed_test": f"“{names['fixed_test']}” usa {_FIXED_CUT}, e vale a mediana das "
+        "sementes.",
+        "fixed_val": f"“{names['fixed_val']}” usa "
+        + ("esse mesmo corte" if "fixed_test" in keys else f"{_FIXED_CUT},")
+        + " no conjunto de validação, não no de teste.",
+    }
+    return {
+        "title": f"{title_word} purezas de quasar",
+        "why_title": f"Por que {why_word} números",
+        "why_text": " ".join(
+            [f"As {word} purezas medem coisas diferentes e não precisam coincidir."]
+            + [said[k] for k in keys]
+        ),
+    }
 
 
 def contrast_text(

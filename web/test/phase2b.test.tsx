@@ -1048,9 +1048,9 @@ describe("Tarefas 40b, 40c e validacao: Visao geral tecnica", () => {
       value: { text: "71,3%", value: 0.713 },
       source: "validação · sem IC",
     } as Overview["purities"]["cards"][number];
-    const purities = { cards: [card], why_text: "POR-QUE-XYZ" };
+    const purities = { cards: [card], title: "TITULO-XYZ", why_title: "POR-QUE-TITULO-XYZ", why_text: "POR-QUE-XYZ" };
     const text = textOf(renderToStaticMarkup(<OverviewTechnical figures={FIGS} technical={tech} purities={purities} />));
-    for (const want of ["NOME-VAL-XYZ", "ponto fixo · 80% · P2", "71,3%", "validação · sem IC", "POR-QUE-XYZ"]) {
+    for (const want of ["TITULO-XYZ", "NOME-VAL-XYZ", "ponto fixo · 80% · P2", "71,3%", "validação · sem IC", "POR-QUE-TITULO-XYZ", "POR-QUE-XYZ"]) {
       expect(text).toContain(want);
     }
     const none = textOf(renderToStaticMarkup(<OverviewTechnical figures={FIGS} technical={tech} />));

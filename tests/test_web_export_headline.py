@@ -13,7 +13,8 @@ from test_web_export_parity import NAME, build_release
 
 from astro_triage.dashboard import compare_model as CM
 from astro_triage.dashboard import compare_text as CT
-from astro_triage.dashboard import paths
+from astro_triage.dashboard import constants, paths
+from astro_triage.dashboard import verdict_rule as VR
 from astro_triage.dashboard.data_dl import PairVerdict
 from astro_triage.web_export import __main__ as export
 from astro_triage.web_export import pages, web_text
@@ -201,3 +202,38 @@ def test_contrast_connective_follows_the_values() -> None:
     assert "só" not in high and "mas" not in high
     assert pages._below(0.016, 0.964) and not pages._below(0.98, 0.964)
     assert not pages._below(None, 0.5) and not pages._below(0.5, None)
+
+
+THREE_PURITIES_TEXT = (
+    "As três purezas medem coisas diferentes e não precisam coincidir. "
+    "“{sky}” é a da regra entregue no conjunto de teste, com o prior {prior} do céu. "
+    "“{fixed_test}” usa um corte fixo, o mesmo em que as redes neurais foram comparadas ao "
+    "LightGBM, e vale a mediana das sementes. "
+    "“{fixed_val}” usa esse mesmo corte no conjunto de validação, não no de teste."
+)
+
+
+def test_purities_text_names_only_the_cards_shown(synthetic) -> None:
+    """REV-01: without the validation card the overview neither says "três" nor explains it."""
+    p = clean(pages.overview(synthetic, None))["purities"]
+    names = constants.purity_names(VR.RULE_COMPLETENESS)
+    keys = [c["key"] for c in p["cards"]]
+    assert keys == ["sky", "fixed_test"]
+    assert "três" not in (p["title"] + p["why_title"] + p["why_text"]).lower()
+    assert p["title"] == "Duas purezas de quasar" and p["why_title"] == "Por que dois números"
+    assert names["fixed_val"] not in p["why_text"] and "validação" not in p["why_text"]
+    for k in keys:
+        assert f"“{names[k]}”" in p["why_text"]
+
+
+def test_purities_text_with_three_cards_is_unchanged_and_one_card_has_no_why() -> None:
+    names = constants.purity_names(VR.RULE_COMPLETENESS)
+    three = web_text.purities_text(names, "P2", ["sky", "fixed_test", "fixed_val"])
+    assert three == {
+        "title": "Três purezas de quasar",
+        "why_title": "Por que três números",
+        "why_text": THREE_PURITIES_TEXT.format(prior="P2", **names),
+    }
+    one = web_text.purities_text(names, "P2", ["sky"])
+    assert one["why_title"] is None and one["why_text"] is None
+    assert "três" not in one["title"].lower()

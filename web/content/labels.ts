@@ -131,8 +131,6 @@ export const overviewLabels = {
   classNames: { STAR: "Estrela", GALAXY: "Galáxia", QSO: "Quasar" },
   dataBoxTitle: "Dados do teste",
   classMixTitle: "Composição por classe",
-  puritiesTitle: "Três purezas de quasar",
-  puritiesWhyTitle: "Por que três números",
   protocolTitle: "Estado do protocolo",
   errorsTitle: "Direções do erro",
   errorsCaption: "Erros por classe verdadeira e classe prevista",

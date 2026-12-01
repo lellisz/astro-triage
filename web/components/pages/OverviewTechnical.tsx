@@ -73,14 +73,18 @@ export function OverviewTechnical({ technical, figures, purities, protocol }: Pr
       <div className={overviewStyles.tech}>
         {purities && purities.cards.length > 0 ? (
           <div className={overviewStyles.techBlock}>
-            <h3>{L.puritiesTitle}</h3>
+            <h3>{purities.title}</h3>
             <div className={overviewStyles.kpis}>
               {purities.cards.map((c) => (
                 <Kpi key={c.key} label={c.name} text={c.value.text} sub={c.condition} note={c.source} />
               ))}
             </div>
-            <h3>{L.puritiesWhyTitle}</h3>
-            <p className={overviewStyles.note}>{purities.why_text}</p>
+            {purities.why_text ? (
+              <>
+                <h3>{purities.why_title}</h3>
+                <p className={overviewStyles.note}>{purities.why_text}</p>
+              </>
+            ) : null}
           </div>
         ) : null}
 

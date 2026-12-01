@@ -550,6 +550,7 @@ def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
     rows = _rows(rel)
     model, lead = _compare_model(rel)
     technical = _technical(rel)
+    cards = _purity_cards(model, rows, technical["validation"])
     return {
         **head(rel.name, "overview"),
         "headline": {
@@ -562,9 +563,11 @@ def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
         "accuracy_note": overview_text.ACCURACY_NOTE,
         "technical": technical,
         "purities": {
-            "cards": _purity_cards(model, rows, technical["validation"]),
-            "why_text": web_text.three_purities_text(
-                C.purity_names(VR.RULE_COMPLETENESS), ui_state.SHIPPED_PRIOR
+            "cards": cards,
+            **web_text.purities_text(
+                C.purity_names(VR.RULE_COMPLETENESS),
+                ui_state.SHIPPED_PRIOR,
+                [c["key"] for c in cards],
             ),
         },
         "protocol": web_text.protocol_state_text(
