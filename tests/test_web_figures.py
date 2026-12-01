@@ -783,9 +783,9 @@ def test_b8_one_decision_chart_per_class_with_only_its_cells(gen, svgs, pages):
         fid = DECISION + cls.lower()
         assert manifest[fid]["title"].endswith(label), manifest[fid]["title"]
         desc = _desc(svgs[fid])
-        assert desc.count(f" − LightGBM, {label}: ") == sum(gr["cls"] == cls for gr in grid), desc
-        for other in set(labels.values()) - {label}:
-            assert f" − LightGBM, {other}: " not in desc, (fid, desc)
+        assert desc.count(" − LightGBM: ") == sum(gr["cls"] == cls for gr in grid), desc
+        for any_label in labels.values():  # the title names the class; the items do not repeat it
+            assert f" − LightGBM, {any_label}: " not in desc, (fid, desc)
 
 
 def test_b8_delta_is_a_margin_in_pp_without_sign(svgs, pages):

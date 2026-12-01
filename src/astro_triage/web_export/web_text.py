@@ -33,6 +33,10 @@ TITLES: Final[Mapping[str, str]] = {
 PROTOCOL_PROPOSED: Final = (
     "Protocolo da comparação: proposto, ainda não aceito; o resultado é provisório."
 )
+_PROTOCOL_STATE: Final[Mapping[str, str]] = {
+    "Accepted": "aceito",
+    "Proposed": "proposto, ainda não aceito",
+}
 SUMMARY_PT: Final = (
     "Classificador de estrela, galáxia e quasar no Gaia DR3, com rótulos "
     "espectroscópicos do SDSS."
@@ -328,18 +332,15 @@ def why_purity_text(
     )
 
 
-def protocol_state_text(accepted: bool | None, freeze: bool) -> str:
+def protocol_state_text(status: str | None, freeze: bool) -> str:
     """State of the comparison protocol and of the validation freeze (D-11).
 
-    ``accepted`` is None when the protocol record is unreadable. The artifact only says whether
+    ``status`` is the status word of the protocol record, None when it is unreadable; a word
+    other than Proposed or Accepted is not worded as either. The artifact only says whether
     the freeze exists, not when it was made (B-03), so no order in time is stated.
     """
-    if accepted is None:
-        protocol = "Protocolo da comparação: situação não disponível."
-    elif accepted:
-        protocol = "Protocolo da comparação: aceito."
-    else:
-        protocol = "Protocolo da comparação: proposto, ainda não aceito."
+    state = _PROTOCOL_STATE.get(status or "", "situação não disponível")
+    protocol = f"Protocolo da comparação: {state}."
     validation = "Validação: congelada." if freeze else "Validação: não consta como congelada."
     return f"{protocol} {validation}"
 

@@ -571,7 +571,7 @@ def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
             ),
         },
         "protocol": web_text.protocol_state_text(
-            _accepted(data_dl.adr_status()), data_dl.freeze_exists(rel)
+            data_dl.adr_status(), data_dl.freeze_exists(rel)
         ),
     }
 
@@ -1019,9 +1019,9 @@ def _compare_blocks(rel: D.Release, results: dict) -> dict:
         "result_text": CT.result_line(
             list(dict.fromkeys(HD.class_label(g.cls) for g in model.grid)), list(model.pairs)
         ),
-        "reasons_text": HD.reasons_text(status, below, limitations is not None),
+        "reasons_text": HD.reasons_text(below, limitations is not None),
         "protocol_accepted": _accepted(status),
-        "protocol_state_text": web_text.protocol_state_text(_accepted(status), freeze),
+        "protocol_state_text": web_text.protocol_state_text(status, freeze),
         "freeze_exists": freeze,
         "pairs": _pairs(model),
         "grid": _grid(model),

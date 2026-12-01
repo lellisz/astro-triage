@@ -23,6 +23,16 @@
   outline-offset: var(--focus-offset);
 }
 
+.strip {
+  max-width: 72ch;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));

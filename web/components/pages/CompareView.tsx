@@ -21,11 +21,10 @@ type Ok = Extract<Compare, { status: "ok" }>;
 type Unavailable = Exclude<Compare, { status: "ok" }>;
 
 const verdictColumns: readonly DataColumn[] = [
+  { key: "cls", label: L.colClass },
   { key: "net", label: L.colNet },
   { key: "word", label: L.colVerdict },
   { key: "diff", label: L.colDiff, numeric: true },
-  { key: "ci", label: L.colCi },
-  { key: "power", label: L.colPower },
 ];
 
 const descriptiveColumns: readonly DataColumn[] = [
@@ -81,7 +80,6 @@ function gridClasses(c: Ok): { cls: string; label: string }[] {
 }
 
 function Verdicts({ c }: { c: Ok }) {
-  const classes = gridClasses(c);
   return (
     <>
       <h3 className={cmp.subTitle}>{L.pairs}</h3>
@@ -93,23 +91,16 @@ function Verdicts({ c }: { c: Ok }) {
           </li>
         ))}
       </ul>
-      <h3 className={cmp.subTitle}>{L.byClass}</h3>
-      {classes.map((k) => (
-        <DataTable
-          key={k.cls}
-          caption={k.label}
-          columns={verdictColumns}
-          rows={c.grid
-            .filter((g) => g.cls === k.cls)
-            .map((g) => ({
-              net: g.net,
-              word: g.word,
-              diff: g.diff.text,
-              ci: g.diff.ci_text,
-              power: g.underpowered ? L.underpowered : L.powerOk,
-            }))}
-        />
-      ))}
+      <DataTable
+        caption={L.byClass}
+        columns={verdictColumns}
+        rows={c.grid.map((g) => ({
+          cls: g.cls_label,
+          net: g.net,
+          word: g.word,
+          diff: [g.diff.text, g.diff.ci_text],
+        }))}
+      />
       {c.power_note ? <p className={styles.callout}>{c.power_note}</p> : null}
     </>
   );
@@ -166,11 +157,6 @@ function Diffs({ c, figures }: { c: Ok; figures: Figures }) {
   );
 }
 
-function protocolText(c: Ok): string {
-  if (c.protocol_accepted === null) return L.protocolUnknown;
-  return c.protocol_accepted ? L.protocolAccepted : L.protocolProposed;
-}
-
 function Notes({ c }: { c: Ok }) {
   return (
     <>
@@ -183,7 +169,6 @@ function Notes({ c }: { c: Ok }) {
       </ul>
       <h4 className={cmp.minorTitle}>{L.reasons}</h4>
       <p>{c.reasons_text}</p>
-      <p>{c.protocol_state_text}</p>
       {c.limitations && c.limitations.length > 0 ? (
         <Details summary={L.limitations}>
           <ul className={cmp.list}>
@@ -204,14 +189,18 @@ function Available({
   figures,
   tech,
   techHref,
+  simpleHref,
   purityName,
 }: {
   c: Ok;
   figures: Figures;
   tech: boolean;
   techHref: string;
+  simpleHref: string;
   purityName: string;
 }) {
+  // "regra" e liberada no modo simples (D-06, opcao a): a faixa aparece nos dois modos.
+  const strip = <p className={cmp.strip}>{c.result_text}</p>;
   const tabs: TabItem[] = [
     { key: "vereditos", label: L.tabVerdicts, content: <Verdicts c={c} /> },
     { key: "pureza", label: purityName, content: <Purity c={c} figures={figures} name={purityName} /> },
@@ -220,17 +209,23 @@ function Available({
   ];
   return (
     <div className={styles.stack}>
+      {tech ? <Tabs label={L.tabsLabel} tabs={tabs} lead={strip} /> : strip}
       <Panel id="cmp-result" title={L.result}>
         <p className={styles.answer}>{c.answer_text}</p>
-        <p>{protocolText(c)}</p>
-        {tech ? <p className={styles.muted}>{c.fixed_point.text}</p> : null}
+        <p>{c.protocol_state_text}</p>
+        {tech ? (
+          <>
+            <p className={styles.muted}>{c.fixed_point.text}</p>
+            <Link className={o.techLink} href={simpleHref} aria-label={L.simpleLinkAria}>
+              {L.simpleLink}
+            </Link>
+          </>
+        ) : null}
       </Panel>
       <Models c={c} tech={tech} purityName={purityName} />
-      {/* Modo simples: sem as abas (IC, sementes, regra de decisao); fica a figura simples,
+      {/* Modo simples: sem as abas (IC, sementes, diferencas pareadas); fica a figura simples,
           a ressalva de poder e o link para o modo tecnico. */}
-      {tech ? (
-        <Tabs label={L.tabsLabel} tabs={tabs} />
-      ) : (
+      {tech ? null : (
         <Panel id="cmp-purity" title={purityName}>
           <p className={styles.muted}>{c.fixed_point.text_simple}</p>
           <Scroller label={L.purityRegion(purityName)}>
@@ -264,12 +259,14 @@ type Props = { meta: Meta; compare: Compare; figures: Figures };
 function Body({ props, state }: { props: Props; state: UiState }) {
   const { compare, figures, meta } = props;
   const techHref = withState(compareHref, { ...state, tech: true }, meta.release);
+  const simpleHref = withState(compareHref, { ...state, tech: false }, meta.release);
   return compare.status === "ok" ? (
     <Available
       c={compare}
       figures={figures}
       tech={state.tech}
       techHref={techHref}
+      simpleHref={simpleHref}
       purityName={meta.purity_names.fixed_test}
     />
   ) : (

@@ -629,7 +629,7 @@ def _decision(cls: str) -> Callable[[Pages], Figure]:
             *([metric] if metric else []),
         ])
         cv.source("LightGBM, MLP e FT-Transformer", rel, None)
-        desc = "; ".join(f"{gr['net']} − LightGBM, {cls_label}: {pt(gr['d'], 'pp')} (IC 95% "
+        desc = "; ".join(f"{gr['net']} − LightGBM: {pt(gr['d'], 'pp')} (IC 95% "
                          f"{pt_range(gr['lo'], gr['hi'], 'pp', point=gr['d'])}), "
                          f"δ {pt_margin(gr['delta'])}, {gr['word']}" for gr in cells)
         return _done(cv, sub, f"{AXIS_OFF_ZERO}; {desc}" if off_zero else desc, rel)
@@ -714,6 +714,7 @@ def purity_range(p: Pages) -> Figure:
     off_zero = _intervals(cv, rows, lambda v, d: pt_pct(v, max(d - 2, 0)),
                           "Pureza (%)", zero=False, pad_frac=0.15)
     cv.notes([
+        c["fixed_point"]["text"],
         "Traço horizontal: mínimo a máximo entre sementes (não é IC) · traço vertical: mediana",
         *[f"{r['label']}: {r['detail_text']}" for r in pur],
     ])

@@ -5,13 +5,14 @@ import styles from "./kit.module.css";
 
 export type TabItem = { key: string; label: string; content: ReactNode };
 
-type TabsProps = { label: string; tabs: readonly TabItem[] };
+// lead: conteudo da faixa acima do segmentado; fica visivel mesmo sem JS.
+type TabsProps = { label: string; tabs: readonly TabItem[]; lead?: ReactNode };
 
 const noopSubscribe = (): (() => void) => () => {};
 
 // Sem JS (ou antes da hidratacao) todos os paineis ficam visiveis e a lista de abas
 // fica oculta: o conteudo nunca depende da troca de aba.
-export function Tabs({ label, tabs }: TabsProps) {
+export function Tabs({ label, tabs, lead }: TabsProps) {
   const base = useId();
   const [active, setActive] = useState(0);
   const enhanced = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -34,6 +35,7 @@ export function Tabs({ label, tabs }: TabsProps) {
 
   return (
     <div className={styles.tabs}>
+      {lead}
       <div role="tablist" aria-label={label} className={styles.tabList} hidden={!enhanced}>
         {tabs.map((tab, i) => (
           <button

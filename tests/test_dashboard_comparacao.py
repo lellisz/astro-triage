@@ -189,15 +189,14 @@ def test_a6_tiny_delta_draws_two_labelled_marks():
 
 # A7 -- seal
 def test_a7_seal_reason_is_derived():
-    s = HD.reasons_html("Proposed", 0, True)
+    s = HD.reasons_html(0, True)
     assert "PROVISÓRIO" not in s  # the seal is printed once, by the shell header
-    assert "protocolo da comparação em proposta (aceitação aberta); " in s
+    assert "protocolo" not in s  # web_text.protocol_state_text is the only wording (B8)
     assert "limitações da avaliação listadas abaixo." in s
     assert "piso" not in s
     assert "freeze" not in s and "results_dl" not in s
-    assert "abaixo do piso de relato" in HD.reasons_html("Proposed", 2, True)
-    assert "protocolo da comparação: n/a" in HD.reasons_html(None, 0, False)
-    assert "limitações da avaliação: n/a" in HD.reasons_html("Proposed", 0, False)
+    assert "abaixo do piso de relato" in HD.reasons_html(2, True)
+    assert "limitações da avaliação: n/a" in HD.reasons_html(0, False)
 
 
 def test_a7_reads_fail_to_na(tmp_path):
@@ -207,7 +206,7 @@ def test_a7_reads_fail_to_na(tmp_path):
         "# t\n\n- Status: **Accepted** (x)\n", encoding="utf-8"
     )
     assert DD.adr_status(tmp_path) == "Accepted"
-    assert "aceitação aberta" not in HD.reasons_html("Accepted", 0, True)
+    assert "aceitação aberta" not in HD.reasons_html(0, True)
 
 
 def test_a7_adr_status_first_word_and_file_choice(tmp_path):

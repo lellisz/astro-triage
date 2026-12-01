@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="444" viewBox="0 0 640 444" role="img" aria-labelledby="pureza-sistemas-title" aria-describedby="pureza-sistemas-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="pureza-sistemas-title">Pureza com 80% dos quasares encontrados</title><desc id="pureza-sistemas-desc">Eixo não começa em zero; LightGBM: mediana de 5 sementes 40,00%; mínimo a máximo 30,00% a 50,00% (não é IC); MLP completo: mediana de 5 sementes 45,00%; mínimo a máximo 35,00% a 55,00% (não é IC)</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="484" viewBox="0 0 640 484" role="img" aria-labelledby="pureza-sistemas-title" aria-describedby="pureza-sistemas-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="pureza-sistemas-title">Pureza com 80% dos quasares encontrados</title><desc id="pureza-sistemas-desc">Eixo não começa em zero; LightGBM: mediana de 5 sementes 40,00%; mínimo a máximo 30,00% a 50,00% (não é IC); MLP completo: mediana de 5 sementes 45,00%; mínimo a máximo 35,00% a 55,00% (não é IC)</desc>
  <g id="pureza-sistemas-figure_1">
   <g id="pureza-sistemas-patch_1">
-   <path d="M 0 444 
-L 640 444 
+   <path d="M 0 484 
+L 640 484 
 L 640 0 
 L 0 0 
-L 0 444 
+L 0 484 
 z
 " style="fill: none"/>
   </g>
@@ -106,25 +106,31 @@ L 286.5 200
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="234" y="272" transform="rotate(-0 234 272)">Pureza (%)</text>
    </g>
    <g id="pureza-sistemas-text_16">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="300" transform="rotate(-0 16 300)">Traço horizontal: mínimo a máximo entre sementes (não é IC) · traço vertical:</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="300" transform="rotate(-0 16 300)">Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra</text>
    </g>
    <g id="pureza-sistemas-text_17">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="320" transform="rotate(-0 16 320)">mediana</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="320" transform="rotate(-0 16 320)">de ajustes não o muda)</text>
    </g>
    <g id="pureza-sistemas-text_18">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="340" transform="rotate(-0 16 340)">LightGBM: mediana de 5 sementes 40,00%; mínimo a máximo 30,00% a</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="340" transform="rotate(-0 16 340)">Traço horizontal: mínimo a máximo entre sementes (não é IC) · traço vertical:</text>
    </g>
    <g id="pureza-sistemas-text_19">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="360" transform="rotate(-0 16 360)">50,00% (não é IC)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="360" transform="rotate(-0 16 360)">mediana</text>
    </g>
    <g id="pureza-sistemas-text_20">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="380" transform="rotate(-0 16 380)">MLP completo: mediana de 5 sementes 45,00%; mínimo a máximo 35,00% a</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="380" transform="rotate(-0 16 380)">LightGBM: mediana de 5 sementes 40,00%; mínimo a máximo 30,00% a</text>
    </g>
    <g id="pureza-sistemas-text_21">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="400" transform="rotate(-0 16 400)">55,00% (não é IC)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="400" transform="rotate(-0 16 400)">50,00% (não é IC)</text>
    </g>
    <g id="pureza-sistemas-text_22">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="428" transform="rotate(-0 16 428)">LightGBM, MLP e FT-Transformer · fixture_v0</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="420" transform="rotate(-0 16 420)">MLP completo: mediana de 5 sementes 45,00%; mínimo a máximo 35,00% a</text>
+   </g>
+   <g id="pureza-sistemas-text_23">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="440" transform="rotate(-0 16 440)">55,00% (não é IC)</text>
+   </g>
+   <g id="pureza-sistemas-text_24">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="468" transform="rotate(-0 16 468)">LightGBM, MLP e FT-Transformer · fixture_v0</text>
    </g>
   </g>
  </g>

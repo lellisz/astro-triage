@@ -11,12 +11,12 @@
    "title": "Taxa de erro no diagrama cor-magnitude"
   },
   "decisao-diferencas-galaxy": {
-   "aria_label": "Diferenças nas células da decisão: Galáxia: MLP − LightGBM, Galáxia: +0,10 p.p. (IC 95% −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável; FTT − LightGBM, Galáxia: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor",
+   "aria_label": "Diferenças nas células da decisão: Galáxia: MLP − LightGBM: +0,10 p.p. (IC 95% −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável; FTT − LightGBM: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor",
    "caption": "Diferenças nas células da decisão: Galáxia. Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra de ajustes não o muda). fixture_v0.",
    "title": "Diferenças nas células da decisão: Galáxia"
   },
   "decisao-diferencas-qso": {
-   "aria_label": "Diferenças nas células da decisão: Quasar: MLP − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor; FTT − LightGBM, Quasar: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor",
+   "aria_label": "Diferenças nas células da decisão: Quasar: MLP − LightGBM: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor; FTT − LightGBM: +10,00 p.p. (IC 95% +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor",
    "caption": "Diferenças nas células da decisão: Quasar. Regra · prior: P2 · C* = 80% (ponto fixo da comparação com as redes; a barra de ajustes não o muda). fixture_v0.",
    "title": "Diferenças nas células da decisão: Quasar"
   },

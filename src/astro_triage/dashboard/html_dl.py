@@ -33,9 +33,6 @@ DESCRIPTIVE_TITLE: Final = "Descritivo: conjuntos de sementes e frentes de indic
 LIMITS_TITLE: Final = (
     "Limitações registradas no results_dl (texto original em inglês, sem as citações internas)"
 )
-PROTOCOL: Final = "protocolo da comparação"
-_STATUS_PT: Final = {"Proposed": "em proposta", "Accepted": "aceito"}
-_ACCEPTED: Final = "Accepted"
 _NET: Final = {"mlp": "MLP", "ftt": "FTT"}
 _FAMILY: Final = {"lgbm": "LightGBM", "mlp": "MLP", "ftt": "FT-Transformer"}
 _FEATURES: Final = {"full": "completo", "noind": "sem indicadores"}
@@ -136,19 +133,13 @@ def error_html(message: str) -> str:
     return hs.lang_root(box("Dados da comparação ilegíveis", body))
 
 
-def reasons_text(status: str | None, below: int, has_limits: bool) -> str:
-    """Reason sentence derived from the protocol record header and the artifacts read.
+def reasons_text(below: int, has_limits: bool) -> str:
+    """Reason sentence derived from the artifacts read.
 
-    The validation freeze is not a reason here: ``web_text.protocol_state_text`` words it.
+    The protocol state and the validation freeze are not reasons here:
+    ``web_text.protocol_state_text`` is their only wording.
     """
-    word = _STATUS_PT.get(status or "")
-    if word is None:
-        protocol = f"{PROTOCOL}: {NA}"
-    elif status == _ACCEPTED:
-        protocol = f"{PROTOCOL} {word}"
-    else:
-        protocol = f"{PROTOCOL} {word} (aceitação aberta)"
-    reasons = [protocol]
+    reasons = []
     if below > 0:
         reasons.append("células do destaque abaixo do piso de relato")
     reasons.append(
@@ -159,9 +150,9 @@ def reasons_text(status: str | None, below: int, has_limits: bool) -> str:
     return "Razões: " + "; ".join(reasons) + "."
 
 
-def reasons_html(status: str | None, floor_cells: int, limitations: bool) -> str:
+def reasons_html(floor_cells: int, limitations: bool) -> str:
     """Reason line as HTML. The PROVISIONAL seal itself is printed once per tab by the shell."""
-    return _p(reasons_text(status, floor_cells, limitations), "at-cap")
+    return _p(reasons_text(floor_cells, limitations), "at-cap")
 
 
 def _cell_rows(cells: Sequence[PairCell]) -> list[list[str]]:

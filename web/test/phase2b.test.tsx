@@ -879,25 +879,29 @@ describe("Graficos: barra sem regra nem prior, com modo tecnico", () => {
   });
 });
 
-describe("Tarefa 30: status do protocolo dentro do Resultado da Comparacao", () => {
-  it("'em proposta' aparece dentro de #cmp-result quando protocol_accepted e false", () => {
-    expect(ok.protocol_accepted).toBe(false);
-    const res = textOf(panel(renderToStaticMarkup(<CompareView meta={meta} figures={FIGS} compare={ok} />), "cmp-result"));
-    expect(res).toContain("em proposta");
-    expect(res).toContain(compareLabels.protocolProposed);
+describe("Tarefa 30 e B8: estado do protocolo uma vez, dentro do Resultado da Comparacao", () => {
+  const renderCmp = (c: Ok, search: string): string => {
+    nav.search = search;
+    try {
+      return renderToStaticMarkup(<CompareView meta={meta} figures={FIGS} compare={c} />);
+    } finally {
+      nav.search = "";
+    }
+  };
+
+  it("o texto da Python aparece em #cmp-result e so ali, nos dois modos", () => {
+    for (const search of ["", "tecnico=1"]) {
+      const html = renderCmp(ok, search);
+      expect(textOf(panel(html, "cmp-result"))).toContain(ok.protocol_state_text);
+      expect(textOf(html).split(ok.protocol_state_text).length - 1).toBe(1);
+      expect(textOf(html)).not.toContain("em proposta");
+    }
   });
 
-  it("aceito e desconhecido mudam o texto do painel; 'em proposta' some", () => {
+  it("o painel mostra o texto exportado, sem montar outro no front", () => {
     const acc = clone(ok);
-    acc.protocol_accepted = true;
-    const a = textOf(panel(renderToStaticMarkup(<CompareView meta={meta} figures={FIGS} compare={acc} />), "cmp-result"));
-    expect(a).toContain(compareLabels.protocolAccepted);
-    expect(a).not.toContain("em proposta");
-    const unk = clone(ok);
-    unk.protocol_accepted = null;
-    const u = textOf(panel(renderToStaticMarkup(<CompareView meta={meta} figures={FIGS} compare={unk} />), "cmp-result"));
-    expect(u).toContain(compareLabels.protocolUnknown);
-    expect(u).not.toContain("em proposta");
+    acc.protocol_state_text = "Protocolo da comparação: aceito. Validação: congelada.";
+    expect(textOf(panel(renderCmp(acc, ""), "cmp-result"))).toContain(acc.protocol_state_text);
   });
 });
 
