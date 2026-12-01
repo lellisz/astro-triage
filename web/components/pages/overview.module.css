@@ -53,11 +53,6 @@
   max-width: 640px;
 }
 
-.scroll table svg {
-  min-width: 0;
-  max-width: none;
-}
-
 .scroll figcaption {
   overflow-wrap: anywhere;
 }

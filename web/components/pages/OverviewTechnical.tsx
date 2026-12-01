@@ -4,6 +4,7 @@ import { MplFigure } from "@/components/charts/MplFigure";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
 import { Details } from "@/components/kit/Details";
 import { Kpi } from "@/components/kit/Kpi";
+import kitStyles from "@/components/kit/kit.module.css";
 import { chartsHref, overviewLabels as L } from "@/content/labels";
 import { gainFigureId } from "@/lib/figure-ids";
 import type { Figures } from "@/lib/figures";
@@ -178,7 +179,7 @@ export function OverviewTechnical({ technical, figures, purities, protocol }: Pr
         <div className={overviewStyles.techBlock}>
           <h3>{L.confidenceTitle}</h3>
           <div
-            className={`${overviewStyles.charts} ${overviewStyles.scroll}`}
+            className={kitStyles.tableWrap}
             role="region"
             aria-label={L.confidenceRegion}
             tabIndex={0}

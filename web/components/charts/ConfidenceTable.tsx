@@ -1,4 +1,5 @@
 import { ptInt, ptPct } from "@/lib/fmt";
+import kit from "@/components/kit/kit.module.css";
 import styles from "./charts.module.css";
 
 export type ConfidenceBin = { lo: number; hi: number; n_right: number; n_wrong: number };
@@ -31,8 +32,8 @@ export function ConfidenceTable({ id, caption, bins, bandLabel, rightLabel, wron
   const maxRight = Math.max(0, ...bins.map((b) => b.n_right));
   const maxWrong = Math.max(0, ...bins.map((b) => b.n_wrong));
   return (
-    <table id={id}>
-      <caption>{caption}</caption>
+    <table id={id} className={kit.table}>
+      <caption className={kit.caption}>{caption}</caption>
       <thead>
         <tr>
           <th scope="col">{bandLabel}</th>

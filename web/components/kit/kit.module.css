@@ -134,6 +134,7 @@
   color: var(--text-2);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .table th,
@@ -171,6 +172,17 @@
 
   .table td.num {
     white-space: nowrap;
+  }
+}
+
+/* No celular o rotulo da linha quebra e fica estreito, para os primeiros valores
+   aparecerem antes da rolagem. */
+@media (max-width: 640px) {
+  .table td:first-child {
+    min-width: 6rem;
+    max-width: 8rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
