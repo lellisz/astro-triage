@@ -12,9 +12,11 @@ export type MapLegendProps = {
   labels: SkyMapLabels;
   saturated: boolean;
   hideBelowCount?: boolean;
+  // Regioes abaixo do piso ocultas: sem anel no mapa, o texto de leitura nao o cita.
+  hideBelow?: boolean;
 };
 
-export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelowCount }: MapLegendProps) {
+export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelowCount, hideBelow }: MapLegendProps) {
   const gid = useId();
   const cap = mode === "rate" ? colorCap.rate : colorCap.count;
   const min = mode === "rate" ? ptPct(0, 0) : ptInt(0);
@@ -45,7 +47,7 @@ export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelo
       </div>
       {/* Legenda unica: o anel vazio e explicado so pelo texto de leitura (web_text.how). */}
       <div className={styles.legendRing}>
-        {mode === "rate" ? (
+        {mode === "rate" && !hideBelow ? (
           <svg className={styles.legendRingIcon} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <circle className={styles.ringIcon} cx="8" cy="8" r="6" fill="none" />
           </svg>

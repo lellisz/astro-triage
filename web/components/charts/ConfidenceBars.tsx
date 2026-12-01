@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { NA } from "@/components/kit/NA";
+import { kitLabels } from "@/content/labels";
 import type { Graficos } from "@/lib/schema";
 import styles from "./graficos.module.css";
 
@@ -33,7 +34,7 @@ export function ConfidenceBars({
   showCounts,
 }: ConfidenceBarsProps) {
   return (
-    <div className={styles.tableWrap}>
+    <div className={styles.tableWrap} role="region" tabIndex={0} aria-label={`${kitLabels.tableRegion}: ${caption}`}>
       <table id={id} className={styles.matrix}>
         <caption>{caption}</caption>
         <thead>

@@ -4,11 +4,6 @@
   container-type: inline-size;
 }
 
-.scroll:focus-visible {
-  outline: var(--focus-outline);
-  outline-offset: var(--focus-offset);
-}
-
 /* O rotulo do grafico (.gratLon, 0.13 unidades de um viewBox de 6.7) so vale
  * --text-sm (15px) com o mapa a partir de 15 / 0.13 * 6.7 = 773px; abaixo disso a
  * @container no fim do arquivo esconde os rotulos. O teto evita rotulo gigante no
@@ -92,10 +87,14 @@
   outline-offset: var(--focus-offset);
 }
 
+/* Largura conhecida para o clamp de `left`: centrado no ponto, mas nunca alem das
+ * bordas do mapa (a 390px o mapa tem ~340px e um tooltip solto estourava a tela). */
 .tooltip {
+  --tip-w: min(16rem, 100%);
   position: absolute;
   z-index: 2;
-  min-width: 180px;
+  width: var(--tip-w);
+  left: clamp(0px, calc(var(--tip-x) - var(--tip-w) / 2), calc(100% - var(--tip-w)));
   padding: var(--space-3);
   background: var(--surface-3);
   border: 1px solid var(--border-strong);
@@ -106,7 +105,7 @@
   line-height: var(--leading-base);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
-  transform: translate(-50%, calc(-100% - var(--space-3)));
+  transform: translateY(calc(-100% - var(--space-3)));
 }
 
 .tooltipRow {

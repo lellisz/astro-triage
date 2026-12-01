@@ -1,4 +1,5 @@
 import { NA } from "@/components/kit/NA";
+import { kitLabels } from "@/content/labels";
 import type { Graficos } from "@/lib/schema";
 import styles from "./graficos.module.css";
 
@@ -18,7 +19,7 @@ export function ConfusionMatrix({ id, caption, confusion, trueLabel, predLabel, 
   const labelOf = (cls: string): string => classes.find((c) => c.cls === cls)?.label ?? cls;
 
   return (
-    <div className={styles.tableWrap}>
+    <div className={styles.tableWrap} role="region" tabIndex={0} aria-label={`${kitLabels.tableRegion}: ${caption}`}>
       <table id={id} className={styles.matrix}>
         <caption>{caption}</caption>
         <colgroup />

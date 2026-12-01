@@ -97,6 +97,8 @@ describe("escala do texto dos graficos SVG", () => {
     expect(ruleOf(sky, ".svg")).toMatch(/width:\s*100%/);
     const q = /@container\s*\(max-width:\s*(\d+)px\)\s*\{\s*\.gratLat,\s*\.gratLon\s*\{\s*display:\s*none;/.exec(stripCss(sky));
     expect(q, "rotulos escondidos no mapa estreito").not.toBeNull();
+    // Sem conteiner de consulta no ancestral (.scroll), a @container nunca casa.
+    expect(ruleOf(sky, ".scroll")).toMatch(/container-type:\s*inline-size/);
     expect(at(Number(q![1]) + 1)).toBeGreaterThanOrEqual(TEXT_SM);
     expect(at(width(wrap, "max-width"))).toBeLessThanOrEqual(TEXT_SM * MAX_GROWTH);
   });

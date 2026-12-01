@@ -97,6 +97,15 @@
   .grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Numero impar de KPIs: o ultimo ocupa a linha inteira em vez de ficar sozinho. */
+  .kpis > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 640px) {

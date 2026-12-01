@@ -70,7 +70,7 @@ export function MollweideMap({
   const drawn = hideBelow ? regions.filter((r) => !r.below_floor) : regions;
 
   return (
-    <div className={styles.scroll} tabIndex={0} role="region" aria-label={labels.mapScrollAria}>
+    <div className={styles.scroll}>
     <div className={styles.wrap} onMouseLeave={() => setActive(null)}>
       <svg
         className={styles.svg}

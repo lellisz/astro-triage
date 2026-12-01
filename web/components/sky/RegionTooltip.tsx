@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { SkyRegion } from "@/lib/schema";
 import { ptInt, ptPct } from "@/lib/fmt";
 import type { SkyMapLabels } from "@/content/labels";
@@ -37,7 +38,7 @@ export function RegionTooltip({ region, bandLabel, labels, leftPct, topPct }: Re
       className={styles.tooltip}
       role="status"
       aria-label={labels.tooltipRegion}
-      style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+      style={{ "--tip-x": `${leftPct}%`, top: `${topPct}%` } as CSSProperties}
     >
       <div className={styles.tooltipRow}>
         <span className={styles.tooltipKey}>{labels.band}</span>
