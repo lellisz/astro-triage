@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { Kpi } from "@/components/kit/Kpi";
-import { MethodView, SimpleNotice } from "@/components/pages/MethodView";
+import { MethodView, SimpleNotice, TechOnly } from "@/components/pages/MethodView";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { glossaryHref, methodLabels as text, pages } from "@/content/labels";
 import { loadPage } from "@/lib/data";
@@ -64,15 +65,19 @@ export default function MethodPage() {
           {text.factsTitle}
         </h2>
         <div className={styles.kpis}>
-          {FACT_KEYS.map((key) => (
-            <Kpi
-              key={key}
-              label={text.facts[key]}
-              text={shown(method.facts[key])}
-              sub={factSub(key)}
-              compact
-            />
-          ))}
+          {FACT_KEYS.map((key) => {
+            const kpi = (
+              <Kpi label={text.facts[key]} text={shown(method.facts[key])} sub={factSub(key)} compact />
+            );
+            // Modo simples: so as contagens; os parametros fixos (prior, piso, bootstrap) sao tecnicos.
+            return factSub(key) === text.factCount ? (
+              <Fragment key={key}>{kpi}</Fragment>
+            ) : (
+              <TechOnly key={key} meta={meta}>
+                {kpi}
+              </TechOnly>
+            );
+          })}
         </div>
       </section>
 
@@ -93,27 +98,31 @@ export default function MethodPage() {
       </section>
 
       {method.three_limits.length > 0 ? (
-        <section className={styles.panel} aria-labelledby="tres-limites">
-          <h2 id="tres-limites" className={styles.panelTitle}>
-            {text.limits}
-          </h2>
-          <ul className={styles.list}>
-            {method.three_limits.map((item, i) => (
-              <li key={`${i}-${item}`}>{item}</li>
-            ))}
-          </ul>
-        </section>
+        <TechOnly meta={meta}>
+          <section className={styles.panel} aria-labelledby="tres-limites">
+            <h2 id="tres-limites" className={styles.panelTitle}>
+              {text.limits}
+            </h2>
+            <ul className={styles.list}>
+              {method.three_limits.map((item, i) => (
+                <li key={`${i}-${item}`}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        </TechOnly>
       ) : null}
 
-      <MethodView
-        meta={meta}
-        technical={{
-          reading: method.reading,
-          usage: method.usage,
-          rule_lines: method.rule_lines,
-          limitations: method.limitations,
-        }}
-      />
+      <TechOnly meta={meta}>
+        <MethodView
+          meta={meta}
+          technical={{
+            reading: method.reading,
+            usage: method.usage,
+            rule_lines: method.rule_lines,
+            limitations: method.limitations,
+          }}
+        />
+      </TechOnly>
 
       <section className={styles.panel} aria-labelledby="glossario">
         <h2 id="glossario" className={styles.panelTitle}>
@@ -135,23 +144,28 @@ export default function MethodPage() {
                 <a className={styles.link} href={link.url} target="_blank" rel="noopener noreferrer">
                   {link.label}
                 </a>
-                <span className={styles.muted}>{link.note}</span>
+                <TechOnly meta={meta}>
+                  <span className={styles.muted}>{link.note}</span>
+                </TechOnly>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section className={styles.panel} aria-labelledby="fontes">
-        <h2 id="fontes" className={styles.panelTitle}>
-          {text.sources}
-        </h2>
-        <ul className={styles.list}>
-          {method.sources.map((source) => (
-            <li key={source}>{source}</li>
-          ))}
-        </ul>
-      </section>
+      {/* As fontes nomeiam os priors (P1-P3): so no modo tecnico. */}
+      <TechOnly meta={meta}>
+        <section className={styles.panel} aria-labelledby="fontes">
+          <h2 id="fontes" className={styles.panelTitle}>
+            {text.sources}
+          </h2>
+          <ul className={styles.list}>
+            {method.sources.map((source) => (
+              <li key={source}>{source}</li>
+            ))}
+          </ul>
+        </section>
+      </TechOnly>
     </div>
   );
 }

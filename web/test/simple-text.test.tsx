@@ -284,9 +284,6 @@ describe("D-06: as 7 rotas do modo simples sem texto proibido nem ingles", () =>
   // texto proibido no modo simples. O teste abaixo exige que a violacao exista; quando a
   // correcao chegar ele falha, e a rota sai daqui e passa a ser cobrada pelo teste estrito.
   const KNOWN_VIOLATIONS: Partial<Record<Route, string>> = {
-    "/": "TST-01: chip 'como entregue · P2'",
-    "/galaxias": "TST-01: chip 'como entregue · P2'",
-    "/metodo": "TST-02: P1-3, piso, prior, bootstrap, ingles e 'Texto original'",
     "/glossario": "TST-03: P1, P2, P3 e 'Piso de relato'",
   };
   for (const route of ALL_ROUTES) {

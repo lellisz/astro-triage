@@ -680,16 +680,21 @@ describe("A7 Comparacao: forest plot de diferencas", () => {
 });
 
 describe("A8 Metodo: todos os campos do method.json aparecem", () => {
-  const withMethod = (m: Method): string => {
+  // D-06/D-14: os detalhes, as fichas de parametros, as notas e as fontes so existem no modo tecnico.
+  const withMethod = (m: Method, search = "tecnico=1"): string => {
     store.pages = { meta, method: m };
+    nav.search = search;
+    const out = renderToStaticMarkup(<MethodPage />);
     nav.search = "";
-    return renderToStaticMarkup(<MethodPage />);
+    return out;
   };
   const html = withMethod(method);
   const text = textOf(html);
 
   it("texto corrido, fatos, mistura, limites, listas tecnicas, glossario e fontes", () => {
-    for (const s of [method.lead, method.method_text, method.mix_text, method.simple]) expect(text).toContain(s);
+    for (const s of [method.lead, method.method_text, method.mix_text]) expect(text).toContain(s);
+    // a frase do modo simples so aparece fora do modo tecnico
+    expect(textOf(withMethod(method, ""))).toContain(method.simple);
     for (const k of Object.keys(method.facts) as (keyof Method["facts"])[]) {
       expect(text, `facts.${k}`).toContain(method.facts[k].text);
       expect(text).toContain(methodLabels.facts[k]);
@@ -755,12 +760,10 @@ describe("A8 Metodo: todos os campos do method.json aparecem", () => {
     expect(textOf(withUsage)).toContain("USO-XYZ");
   });
 
-  it("fechados por padrao e abertos com tecnico=1", () => {
-    expect(html).not.toMatch(/<details[^>]*\sopen/);
-    store.pages = { meta, method };
-    nav.search = "tecnico=1";
-    const open = renderToStaticMarkup(<MethodPage />);
-    expect(count(open, /<details[^>]*\sopen=""/g)).toBe(3);
+  it("ausentes no modo simples e abertos com tecnico=1", () => {
+    // D-14: no simples nao ha details (nem fechado); no tecnico os 3 abrem.
+    expect(withMethod(method, "")).not.toContain("<details");
+    expect(count(html, /<details[^>]*\sopen=""/g)).toBe(3);
   });
 
   it("Tarefa 20: a leitura rotula o IC por faixa como Wilson por objeto", () => {
@@ -1078,12 +1081,44 @@ describe("B10 Metodo, Glossario e Mapa sem repeticao", () => {
     expect(link![1]).toBe(methodLabels.glossaryLink);
   });
 
-  it("'Texto original' aparece uma vez por bloco, nos dois modos", () => {
-    for (const search of ["", "tecnico=1"]) {
+  it("'Texto original' aparece uma vez por bloco no tecnico e nenhuma no simples (D-14)", () => {
+    for (const [search, n] of [
+      ["", 0],
+      ["tecnico=1", 1],
+    ] as const) {
       const html = render(search);
-      expect(count(html, /<details[^>]*id="limitacoes"/g)).toBe(1);
-      expect(count(textOf(html), "Texto original"), search).toBe(1);
+      expect(count(html, /<details[^>]*id="limitacoes"/g), search).toBe(n);
+      expect(count(textOf(html), "Texto original"), search).toBe(n);
     }
+  });
+
+  it("Metodo simples: sem fichas de parametros, bloco tecnico, limites, notas e fontes; com contagens e glossario", () => {
+    const html = render("");
+    const text = textOf(html);
+    for (const k of ["prior_qso", "min_objects", "min_pixels", "n_boot", "completeness"] as const) {
+      expect(text, k).not.toContain(methodLabels.facts[k]);
+    }
+    for (const k of ["n_test", "n_pixels"] as const) {
+      expect(text, k).toContain(methodLabels.facts[k]);
+      expect(text, k).toContain(method.facts[k].text);
+    }
+    expect(html).not.toContain('id="detalhes"');
+    expect(html).not.toContain('id="tres-limites"');
+    expect(html).not.toContain('id="fontes"');
+    expect(text).not.toContain(methodLabels.sources);
+    expect(method.three_limits.length).toBeGreaterThan(0);
+    expect(method.sources.length).toBeGreaterThan(0);
+    for (const s of [...method.three_limits, ...method.sources]) expect(text).not.toContain(s);
+    for (const l of method.links) {
+      expect(html).toContain(`href="${l.url}"`);
+      expect(text).not.toContain(l.note);
+    }
+    const href = glossaryHref.replace(/\/$/, "");
+    expect(html).toMatch(new RegExp(`<a[^>]*href="${href}/?"[^>]*>${methodLabels.glossaryLink}</a>`));
+    // controle: no tecnico tudo isso volta
+    const tech = render("tecnico=1");
+    for (const id of ["detalhes", "tres-limites", "fontes"]) expect(tech).toContain(`id="${id}"`);
+    expect(textOf(tech)).toContain(methodLabels.facts.prior_qso);
   });
 
   it("Mapa: a frase sobre o centro da regiao aparece uma vez so", () => {

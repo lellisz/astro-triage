@@ -91,6 +91,20 @@ export function SimpleNotice({ meta, text: notice }: { meta: Meta; text: string 
   );
 }
 
+function TechOnlyWithState({ meta, children }: { meta: Meta; children: ReactNode }) {
+  return readState(useSearchParams(), meta).tech ? <>{children}</> : null;
+}
+
+// Modo simples (D-06, D-14): fichas de parametros, limites em ingles, detalhes tecnicos
+// (com o "Texto original") e notas que nomeiam os priors so aparecem no modo tecnico.
+export function TechOnly({ meta, children }: { meta: Meta; children: ReactNode }) {
+  return (
+    <Suspense fallback={meta.default_state.tech ? <>{children}</> : null}>
+      <TechOnlyWithState meta={meta}>{children}</TechOnlyWithState>
+    </Suspense>
+  );
+}
+
 function WithState({ meta, technical }: Props) {
   const params = useSearchParams();
   return <Technical technical={technical} open={readState(params, meta).tech} />;

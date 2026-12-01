@@ -146,15 +146,20 @@ function chipLabel(meta: Meta, state: UiState): string {
   return state.tech ? `${base} · ${controls.techShort}` : base;
 }
 
+// Modo simples (D-06): o rotulo do estado nomeia o prior (P1-P3), entao o chip some.
+function Chip({ meta, state }: { meta: Meta; state: UiState }) {
+  return state.tech ? <span className={styles.chip}>{chipLabel(meta, state)}</span> : null;
+}
+
 function ChipWithState({ meta }: { meta: Meta }) {
   const params = useSearchParams();
-  return <span className={styles.chip}>{chipLabel(meta, readState(params, meta))}</span>;
+  return <Chip meta={meta} state={readState(params, meta)} />;
 }
 
 export function StateChip({ meta }: { meta: Meta }) {
   return (
     <span className={styles.chipWrap} aria-label={controls.currentState}>
-      <Suspense fallback={<span className={styles.chip}>{chipLabel(meta, meta.default_state)}</span>}>
+      <Suspense fallback={<Chip meta={meta} state={meta.default_state} />}>
         <ChipWithState meta={meta} />
       </Suspense>
     </span>
