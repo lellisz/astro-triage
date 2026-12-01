@@ -74,7 +74,6 @@ COMPARE_BLOCKS: Final = (
     "freeze_exists",
     "pairs",
     "grid",
-    "power_note",
     "purity",
     "rule_lines",
     "descriptive",
@@ -399,7 +398,9 @@ def _headline(model: CM.CompareModel | None, lead: str) -> dict:
         "caveat": None,
         "verdict_text": None,
         "pairs": [],
-        "protocol_text": None if status == ACCEPTED_STATUS else web_text.PROTOCOL_PROPOSED,
+        "protocol_text": (
+            None if status == ACCEPTED_STATUS else web_text.headline_protocol_text(status)
+        ),
     }
     if model is None or not model.pairs:
         return {
@@ -493,7 +494,7 @@ def _card(key: str, name: str, condition: str, value: dict, source: str) -> dict
 def _purity_cards(
     model: CM.CompareModel | None, rows: list[dict], validation: dict | None
 ) -> list[dict]:
-    """The three named QSO purities of the technical overview (D-10, D-19), each with its
+    """The named QSO purities of the technical overview (D-10, D-19), each with its
     condition and provenance; a purity the artifacts do not have is left out, never zeroed.
     """
     names = C.purity_names(VR.RULE_COMPLETENESS)
@@ -821,11 +822,6 @@ def _networks(cells: dict[str, data_dl.ClassCell | None]) -> dict:
     return out
 
 
-def _power_note(underpowered: bool) -> str | None:
-    """The tie is a lack of power, not equivalence: the Streamlit phrase, as plain text."""
-    return CT.POWER_PHRASE if underpowered else None
-
-
 def _error_rate(r: data_galaxy_prior.ErrorRate | None) -> dict:
     if r is None:
         return est(None, None, None)
@@ -897,6 +893,7 @@ def galaxies(rel: D.Release) -> dict:
     note = data_galaxy_prior.crossmatch_note(rel)
     scope = f"{VERDICT_SCOPE} {ui_state.RULE_LABEL[ui_state.Rule.MATCHED]}."
     networks = _networks(cells)
+    weak = [HD.system_label(n) for n in data_galaxy_prior.power_networks(cells)]
     return {
         **head(rel.name, "galaxies"),
         "blocks": {
@@ -910,11 +907,7 @@ def galaxies(rel: D.Release) -> dict:
             "scope_text": None if unavailable else scope,
         },
         "networks": networks,
-        "power_note": (
-            web_text.galaxy_power_note(CT.POWER_PHRASE)
-            if any(n is not None and n["underpowered"] for n in networks.values())
-            else None
-        ),
+        "power_note": web_text.galaxy_power_note(CT.POWER_PHRASE, weak) if weak else None,
         "networks_note": (
             HD.UNAVAILABLE_NOTE
             if dl_error is None and all(n is None for n in networks.values())
@@ -1025,7 +1018,6 @@ def _compare_blocks(rel: D.Release, results: dict) -> dict:
         "freeze_exists": freeze,
         "pairs": _pairs(model),
         "grid": _grid(model),
-        "power_note": _power_note(any(g.underpowered for g in model.grid)),
         "purity": [
             {
                 "system": system,

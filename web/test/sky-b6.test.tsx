@@ -271,7 +271,7 @@ describe("B6-5: o SVG do mapa tem largura relativa e nenhum min-width fixo", () 
     expect(svg).toMatch(/viewBox="/);
     expect(svg).not.toMatch(/\s(width|height|style)=/);
     // nenhum ancestral do mapa no proprio componente fixa largura inline
-    const wrap = html.match(/<div class="[^"]*_scroll_[^"]*"[^>]*><div[^>]*>(?=<svg\b[^>]*Mollweide)/)![0];
+    const wrap = html.match(/<div\b[^>]*><div\b[^>]*>(?=<svg\b[^>]*aria-label="[^"]*Mollweide)/)![0];
     expect(wrap).not.toMatch(/style=/);
     // O conteiner nao rola: nao entra na ordem de Tab nem vira landmark.
     expect(wrap).not.toMatch(/\s(tabindex|role)=/);

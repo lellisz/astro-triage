@@ -404,7 +404,6 @@ describe("A4 Comparacao: unavailable/error e 3 cartoes", () => {
     protocol_state_text: null,
     pairs: null,
     grid: null,
-    power_note: null,
     purity: null,
     rule_lines: null,
     descriptive: null,
@@ -811,14 +810,9 @@ describe("Metodo: frase do modo simples so fora do modo tecnico", () => {
   });
 });
 
-describe("REV-01 Comparacao no modo simples: power_note e link para o modo tecnico", () => {
-  const withNote = { ...clone(ok), power_note: "Ressalva de poder do fixture." } as Compare;
+describe("REV-01 Comparacao no modo simples: link para o modo tecnico", () => {
   nav.search = "";
-  const html = renderToStaticMarkup(<CompareView meta={meta} figures={FIGS} compare={withNote} />);
-
-  it("mostra o power_note do JSON", () => {
-    expect(textOf(html)).toContain("Ressalva de poder do fixture.");
-  });
+  const html = renderToStaticMarkup(<CompareView meta={meta} figures={FIGS} compare={ok} />);
 
   it("tem um link para a mesma pagina com tecnico=1", () => {
     const hrefs = [...html.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => decode(m[1]));

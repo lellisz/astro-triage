@@ -295,7 +295,6 @@ type CompareOk = Head & {
     delta: number | null;
     underpowered: boolean;
   }[];
-  power_note: string | null;
   purity: {
     system: string;
     reference: boolean;
@@ -333,7 +332,6 @@ type CompareUnavailable = Head & {
   freeze_exists: boolean;
   pairs: null;
   grid: null;
-  power_note: null;
   purity: null;
   rule_lines: null;
   descriptive: null;

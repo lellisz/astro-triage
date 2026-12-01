@@ -375,7 +375,7 @@ def assert_parity(rel: D.Release) -> None:
     nets = [n for n in gal["networks"].values() if n is not None]
     assert (gal["power_note"] is not None) == any(n["underpowered"] for n in nets)
     if results is not None:
-        assert (cmp_["power_note"] is not None) == any(g.underpowered for g in grid)
+        assert "power_note" not in cmp_
         assert [p["reference"] for p in cmp_["purity"]].count(True) == 1
         for p in cmp_["purity"]:
             assert (p["net"] is None) == p["reference"]

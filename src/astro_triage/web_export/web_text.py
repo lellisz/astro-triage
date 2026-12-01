@@ -37,6 +37,7 @@ _PROTOCOL_STATE: Final[Mapping[str, str]] = {
     "Accepted": "aceito",
     "Proposed": "proposto, ainda não aceito",
 }
+_PROTOCOL_UNKNOWN: Final = "situação não disponível"
 SUMMARY_PT: Final = (
     "Classificador de estrela, galáxia e quasar no Gaia DR3, com rótulos "
     "espectroscópicos do SDSS."
@@ -60,11 +61,14 @@ ERROR_ROWS_NOTE: Final = (
 )
 
 
-def galaxy_power_note(power_phrase: str) -> str:
-    """The single sentence of the Galáxias networks panel when a tie lacks power."""
+def galaxy_power_note(power_phrase: str, nets: list[str]) -> str:
+    """The single sentence of the Galáxias networks panel when a tie lacks power.
+
+    ``nets`` are the labels of the networks whose tie lacks power, in page order.
+    """
     return (
-        "Sem diferença detectável. O intervalo é largo demais para dizer que são iguais: "
-        f"{power_phrase}."
+        f"Sem diferença detectável para {_join(nets)}. O intervalo é largo demais para "
+        f"dizer que são iguais: {power_phrase}."
     )
 
 
@@ -172,6 +176,10 @@ def cmd_note(n_missing: int, n_outside: int, floor: int, n_test: int) -> str:
     )
 
 
+def _regions(n: int) -> str:
+    return f"{fmt.pt(n, 'count')} {'região' if n == 1 else 'regiões'}"
+
+
 def how(by_rate: bool, n_hidden: int, floor: int, hidden_on_map: bool) -> str:
     """Same structure as ``sky_text.how``, with the colour reference replaced by grey level."""
     if not by_rate:
@@ -184,12 +192,11 @@ def how(by_rate: bool, n_hidden: int, floor: int, hidden_on_map: bool) -> str:
             + f"Regiões com menos de {fmt.pt(floor, 'count')} objetos ficam no tom mais fraco, "
             "com a contagem retida. Anel vazio não aparece neste modo."
         )
-    few = f"{fmt.pt(n_hidden, 'count')} regiões com menos de {fmt.pt(floor, 'count')} objetos"
-    tail = (
-        f"As {few} não aparecem no mapa."
-        if hidden_on_map
-        else f"Anel vazio = {few}, sem taxa confiável."
-    )
+    few = f"{_regions(n_hidden)} com menos de {fmt.pt(floor, 'count')} objetos"
+    if hidden_on_map:
+        tail = f"A {few} não aparece no mapa." if n_hidden == 1 else f"As {few} não aparecem no mapa."
+    else:
+        tail = f"Anel vazio = {few}, sem taxa confiável."
     return f"quanto mais claro o ponto, maior a taxa de erro da região. {tail}"
 
 
@@ -202,7 +209,7 @@ def band_status(reportable: bool, min_pixels: int) -> str:
     """'Situação' cell of the latitude band table (technical mode only)."""
     if reportable:
         return "acima do piso"
-    return f"abaixo do piso (mínimo {fmt.pt(min_pixels, 'count')} regiões)"
+    return f"abaixo do piso (mínimo {_regions(min_pixels)})"
 
 
 def missing_note(by_g: pd.DataFrame) -> str:
@@ -332,6 +339,16 @@ def why_purity_text(
     )
 
 
+def _protocol_state(status: str | None) -> str:
+    return _PROTOCOL_STATE.get(status or "", _PROTOCOL_UNKNOWN)
+
+
+def headline_protocol_text(status: str | None) -> str:
+    """Provisional-result line of the Overview headline; same state words as
+    ``protocol_state_text``, so a None or unknown status is never called proposed."""
+    return f"Protocolo da comparação: {_protocol_state(status)}; o resultado é provisório."
+
+
 def protocol_state_text(status: str | None, freeze: bool) -> str:
     """State of the comparison protocol and of the validation freeze (D-11).
 
@@ -339,8 +356,7 @@ def protocol_state_text(status: str | None, freeze: bool) -> str:
     other than Proposed or Accepted is not worded as either. The artifact only says whether
     the freeze exists, not when it was made (B-03), so no order in time is stated.
     """
-    state = _PROTOCOL_STATE.get(status or "", "situação não disponível")
-    protocol = f"Protocolo da comparação: {state}."
+    protocol = f"Protocolo da comparação: {_protocol_state(status)}."
     validation = "Validação: congelada." if freeze else "Validação: não consta como congelada."
     return f"{protocol} {validation}"
 

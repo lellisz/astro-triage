@@ -1,5 +1,9 @@
-// Copia literal de web/components/sky/MollweideMap.tsx em main (antes da refatoracao),
-// so com os imports ajustados. Serve de referencia para o teste de paridade; nao editar.
+// Copia de web/components/sky/MollweideMap.tsx em main (antes da refatoracao), com os
+// imports ajustados. Serve de referencia para o teste de paridade; nao editar.
+// Divergencia deliberada (commit 6b0db6d): o conteiner .scroll perdeu tabIndex, role e
+// aria-label, porque o mapa deixou de rolar (o rotulo mapScrollAria, sem uso, saiu depois
+// de labels.ts). A copia acompanhou so essa linha para manter a paridade de markup do
+// teste (6); restaurar o original exigiria de volta um rotulo que nao existe mais.
 import { useState } from "react";
 import type { Sky, SkyRegion } from "@/lib/schema";
 import type { SkyMapLabels } from "@/content/labels";

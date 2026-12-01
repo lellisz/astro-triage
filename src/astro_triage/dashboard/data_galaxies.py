@@ -66,12 +66,13 @@ def bin_label(lo: float, hi: float, exclusive_lo: bool = False, dec: int = 0) ->
     """pt-BR band label; ``exclusive_lo`` marks a band that does not include its lower edge.
 
     A closed band is "a a b" from the single formatter; ``dec`` is the minimum number of
-    decimals (the table's, from ``edge_decimals``), raised when an edge needs more.
+    decimals (the table's, from ``edge_decimals``), raised when an edge needs more. The open
+    bands use the same decimals, so one edge never shows up as both "3" and "3,0".
     """
     if math.isinf(lo):
-        return f"< {fmt.pt_g(hi)}"
+        return f"< {fmt.pt_num(hi, max(dec, edge_decimals((hi,))))}"
     if math.isinf(hi):
-        return f"≥ {fmt.pt_g(lo)}"
+        return f"≥ {fmt.pt_num(lo, max(dec, edge_decimals((lo,))))}"
     d = max(dec, edge_decimals((lo, hi)))
     return f"{'> ' if exclusive_lo else ''}{fmt.pt_range(lo, hi, 'num', d)}"
 

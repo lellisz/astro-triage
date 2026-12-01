@@ -111,7 +111,7 @@ def test_protocol_text_follows_the_adr_status(synthetic, monkeypatch, status, ex
     monkeypatch.setattr(data_dl, "adr_status", lambda *a, **k: status)
     h = clean(pages.overview(synthetic, None))["headline"]
     if expect_text:
-        assert h["protocol_text"] == web_text.PROTOCOL_PROPOSED
+        assert h["protocol_text"] == web_text.headline_protocol_text(status)
     else:
         assert h["protocol_text"] is None
 

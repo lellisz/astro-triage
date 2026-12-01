@@ -262,9 +262,9 @@ def test_error_rows_four_rows_in_order_with_counts():
     rows = rows_of(error_release())
     assert tuple(r[0] for r in rows) == (
         gp.ALL_LABEL,
-        f"G < 18 ({gp.BRIGHTEST_LABEL})",
+        f"G < 18,0 ({gp.BRIGHTEST_LABEL})",
         f"z ≤ 0,001 ({gp.NEAREST_LABEL})",
-        "z ≥ 0,45",
+        "z ≥ 0,450",
     )
     assert [(r[1].n, r[1].errors) for r in rows] == [
         (60, 10),

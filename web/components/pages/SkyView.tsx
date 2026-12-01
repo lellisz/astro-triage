@@ -131,7 +131,6 @@ function Body({ props, tech }: { props: Props; tech: boolean }) {
           colorCap={colorCap}
           saturated={isSaturated(regions, mode, cap, hideBelow)}
           howText={howText}
-          hideBelowCount={hideBelow && mode === "count"}
           hideBelow={hideBelow}
           labels={mapLabels}
         />

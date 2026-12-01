@@ -219,7 +219,6 @@ export const skyMapLabels = {
   atLeast: "≥",
   howLabel: "Como ler:",
   hiddenInCountNote: "Regiões abaixo do piso ocultas também neste modo.",
-  mapScrollAria: "Mapa do céu",
 };
 
 // Modo simples (sem jargao): o tooltip troca "abaixo do piso" por palavras comuns.

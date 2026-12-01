@@ -101,7 +101,6 @@ function Verdicts({ c }: { c: Ok }) {
           diff: [g.diff.text, g.diff.ci_text],
         }))}
       />
-      {c.power_note ? <p className={styles.callout}>{c.power_note}</p> : null}
     </>
   );
 }
@@ -207,31 +206,40 @@ function Available({
     { key: "diferencas", label: L.tabDiffs, content: <Diffs c={c} figures={figures} /> },
     { key: "metodo", label: L.tabMethod, content: <Notes c={c} /> },
   ];
+  const result = (
+    <Panel id="cmp-result" title={L.result}>
+      <p className={styles.answer}>{c.answer_text}</p>
+      <p>{c.protocol_state_text}</p>
+      {tech ? (
+        <>
+          <p className={styles.muted}>{c.fixed_point.text}</p>
+          <Link className={o.techLink} href={simpleHref} aria-label={L.simpleLinkAria}>
+            {L.simpleLink}
+          </Link>
+        </>
+      ) : null}
+    </Panel>
+  );
   return (
     <div className={styles.stack}>
-      {tech ? <Tabs label={L.tabsLabel} tabs={tabs} lead={strip} /> : strip}
-      <Panel id="cmp-result" title={L.result}>
-        <p className={styles.answer}>{c.answer_text}</p>
-        <p>{c.protocol_state_text}</p>
-        {tech ? (
-          <>
-            <p className={styles.muted}>{c.fixed_point.text}</p>
-            <Link className={o.techLink} href={simpleHref} aria-label={L.simpleLinkAria}>
-              {L.simpleLink}
-            </Link>
-          </>
-        ) : null}
-      </Panel>
+      {/* Tecnico: faixa e segmentado no topo, o Resultado antes do conteudo das abas. */}
+      {tech ? (
+        <Tabs label={L.tabsLabel} tabs={tabs} lead={strip} between={result} />
+      ) : (
+        <>
+          {strip}
+          {result}
+        </>
+      )}
       <Models c={c} tech={tech} purityName={purityName} />
       {/* Modo simples: sem as abas (IC, sementes, diferencas pareadas); fica a figura simples,
-          a ressalva de poder e o link para o modo tecnico. */}
+          e o link para o modo tecnico. */}
       {tech ? null : (
         <Panel id="cmp-purity" title={purityName}>
           <p className={styles.muted}>{c.fixed_point.text_simple}</p>
           <Scroller label={L.purityRegion(purityName)}>
             <MplFigure id="pureza-sistemas-simples" figures={figures} />
           </Scroller>
-          {c.power_note ? <p className={styles.callout}>{c.power_note}</p> : null}
           <Link className={o.techLink} href={techHref} aria-label={overviewLabels.techLinkAria}>
             {overviewLabels.techLink}
           </Link>

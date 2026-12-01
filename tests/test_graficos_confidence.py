@@ -91,7 +91,7 @@ def test_bright_join_cites_the_galaxies_group_for_the_hidden_bands() -> None:
     join = G.graficos(_bright_release((3, 4)))["error_by_g"]["bright_join"]
     assert join["cls"] == "GALAXY"
     assert join["labels"] == ["14 a 15", "16 a 17"]
-    assert join["group_label"] == "G < 18"
+    assert join["group_label"] == "G < 18,0"
     assert join["group_n"] == {"value": 7, "text": "7"}
     for key in ("text", "text_simple"):
         assert "G < 18" in join[key] and "(7 objetos)" in join[key] and "14 a 15 e 16 a 17" in join[key]

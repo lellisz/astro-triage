@@ -11,12 +11,11 @@ export type MapLegendProps = {
   howText: string;
   labels: SkyMapLabels;
   saturated: boolean;
-  hideBelowCount?: boolean;
   // Regioes abaixo do piso ocultas: sem anel no mapa, o texto de leitura nao o cita.
   hideBelow?: boolean;
 };
 
-export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelowCount, hideBelow }: MapLegendProps) {
+export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelow }: MapLegendProps) {
   const gid = useId();
   const cap = mode === "rate" ? colorCap.rate : colorCap.count;
   const min = mode === "rate" ? ptPct(0, 0) : ptInt(0);
@@ -56,7 +55,7 @@ export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelo
           <strong>{labels.howLabel}</strong> {howText}
         </p>
       </div>
-      {hideBelowCount ? <p className={styles.howText}>{labels.hiddenInCountNote}</p> : null}
+      {hideBelow && mode === "count" ? <p className={styles.howText}>{labels.hiddenInCountNote}</p> : null}
     </div>
   );
 }

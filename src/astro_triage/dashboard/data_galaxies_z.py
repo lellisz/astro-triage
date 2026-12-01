@@ -27,8 +27,13 @@ Z_LOW: Final = 1e-3
 MAX_SCATTER_POINTS: Final = 5000
 
 
+def z_decimals() -> int:
+    """Decimals of every label of the z table, ``Z_LOW`` included."""
+    return edge_decimals((Z_LOW, *GALAXY_Z_EDGES))
+
+
 def z_low_label() -> str:
-    return f"z ≤ {fmt.pt_num(Z_LOW, 3)}"
+    return f"z ≤ {fmt.pt_num(Z_LOW, z_decimals())}"
 
 
 @dataclass(frozen=True)
@@ -121,7 +126,7 @@ def error_rate_table_z(rel: Release, model: str) -> pd.DataFrame:
     err = f"err_{model}"
     low = t[t["sdss_z"] <= Z_LOW]
     rows = [rate_row(z_low_label(), -math.inf, Z_LOW, low[err])]
-    dec = edge_decimals(GALAXY_Z_EDGES)
+    dec = z_decimals()
     for lo, hi in itertools.pairwise((Z_LOW, *GALAXY_Z_EDGES, math.inf)):
         sub = t[(t["sdss_z"] > Z_LOW) & (t["sdss_z"] >= lo) & (t["sdss_z"] < hi)]
         label = bin_label(lo, hi, exclusive_lo=lo == Z_LOW, dec=dec)

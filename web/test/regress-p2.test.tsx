@@ -102,7 +102,7 @@ describe("REV-P2-21: anel abaixo do piso recebe eventos de ponteiro", () => {
 });
 
 describe("REV-P2-22 e REV-P2-23: legenda", () => {
-  const legend = (mode: "rate" | "count", hideBelowCount?: boolean) =>
+  const legend = (mode: "rate" | "count", hideBelow?: boolean) =>
     renderToStaticMarkup(
       <MapLegend
         mode={mode}
@@ -110,7 +110,7 @@ describe("REV-P2-22 e REV-P2-23: legenda", () => {
         howText="texto de leitura"
         labels={skyMapLabels}
         saturated={false}
-        hideBelowCount={hideBelowCount}
+        hideBelow={hideBelow}
       />,
     );
 
