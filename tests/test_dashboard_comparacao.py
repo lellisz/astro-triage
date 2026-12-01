@@ -206,7 +206,11 @@ def test_a7_reads_fail_to_na(tmp_path):
         "# t\n\n- Status: **Accepted** (x)\n", encoding="utf-8"
     )
     assert DD.adr_status(tmp_path) == "Accepted"
-    assert "aceitação aberta" not in HD.reasons_html(0, True)
+    # The old check ("aceitação aberta" absent) could never fail: that phrase is not in src.
+    # The reason line does not take the ADR status, so pin its exact text instead.
+    assert HD.reasons_html(0, True) == (
+        "<p class='at-cap'>Razões: limitações da avaliação listadas abaixo.</p>"
+    )
 
 
 def test_a7_adr_status_first_word_and_file_choice(tmp_path):

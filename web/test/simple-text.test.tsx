@@ -9,8 +9,11 @@ import ComparePage from "@/app/comparacao-dl/page";
 import GalaxiesPage from "@/app/galaxias/page";
 import GraficosPage from "@/app/graficos/page";
 import OverviewPage from "@/app/page";
+import SkyPage from "@/app/ceu/page";
+import GlossaryPage from "@/app/glossario/page";
+import MethodPage from "@/app/metodo/page";
 import { Shell } from "@/components/shell/Shell";
-import { footer } from "@/content/labels";
+import { compareLabels, footer, methodLabels, pages } from "@/content/labels";
 import { loadPage } from "@/lib/data";
 
 const nav = vi.hoisted(() => ({ search: "", path: "/" }));
@@ -33,8 +36,16 @@ const PAGES = {
   "/galaxias": GalaxiesPage,
   "/comparacao-dl": ComparePage,
 } as const;
-type Route = keyof typeof PAGES;
-const ROUTES = Object.keys(PAGES) as Route[];
+// As 3 rotas que a Fase B acrescentou ao modo simples (D-06 cobre as 7).
+const MORE_PAGES = {
+  "/ceu": SkyPage,
+  "/metodo": MethodPage,
+  "/glossario": GlossaryPage,
+} as const;
+const ALL_PAGES = { ...PAGES, ...MORE_PAGES } as const;
+type Route = keyof typeof ALL_PAGES;
+const ROUTES = Object.keys(PAGES) as (keyof typeof PAGES)[];
+const ALL_ROUTES = Object.keys(ALL_PAGES) as Route[];
 
 const decode = (s: string) =>
   s
@@ -61,7 +72,7 @@ const renderHtml = (route: Route, search: string, withShell = true) => {
   nav.search = search;
   nav.path = route === "/" ? "/" : `${route}/`;
   try {
-    const Page = PAGES[route];
+    const Page = ALL_PAGES[route];
     const body = <Page />;
     return renderToStaticMarkup(withShell ? <Shell meta={loadPage("meta")}>{body}</Shell> : body);
   } finally {
@@ -181,15 +192,135 @@ describe("criterio 3: modo tecnico congelado (snapshot do texto visivel, sem fig
   }
 });
 
-describe("Visao geral simples: texto proibido e ordem do DOM (B4)", () => {
-  const FORBIDDEN = ["P3", "freeze", "results_dl", "Congelamento", "Texto original"];
+// D-06 (opcao a, 2026-11-30) e D-14: texto que nao pode aparecer no modo simples das 7 rotas.
+// Liberado no simples, e so isto, alem do portugues comum: IC, intervalo, p.p., regra, semente, δ.
+// Fronteira unicode-aware: "P2" conta, "MP2"/"P23"/"P2a" nao.
+const B = "(?<![\\p{L}\\p{N}_])";
+const E = "(?![\\p{L}\\p{N}_])";
+// Palavras funcionais e termos do projeto em ingles que nao sao palavras do portugues
+// ("for", "a", "as", "no", "quasar" ficam fora porque existem em portugues).
+const ENGLISH = [
+  "the", "and", "of", "is", "are", "with", "from", "this", "that", "which", "than", "by", "was",
+  "were", "has", "have", "will", "only", "between", "not", "seed", "seeds", "test", "validation",
+  "accuracy", "purity", "baseline", "network", "networks", "galaxy", "galaxies", "star", "stars",
+  "bright", "objects", "favours", "favors",
+];
+const FORBIDDEN: [string, RegExp][] = [
+  ["P1/P2/P3", new RegExp(`${B}P[123]${E}`, "gu")],
+  ["freeze", /freeze/giu],
+  ["Congelamento", /congelamento/giu],
+  ["results_dl", /results_dl/giu],
+  ["piso", /piso/giu],
+  ["bandas", /bandas/giu],
+  ["Texto original", /texto original/giu],
+  ["ingles", new RegExp(`${B}(?:${ENGLISH.join("|")})${E}`, "giu")],
+];
 
+// Texto que o leitor recebe: o visivel, o <title>/<desc> de todo SVG (inclusive os do
+// matplotlib) e todo aria-label.
+const readableText = (html: string): string => {
+  const svgText = [...html.matchAll(/<(title|desc)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => m[2]);
+  const aria = [...html.matchAll(/\baria-label="([^"]*)"/g)].map((m) => m[1]);
+  return [visibleText(html), ...svgText.map((t) => visibleText(t)), ...aria.map(decode)]
+    .join(" ‖ ")
+    .replace(/\s+/g, " ")
+    .trim();
+};
+
+// Jargao (lista JARGON) entra junto, exceto no glossario, cuja funcao e explicar esses termos.
+const scanForbidden = (page: string, text: string, withJargon = true): Hit[] => {
+  const hits: Hit[] = [];
+  // "piso" ja esta em FORBIDDEN (vale tambem no glossario); nao conta duas vezes.
+  const jargon = JARGON.filter(([t]) => t !== "piso");
+  for (const [term, re] of withJargon ? [...FORBIDDEN, ...jargon] : FORBIDDEN) {
+    for (const m of text.matchAll(re)) {
+      const i = m.index ?? 0;
+      const snippet = text.slice(Math.max(0, i - 50), i + m[0].length + 50);
+      hits.push({ page, term: `${term}: ${m[0]}`, snippet: `...${snippet}...` });
+    }
+  }
+  return hits;
+};
+
+describe("D-06: as 7 rotas do modo simples sem texto proibido nem ingles", () => {
+  it("o detector acha cada termo plantado e respeita a lista liberada", () => {
+    const planted = [
+      "como entregue · P2",
+      "P1, P3",
+      "freeze",
+      "Congelamento da validação",
+      "results_dl",
+      "Piso de relato",
+      "bandas A e B",
+      "Texto original",
+      "Selection by crossmatch with SDSS favours bright objects.",
+      "only one seed",
+      "the test set",
+    ];
+    for (const t of planted) expect(scanForbidden("t", t).length, t).toBeGreaterThan(0);
+    // liberados (D-06 a) e portugues comum que parece ingles
+    const allowed =
+      "IC 95% intervalo +1,00 p.p. regra sementes semente δ. Uma rede só vence se for melhor em quasar; " +
+      "MP2 P23 P2a teste testes as redes no céu a pureza objetos estrelas galáxias";
+    expect(fmtHits(scanForbidden("t", allowed))).toBe("");
+  });
+
+  it("o extrator le title/desc de SVG e aria-label, alem do texto visivel", () => {
+    const html =
+      "<p>ok</p><svg><title>freeze</title><desc>results_dl</desc></svg>" +
+      '<figure data-figure="x" aria-label="banda P3"><svg><title>the map</title></svg></figure>' +
+      '<div aria-label="Congelamento">x</div>';
+    const terms = scanForbidden("t", readableText(html)).map((h) => h.term);
+    expect(terms).toEqual([
+      "P1/P2/P3: P3",
+      "freeze: freeze",
+      "Congelamento: Congelamento",
+      "results_dl: results_dl",
+      "ingles: the",
+    ]);
+  });
+
+  // Violacoes conhecidas (findings TST-01..TST-04 do B12, 2026-12-01): estas rotas ainda mostram
+  // texto proibido no modo simples. O teste abaixo exige que a violacao exista; quando a
+  // correcao chegar ele falha, e a rota sai daqui e passa a ser cobrada pelo teste estrito.
+  const KNOWN_VIOLATIONS: Partial<Record<Route, string>> = {
+    "/": "TST-01: chip 'como entregue · P2'",
+    "/galaxias": "TST-01: chip 'como entregue · P2'",
+    "/metodo": "TST-02: P1-3, piso, prior, bootstrap, ingles e 'Texto original'",
+    "/glossario": "TST-03: P1, P2, P3 e 'Piso de relato'",
+  };
+  for (const route of ALL_ROUTES) {
+    const known = KNOWN_VIOLATIONS[route];
+    for (const search of ["", "tecnico=0"]) {
+      if (known) {
+        it(`${route}${search ? `?${search}` : ""}: violacao conhecida ainda presente (${known})`, () => {
+          const html = renderHtml(route, search);
+          const hits = scanForbidden(route, readableText(html), route !== "/glossario");
+          expect(hits.length, `${route} ficou limpa: tire-a de KNOWN_VIOLATIONS`).toBeGreaterThan(0);
+        });
+        continue;
+      }
+      it(`${route}${search ? `?${search}` : ""}: sem lang="en", P1-3, freeze, piso, bandas, ingles`, () => {
+        const html = renderHtml(route, search);
+        expect(html).not.toMatch(/\blang="en"/);
+        const text = readableText(html);
+        expect(text.length).toBeGreaterThan(100);
+        const hits = scanForbidden(route, text, route !== "/glossario");
+        expect(fmtHits(hits), `texto proibido em ${route} (pagina, termo, trecho)`).toBe("");
+      });
+    }
+  }
+});
+
+describe("Visao geral simples: texto proibido e ordem do DOM (B4)", () => {
   for (const search of ["", "tecnico=0"]) {
     it(`/${search ? `?${search}` : ""}: sem lang="en" nem texto interno`, () => {
       const html = renderHtml("/", search);
       expect(html).not.toContain('lang="en"');
       const text = visibleText(html);
-      for (const word of FORBIDDEN) expect(text, word).not.toContain(word);
+      for (const word of ["P3", "freeze", "results_dl", "Congelamento", "Texto original"]) {
+        expect(text, word).not.toContain(word);
+      }
     });
   }
 
@@ -209,5 +340,64 @@ describe("Visao geral simples: texto proibido e ordem do DOM (B4)", () => {
       at('id="ov-numbers"'),
     ];
     expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+});
+
+describe("Glossario: render da pagina", () => {
+  const slug = (term: string) =>
+    term
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+
+  it("titulo e cada termo do export com a definicao, na ordem, com ancora unica", () => {
+    const html = renderHtml("/glossario", "", false);
+    const entries = loadPage("method").glossary;
+    expect(entries.length).toBeGreaterThan(3);
+    expect(visibleText(html)).toContain(pages.glossary.title);
+    const re = /<div id="([^"]*)"[^>]*><dt[^>]*>([\s\S]*?)<\/dt><dd[^>]*>([\s\S]*?)<\/dd><\/div>/g;
+    const pairs = [...html.matchAll(re)].map((m) => ({
+      id: m[1],
+      term: decode(m[2]),
+      definition: decode(m[3]),
+    }));
+    expect(pairs).toEqual(
+      entries.map((e) => ({
+        id: slug(e.term),
+        term: e.term,
+        definition: e.definition ?? methodLabels.notAvailable,
+      })),
+    );
+    expect(new Set(pairs.map((p) => p.id)).size).toBe(pairs.length);
+    // ancora sem acento nem pontuacao (valores literais, nao recalculados)
+    expect(pairs.find((p) => p.term === "Calibração")?.id).toBe("calibracao");
+    expect(pairs.find((p) => p.term === "Aprendizado profundo (DL)")?.id).toBe("aprendizado-profundo-dl");
+  });
+});
+
+describe("Comparacao tecnica: faixa, segmentado, Resultado e so entao as abas", () => {
+  it("ordem do DOM e o link de volta ao simples dentro do Resultado", () => {
+    const html = renderHtml("/comparacao-dl", "tecnico=1", false);
+    const compare = loadPage("compare");
+    if (compare.status !== "ok") throw new Error("fixture de comparacao sem status ok");
+    const at = (marker: string) => {
+      const i = html.indexOf(marker);
+      expect(i, marker).toBeGreaterThan(-1);
+      return i;
+    };
+    const strip = at(compare.result_text);
+    const tablist = at('role="tablist"');
+    const result = at('id="cmp-result"');
+    const panel = at('role="tabpanel"');
+    expect([strip, tablist, result, panel]).toEqual([strip, tablist, result, panel].sort((a, b) => a - b));
+    // a faixa aparece uma vez so
+    expect(html.split(compare.result_text).length - 1).toBe(1);
+    // o link de volta aparece uma vez, entre o titulo do Resultado e a primeira aba
+    expect(html.split(`>${compareLabels.simpleLink}<`).length - 1).toBe(1);
+    const back = at(`>${compareLabels.simpleLink}<`);
+    expect(back).toBeGreaterThan(result);
+    expect(back).toBeLessThan(panel);
   });
 });
