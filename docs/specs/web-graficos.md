@@ -257,3 +257,27 @@ technical mode). Security review scope: A1.2 item 7 of ADR 0008.
 
 6 routes, seal, state kept, digit trace, n/a sweep, "ADR" sweep, 1440 and 390 px screenshots for
 the owner.
+
+---
+
+## Atualização de 2026-12-01 (ADR 0008, Amendment 4)
+
+Este spec descreve as tarefas G1 a G8 como foram planejadas. Duas coisas mudaram depois e valem
+mais que o texto acima.
+
+**Formato dos intervalos.** Os textos exportados escrevem o intervalo como "a a b", sem hífen entre
+as pontas, com as duas pontas no mesmo número de casas, por exemplo "IC 95%: 83,0% a 87,0%" (forma
+vista em `web/test/fixtures/fixture_v0/galaxies.json`). Todo sinal menos é U+2212 ("−"), nunca o hífen.
+A regra mora em `src/astro_triage/dashboard/fmt.py` (`pt` e o formatador de intervalo); o front só
+exibe o texto, sem formatar número.
+
+**Figuras matplotlib** (ids em `web/lib/figure-ids.ts`, construtores em
+`src/astro_triage/web_export/figures/charts.py`):
+- `/graficos`: `calibracao`, `taxa-por-g`, `taxa-por-g-simples`, `taxa-por-z-<classe>` (uma por série
+  de `error_by_z`) e `cmd-taxa` (só com `graficos.cmd` não nulo).
+- `/galaxias`: `galaxia-erros`, `galaxia-erros-simples` e `galaxia-redes` (só com alguma rede).
+- `/comparacao-dl`: `pureza-sistemas`, `pureza-sistemas-simples` e `decisao-diferencas-<classe>`, uma
+  por classe de `compare.grid` (só com `compare.status == "ok"`).
+- Visão geral: `quasar-pureza`, `quasar-completude`, `dsc-diferencas` e `ganho-<modelo>`.
+- `confusao` e `confusao-simples` não existem mais: a matriz de confusão e as barras de confiança são
+  React/HTML (ADR 0008, Amendment 3, D-08).

@@ -194,7 +194,7 @@ Head  = { schema_version: 1, release: string, provisional: true, generated_at: s
 - Emenda fase 2b (para revisão do owner): galaxies.json networks.{mlp_full,ftt_full} ganha `label: string` (html_dl.system_label).
 - Emenda fase 2b (para revisão do owner): galaxies.json networks.{mlp_full,ftt_full} ganha `word: string` (palavra do veredito, `grid.verdict.word`) e `diff: Est` (`est(d, lo, hi, kind="num", digits=4, signed=True)`: texto e IC da diferença D, para o desenho com linha de zero); `d`, `lo`, `hi` seguem como números.
 - Emenda fase 2b (para revisão do owner): galaxies.json ganha `floor_note: string` (frase com o piso de objetos por faixa, gerada em `pages.py` com `fmt.pt_int`); `verdict.scope_text` passa a ser tipado `string | null` no schema.ts, como o exportador já emitia quando o veredito é indisponível.
-- Emenda fase 2b (para revisão do owner): compare.json ganha `power_note: string | null` (POWER_PHRASE quando algum item de grid é underpowered; null se status != ok).
+- Emenda fase 2b (para revisão do owner): compare.json ganha `power_note: string | null` (POWER_PHRASE quando algum item de grid é underpowered; null se status != ok). **Revogada em 2026-12-01 (Amendment 4): `compare.json` não tem mais `power_note`.**
 - Emenda fase 2b (para revisão do owner): compare.json purity[] ganha `reference: boolean` (system == compare_model.REFERENCE_SYSTEM) e `net: string | null` (nome curto de compare_model.net_name, igual a pairs[].net e grid[].net; null na referência).
 - Emenda fase 2b (para revisão do owner): compare.json grid[] ganha `cls_label: string` (html_dl.class_label, o mesmo rótulo de descriptive[].cls).
 - Emenda fase 2b (para revisão do owner): compare.json grid[] e descriptive[] ganham `diff: Est` (`est(d, lo, hi, kind="num", digits=4, signed=True)`: texto e IC da diferença D por célula, para o forest plot e as tabelas); `d`, `lo`, `hi` seguem como números.
@@ -773,3 +773,40 @@ rule, seed and delta are allowed there; the forbidden list in the simple-mode te
 
 **Reversal trigger.** A contrast test fails; or the accent appears outside the allowed selectors;
 or the owner rejects the screenshots of phase C of the redesign.
+
+## Amendment 4 (2026-12-01): contract changes delivered by phase B of the redesign
+
+**Status.** Registro das decisões já aplicadas na fase B; os pontos marcados "owner, 2026-12-01" foram
+decididos pelo owner nessa data.
+
+**Decisão.**
+1. `compare.json` não tem mais `power_note` (owner, 2026-12-01). A nota de poder estatístico
+   continua só em `galaxies.json`, onde `power_note` segue como `string | null`. A emenda da fase 2b
+   que o criava em `compare.json` (Appendix A) está revogada.
+2. Em `/comparacao-dl`, o texto do estado do protocolo vem de `protocol_state_text` em
+   `compare.json`, gerado no Python por `web_text.protocol_state_text`. Essa é a fonte única: o front
+   não reescreve o texto. Um status ausente ou desconhecido vira "situação não disponível"
+   (`_PROTOCOL_UNKNOWN`), nunca "proposto"; a linha de resultado provisório da Visão geral
+   (`headline_protocol_text`) usa as mesmas palavras de estado.
+3. O modo técnico é decidido no navegador, pelo parâmetro `?tecnico=1` (`readState` em
+   `web/lib/ui-state.ts`), e por isso exige JavaScript. O HTML estático sai no modo simples (a menos
+   que `meta.default_state.tech` diga o contrário), e `TechOnly`, `SimpleNotice` e `StateChip` seguem
+   esse padrão: componentes de cliente dentro de `Suspense`, com o modo simples como fallback do HTML
+   estático. Consequência aceita pelo owner em 2026-12-01: o Método técnico não aparece sem
+   JavaScript.
+4. Figuras (`web_export/figures/charts.py`, ids espelhados em `web/lib/figure-ids.ts`):
+   - `galaxia-redes` é uma figura nova de `/galaxias`, só existe quando alguma rede tem célula em
+     `galaxies.networks`.
+   - As figuras de decisão de `/comparacao-dl` são uma por classe de `compare.grid`
+     (`decisao-diferencas-<classe>`), na ordem do grid, e só existem com `compare.status == "ok"`.
+   - As figuras `confusao` e `confusao-simples` saíram (D-08): a matriz de confusão e as barras de
+     confiança agora são React/HTML, como já dizia a Amendment 3. Intervalos e diferenças seguem em
+     matplotlib.
+5. Modo simples: o jargão liberado é exatamente {IC, intervalo, p.p., regra, semente, δ}
+   (`web/test/simple-text.test.tsx`, decisão D-06). Qualquer outro termo técnico fica fora dele. O
+   Glossário pode explicar P1–P3 e "piso" (no glossário, "Piso de relato") por ser a página que define
+   esses termos (owner, 2026-12-01).
+
+**Consequências.** `web/lib/schema.ts` e as views não leem `power_note` de `compare.json`; o fixture
+`fixture_v0` é regenerado sem ele. Intervalos são impressos como "a a b", sem hífen, e o menos é U+2212
+(`dashboard/fmt.py`).
