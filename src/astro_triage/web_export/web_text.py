@@ -50,6 +50,16 @@ ERROR_ROWS_NOTE: Final = (
     "As faixas listadas são pequenas (veja o n de cada uma); a taxa de todas as "
     "galáxias é calculada sobre o conjunto inteiro, por isso as duas não se contradizem."
 )
+
+
+def galaxy_power_note(power_phrase: str) -> str:
+    """The single sentence of the Galáxias networks panel when a tie lacks power."""
+    return (
+        "Sem diferença detectável. O intervalo é largo demais para dizer que são iguais: "
+        f"{power_phrase}."
+    )
+
+
 NETWORKS_ABSENT: Final = (
     "As redes neurais (MLP e FT-Transformer) não aparecem nesta página: desenhar a curva "
     "de calibração e a matriz delas exigiria reler as previsões do conjunto de teste, "

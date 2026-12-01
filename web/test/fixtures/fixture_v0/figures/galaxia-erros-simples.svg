@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="222" viewBox="0 0 640 222" role="img" aria-labelledby="galaxia-erros-simples-title" aria-describedby="galaxia-erros-simples-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="galaxia-erros-simples-title">Erro por grupo de galáxias</title><desc id="galaxia-erros-simples-desc">Todas as galáxias: 80,0%; mais brilhantes: n/a</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="222" viewBox="0 0 640 222" role="img" aria-labelledby="galaxia-erros-simples-title" aria-describedby="galaxia-erros-simples-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="galaxia-erros-simples-title">Erro por grupo de galáxias</title><desc id="galaxia-erros-simples-desc">Todas as galáxias: 80,0%, 15 galáxias; mais brilhantes: n/a</desc>
  <g id="galaxia-erros-simples-figure_1">
   <g id="galaxia-erros-simples-patch_1">
    <path d="M 0 222 
@@ -72,7 +72,7 @@ L 514 92
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="514" y="182" transform="rotate(-0 514 182)">80%</text>
    </g>
    <g id="galaxia-erros-simples-text_7">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="66" transform="rotate(-0 16 66)">Todas as galáxias</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="66" transform="rotate(-0 16 66)">Todas as galáxias, 15 galáxias</text>
    </g>
    <g id="galaxia-erros-simples-text_8">
     <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="522" y="87" transform="rotate(-0 522 87)">80,0%</text>

@@ -6,10 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { HBarCI, type HBarCIRow } from "@/components/charts/HBarCI";
 import { MplFigure } from "@/components/charts/MplFigure";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
+import { Details } from "@/components/kit/Details";
 import { Panel } from "@/components/kit/Panel";
 import { chartLabels, compareHref, galaxiesLabels as L } from "@/content/labels";
 import type { Figures } from "@/lib/figures";
-import { ptNum } from "@/lib/fmt";
 import type { Galaxies, GalaxyErrorRow, Meta, Rule } from "@/lib/schema";
 import { readState, withState, type UiState } from "@/lib/ui-state";
 import galaxiesStyles from "./galaxies.module.css";
@@ -68,14 +68,14 @@ function priorRows(meta: Meta, g: Galaxies, state: UiState, pick: "purity" | "co
   );
 }
 
-function Networks({ g, meta, state }: { g: Galaxies; meta: Meta; state: UiState }) {
-  const nets = Object.entries(g.networks).flatMap(([key, n]) => (n ? [{ key, n }] : []));
-  const rows = nets.map(({ n }) => ({
+// Figura de diferenca com a faixa δ e uma unica frase de poder; sem chips por rede.
+function Networks({ g, meta, state, figures }: { g: Galaxies; meta: Meta; state: UiState; figures: Figures }) {
+  const nets = Object.values(g.networks).flatMap((n) => (n ? [n] : []));
+  const rows = nets.map((n) => ({
     net: n.label,
     diff: n.diff.text,
     ci: n.diff.ci_text,
-    // Mesma regra do kind "pp" de types.py (x100, 2 casas, sufixo " p.p."), unidade de D.
-    delta: `${ptNum(n.delta * 100, 2)} p.p.`,
+    delta: n.delta_text,
     verdict: n.word,
   }));
   return (
@@ -85,28 +85,18 @@ function Networks({ g, meta, state }: { g: Galaxies; meta: Meta; state: UiState 
       {g.networks_note ? <p className={styles.callout}>{g.networks_note}</p> : null}
       {nets.length > 0 ? (
         <>
+          <Scroller label={L.networksRegion}>
+            <MplFigure id="galaxia-redes" figures={figures} />
+          </Scroller>
+          {g.power_note ? <p className={styles.callout}>{g.power_note}</p> : null}
           {state.tech ? <DataTable caption={L.netTableCaption} columns={netColumns} rows={rows} /> : null}
           <p>
             <Link href={withState(compareHref, state, meta.release)}>{L.compareLink}</Link>
           </p>
-          <ul className={galaxiesStyles.nets}>
-            {nets.map(({ key, n }) => (
-              <li key={key} className={galaxiesStyles.net} data-net={key} data-state={n.state}>
-                <strong>{n.label}</strong>
-                <span>
-                  {L.networkState}: {n.word}
-                </span>
-                {n.underpowered ? (
-                  <span className={galaxiesStyles.tag}>{L.networkUnderpowered}</span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
         </>
       ) : g.dl_error || g.networks_note ? null : (
         <p className={styles.callout}>{L.networksUnavailable}</p>
       )}
-      {g.power_note ? <p className={styles.callout}>{g.power_note}</p> : null}
     </>
   );
 }
@@ -148,10 +138,6 @@ function Body({ props, state }: { props: Props; state: UiState }) {
         </>
       ) : null}
 
-      <Panel id="gal-networks" title={L.networksTitle} subtitle={L.networksSub}>
-        <Networks g={g} meta={meta} state={state} />
-      </Panel>
-
       <Panel id="gal-errors" title={L.errorsTitle} subtitle={state.tech ? L.errorsSub : L.errorsSubSimple}>
         <Scroller label={L.errorsRegion}>
           <MplFigure id={state.tech ? "galaxia-erros" : "galaxia-erros-simples"} figures={figures} />
@@ -159,11 +145,17 @@ function Body({ props, state }: { props: Props; state: UiState }) {
         <p className={galaxiesStyles.errorsNote}>{g.error_rows_note}</p>
       </Panel>
 
+      <Panel id="gal-networks" title={L.networksTitle} subtitle={L.networksSub}>
+        <Networks g={g} meta={meta} state={state} figures={figures} />
+      </Panel>
+
       <Panel id="gal-limits" title={L.limitsTitle}>
-        <div className={galaxiesStyles.notes}>
-          <p>{g.floor_note}</p>
-          {g.crossmatch_note ? <p>{g.crossmatch_note}</p> : null}
-        </div>
+        <Details>
+          <div className={galaxiesStyles.notes}>
+            <p>{g.floor_note}</p>
+            {g.crossmatch_note ? <p>{g.crossmatch_note}</p> : null}
+          </div>
+        </Details>
       </Panel>
 
       <Panel id="gal-context" title={L.contextTitle} subtitle={L.contextSub}>

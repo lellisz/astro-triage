@@ -12,7 +12,7 @@ export default function GalaxiesPage() {
   return (
     <>
       <PageHeader eyebrow={eyebrow} title={title} lead={lead} leadSimple={leadSimple} showStateChip meta={meta} />
-      <GalaxiesView meta={meta} galaxies={galaxies} figures={loadFigures(galaxiesFigureIds())} />
+      <GalaxiesView meta={meta} galaxies={galaxies} figures={loadFigures(galaxiesFigureIds(galaxies))} />
     </>
   );
 }

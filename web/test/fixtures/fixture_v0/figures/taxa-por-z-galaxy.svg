@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="562" viewBox="0 0 640 562" role="img" aria-labelledby="taxa-por-z-galaxy-title" aria-describedby="taxa-por-z-galaxy-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="taxa-por-z-galaxy-title">Taxa de erro por faixa de redshift: Galáxia</title><desc id="taxa-por-z-galaxy-desc">Galáxia: </desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="582" viewBox="0 0 640 582" role="img" aria-labelledby="taxa-por-z-galaxy-title" aria-describedby="taxa-por-z-galaxy-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="taxa-por-z-galaxy-title">Taxa de erro por faixa de redshift: Galáxia</title><desc id="taxa-por-z-galaxy-desc">Galáxia: </desc>
  <g id="taxa-por-z-galaxy-figure_1">
   <g id="taxa-por-z-galaxy-patch_1">
-   <path d="M 0 562 
-L 640 562 
+   <path d="M 0 582 
+L 640 582 
 L 640 0 
 L 0 0 
-L 0 562 
+L 0 582 
 z
 " style="fill: none"/>
   </g>
@@ -108,31 +108,31 @@ L 461.007645 316
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="116.995871" y="306" transform="rotate(-90 116.995871 306)">n/a</text>
    </g>
    <g id="taxa-por-z-galaxy-text_10">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="174.98058" y="322" transform="rotate(-90 174.98058 322)">&gt; 0,001–0,05</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="174.98058" y="322" transform="rotate(-90 174.98058 322)">&gt; 0,001 a 0,050</text>
    </g>
    <g id="taxa-por-z-galaxy-text_11">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="174.98058" y="306" transform="rotate(-90 174.98058 306)">n/a</text>
    </g>
    <g id="taxa-por-z-galaxy-text_12">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="232.96529" y="322" transform="rotate(-90 232.96529 322)">0,05–0,1</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="232.96529" y="322" transform="rotate(-90 232.96529 322)">0,05 a 0,10</text>
    </g>
    <g id="taxa-por-z-galaxy-text_13">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="232.96529" y="306" transform="rotate(-90 232.96529 306)">n/a</text>
    </g>
    <g id="taxa-por-z-galaxy-text_14">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="290.95" y="322" transform="rotate(-90 290.95 322)">0,1–0,2</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="290.95" y="322" transform="rotate(-90 290.95 322)">0,10 a 0,20</text>
    </g>
    <g id="taxa-por-z-galaxy-text_15">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="290.95" y="306" transform="rotate(-90 290.95 306)">n/a</text>
    </g>
    <g id="taxa-por-z-galaxy-text_16">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="348.93471" y="322" transform="rotate(-90 348.93471 322)">0,2–0,3</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="348.93471" y="322" transform="rotate(-90 348.93471 322)">0,20 a 0,30</text>
    </g>
    <g id="taxa-por-z-galaxy-text_17">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="348.93471" y="306" transform="rotate(-90 348.93471 306)">n/a</text>
    </g>
    <g id="taxa-por-z-galaxy-text_18">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="406.91942" y="322" transform="rotate(-90 406.91942 322)">0,3–0,45</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="406.91942" y="322" transform="rotate(-90 406.91942 322)">0,30 a 0,45</text>
    </g>
    <g id="taxa-por-z-galaxy-text_19">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="406.91942" y="306" transform="rotate(-90 406.91942 306)">n/a</text>
@@ -144,22 +144,22 @@ L 461.007645 316
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="464.904129" y="306" transform="rotate(-90 464.904129 306)">n/a</text>
    </g>
    <g id="taxa-por-z-galaxy-text_22">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="287.053516" y="449.177344" transform="rotate(-0 287.053516 449.177344)">Redshift espectroscópico z (adimensional)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="287.053516" y="469.947656" transform="rotate(-0 287.053516 469.947656)">Redshift espectroscópico z (adimensional)</text>
    </g>
    <g id="taxa-por-z-galaxy-text_23">
     <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="21.89707" y="192" transform="rotate(-90 21.89707 192)">Taxa de erro (%)</text>
    </g>
    <g id="taxa-por-z-galaxy-text_24">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="477.177344" transform="rotate(-0 16 477.177344)">Nenhuma faixa acima do piso: sem taxa nesta figura</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="497.947656" transform="rotate(-0 16 497.947656)">Nenhuma faixa acima do piso: sem taxa nesta figura</text>
    </g>
    <g id="taxa-por-z-galaxy-text_25">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="497.177344" transform="rotate(-0 16 497.177344)">Barras verticais: IC 95% · linha interrompida: faixa abaixo do piso (n/a)</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="517.947656" transform="rotate(-0 16 517.947656)">Barras verticais: IC 95% · linha interrompida: faixa abaixo do piso (n/a)</text>
    </g>
    <g id="taxa-por-z-galaxy-text_26">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="525.177344" transform="rotate(-0 16 525.177344)">LightGBM completo · fixture_v0</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="545.947656" transform="rotate(-0 16 545.947656)">LightGBM completo · fixture_v0</text>
    </g>
    <g id="taxa-por-z-galaxy-text_27">
-    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="545.177344" transform="rotate(-0 16 545.177344)">Piso de 5 objetos por faixa</text>
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="565.947656" transform="rotate(-0 16 565.947656)">Piso de 5 objetos por faixa</text>
    </g>
   </g>
  </g>

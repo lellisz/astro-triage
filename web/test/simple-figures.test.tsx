@@ -63,14 +63,15 @@ const pages = {
 const pageIds = {
   overview: overviewFigureIds(overview.technical, meta.states),
   graficos: graficosFigureIds(graficos),
-  galaxias: galaxiesFigureIds(),
+  galaxias: galaxiesFigureIds(galaxies),
   comparacao: compareFigureIds(compare),
 };
 // B4: a Visao geral simples nao tem mais figura (a de barras 0-100%, quasar-resumo, saiu).
 const SIMPLE: Record<keyof typeof pages, string[]> = {
   overview: [],
   graficos: ["taxa-por-g-simples"],
-  galaxias: ["galaxia-erros-simples"],
+  // B7 (D-06 a): a figura de diferenca das redes, com IC e faixa δ, vale nos dois modos.
+  galaxias: ["galaxia-erros-simples", "galaxia-redes"],
   comparacao: ["pureza-sistemas-simples"],
 };
 

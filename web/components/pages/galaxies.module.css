@@ -24,39 +24,6 @@
   overflow-wrap: anywhere;
 }
 
-.nets {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.net {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-}
-
-.net strong {
-  color: var(--text-strong);
-}
-
-.tag {
-  padding: 0 var(--space-2);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  font-size: var(--text-sm);
-}
-
 .notes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -227,6 +227,7 @@ export type GalaxyNetwork = {
   lo: number;
   hi: number;
   delta: number;
+  delta_text: string;
   underpowered: boolean;
 };
 

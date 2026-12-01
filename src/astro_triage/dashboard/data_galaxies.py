@@ -50,9 +50,10 @@ def error_rate_table(
     else:
         assert edges is not None
         bounds = (-math.inf, *edges, math.inf)
+        dec = edge_decimals(edges)
         for lo, hi in itertools.pairwise(bounds):
             sub = t[(t[column] >= lo) & (t[column] < hi)]
-            rows.append(rate_row(bin_label(lo, hi), lo, hi, sub[f"err_{model}"]))
+            rows.append(rate_row(bin_label(lo, hi, dec=dec), lo, hi, sub[f"err_{model}"]))
         missing = t[t[column].isna()]
         if len(missing):
             rows.append(
@@ -61,13 +62,23 @@ def error_rate_table(
     return pd.DataFrame(rows)
 
 
-def bin_label(lo: float, hi: float, exclusive_lo: bool = False) -> str:
-    """pt-BR band label; ``exclusive_lo`` marks a band that does not include its lower edge."""
+def bin_label(lo: float, hi: float, exclusive_lo: bool = False, dec: int = 0) -> str:
+    """pt-BR band label; ``exclusive_lo`` marks a band that does not include its lower edge.
+
+    A closed band is "a a b" from the single formatter; ``dec`` is the minimum number of
+    decimals (the table's, from ``edge_decimals``), raised when an edge needs more.
+    """
     if math.isinf(lo):
         return f"< {fmt.pt_g(hi)}"
     if math.isinf(hi):
         return f"≥ {fmt.pt_g(lo)}"
-    return f"{'> ' if exclusive_lo else ''}{fmt.pt_g(lo)}–{fmt.pt_g(hi)}"
+    d = max(dec, edge_decimals((lo, hi)))
+    return f"{'> ' if exclusive_lo else ''}{fmt.pt_range(lo, hi, 'num', d)}"
+
+
+def edge_decimals(edges: tuple[float, ...]) -> int:
+    """Decimals that keep every edge exact (as ``pt_g`` shows it), for one table's labels."""
+    return max((len(fmt.pt_g(x).partition(",")[2]) for x in edges), default=0)
 
 
 def rate_row(label: str, lo: float, hi: float, errors: pd.Series) -> dict:

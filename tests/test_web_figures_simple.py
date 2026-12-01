@@ -289,12 +289,17 @@ def _bar_labels(svg: str) -> list[str]:
             and a.get("x") == "16"]
 
 
+def _no_size(label: str) -> str:
+    return re.sub(r", [\d.]+ galáxias$", "", label)
+
+
 def test_4_galaxy_simple_has_exactly_the_non_redshift_groups(simple, pages):
     labels = [r["label"] for r in pages["galaxies"]["error_rows"]]
     assert len(labels) == 4 and NEAREST in labels and FARTHEST in labels, labels  # the filter is not vacuous
     want = [lab for lab in labels if lab not in (NEAREST, FARTHEST)]
     assert want == ["Todas as galáxias", "mais brilhantes"]
-    got = _bar_labels(simple["galaxia-erros-simples"])
+    # B7: each group label carries its size ("<label>, <n> galáxias")
+    got = [_no_size(t) for t in _bar_labels(simple["galaxia-erros-simples"])]
     assert got == want, got
     every = " ".join(_all_text(simple["galaxia-erros-simples"]))
     assert NEAREST not in every and FARTHEST not in every
@@ -322,7 +327,7 @@ def test_4_galaxy_simple_filters_by_position_with_real_band_labels(tmp_path):
     _edit(data, "galaxies", _real_band_rows)
     write_figures(data, tmp_path / "out", REL)
     svg = (tmp_path / "out" / REL / "figures" / "galaxia-erros-simples.svg").read_text(encoding="utf-8")
-    assert _bar_labels(svg) == ["Todas as galáxias", "mais brilhantes"]
+    assert [_no_size(t) for t in _bar_labels(svg)] == ["Todas as galáxias", "mais brilhantes"]
     every = " ".join(_all_text(svg))
     assert "redshift" not in every and "z " not in every, every
 

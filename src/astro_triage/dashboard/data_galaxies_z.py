@@ -14,6 +14,7 @@ from astro_triage.dashboard import fmt
 from astro_triage.dashboard.data_galaxies import (
     GALAXY_Z_EDGES,
     bin_label,
+    edge_decimals,
     rate_row,
 )
 from astro_triage.dashboard.data_release import SEED, Release
@@ -120,11 +121,11 @@ def error_rate_table_z(rel: Release, model: str) -> pd.DataFrame:
     err = f"err_{model}"
     low = t[t["sdss_z"] <= Z_LOW]
     rows = [rate_row(z_low_label(), -math.inf, Z_LOW, low[err])]
+    dec = edge_decimals(GALAXY_Z_EDGES)
     for lo, hi in itertools.pairwise((Z_LOW, *GALAXY_Z_EDGES, math.inf)):
         sub = t[(t["sdss_z"] > Z_LOW) & (t["sdss_z"] >= lo) & (t["sdss_z"] < hi)]
-        rows.append(
-            rate_row(bin_label(lo, hi, exclusive_lo=lo == Z_LOW), lo, hi, sub[err])
-        )
+        label = bin_label(lo, hi, exclusive_lo=lo == Z_LOW, dec=dec)
+        rows.append(rate_row(label, lo, hi, sub[err]))
     missing = t[t["sdss_z"].isna()]
     if len(missing):
         rows.append(rate_row("sem medida", math.nan, math.nan, missing[err]))

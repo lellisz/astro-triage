@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="344" viewBox="0 0 640 344" role="img" aria-labelledby="galaxia-redes-title" aria-describedby="galaxia-redes-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="galaxia-redes-title">Redes neurais contra o LightGBM</title><desc id="galaxia-redes-desc">FT-Transformer completo − LightGBM: +10,00 p.p. (IC 95%: +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor; MLP completo − LightGBM: +0,10 p.p. (IC 95%: −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável</desc>
+ <g id="galaxia-redes-figure_1">
+  <g id="galaxia-redes-patch_1">
+   <path d="M 0 344 
+L 640 344 
+L 640 0 
+L 0 0 
+L 0 344 
+z
+" style="fill: none"/>
+  </g>
+  <g id="galaxia-redes-axes_1">
+   <g id="galaxia-redes-patch_2">
+    <path d="M 74.4 90 
+L 141.6 90 
+L 141.6 114 
+L 74.4 114 
+z
+" style="fill: #ffffff; fill-opacity: 0.07"/>
+   </g>
+   <g id="galaxia-redes-patch_3">
+    <path d="M 74.4 160 
+L 141.6 160 
+L 141.6 184 
+L 74.4 184 
+z
+" style="fill: #ffffff; fill-opacity: 0.07"/>
+   </g>
+   <g id="galaxia-redes-line2d_1">
+    <path d="M 24 58 
+L 24 206 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="galaxia-redes-line2d_2">
+    <path d="M 108 58 
+L 108 206 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="galaxia-redes-line2d_3">
+    <path d="M 192 58 
+L 192 206 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="galaxia-redes-line2d_4">
+    <path d="M 276 58 
+L 276 206 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="galaxia-redes-line2d_5">
+    <path d="M 360 58 
+L 360 206 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="galaxia-redes-line2d_6">
+    <path d="M 444 58 
+L 444 206 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="galaxia-redes-line2d_7">
+    <path d="M 108 58 
+L 108 206 
+" style="fill: none; stroke-dasharray: 4,4; stroke-dashoffset: 0; stroke: #8c8c8c"/>
+   </g>
+   <g id="galaxia-redes-line2d_8">
+    <path d="M 24 206 
+L 444 206 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="galaxia-redes-line2d_9">
+    <path d="M 192 102 
+L 360 102 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
+   </g>
+   <g id="galaxia-redes-line2d_10">
+    <path d="M 276 94 
+L 276 110 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="galaxia-redes-line2d_11">
+    <path d="M 91.2 172 
+L 124.8 172 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
+   </g>
+   <g id="galaxia-redes-line2d_12">
+    <path d="M 109.68 164 
+L 109.68 180 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="galaxia-redes-text_1">
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Redes neurais contra o LightGBM</text>
+   </g>
+   <g id="galaxia-redes-text_2">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="42" transform="rotate(-0 16 42)">Pureza de galáxia · diferença de cada rede menos o LightGBM</text>
+   </g>
+   <g id="galaxia-redes-text_3">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="80" transform="rotate(-0 16 80)">FT-Transformer completo − LightGBM · melhor</text>
+   </g>
+   <g id="galaxia-redes-text_4">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="150" transform="rotate(-0 16 150)">MLP completo − LightGBM · sem diferença detectável</text>
+   </g>
+   <g id="galaxia-redes-text_5">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="24" y="228" transform="rotate(-0 24 228)">−5</text>
+   </g>
+   <g id="galaxia-redes-text_6">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="108" y="228" transform="rotate(-0 108 228)">0</text>
+   </g>
+   <g id="galaxia-redes-text_7">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="192" y="228" transform="rotate(-0 192 228)">+5</text>
+   </g>
+   <g id="galaxia-redes-text_8">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="276" y="228" transform="rotate(-0 276 228)">+10</text>
+   </g>
+   <g id="galaxia-redes-text_9">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="360" y="228" transform="rotate(-0 360 228)">+15</text>
+   </g>
+   <g id="galaxia-redes-text_10">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="444" y="228" transform="rotate(-0 444 228)">+20</text>
+   </g>
+   <g id="galaxia-redes-text_11">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="454" y="107" transform="rotate(-0 454 107)">+10,00 p.p.</text>
+   </g>
+   <g id="galaxia-redes-text_12">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="454" y="127" transform="rotate(-0 454 127)">+5,00 p.p. a +15,00 p.p.</text>
+   </g>
+   <g id="galaxia-redes-text_13">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="454" y="177" transform="rotate(-0 454 177)">+0,10 p.p.</text>
+   </g>
+   <g id="galaxia-redes-text_14">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="454" y="197" transform="rotate(-0 454 197)">−1,00 p.p. a +1,00 p.p.</text>
+   </g>
+   <g id="galaxia-redes-text_15">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="234" y="252" transform="rotate(-0 234 252)">Diferença de pureza (p.p.)</text>
+   </g>
+   <g id="galaxia-redes-text_16">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="280" transform="rotate(-0 16 280)">Traço horizontal: IC 95% · traço vertical: diferença · tracejado: zero</text>
+   </g>
+   <g id="galaxia-redes-text_17">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="300" transform="rotate(-0 16 300)">Faixa clara: ±δ = 2,00 p.p.</text>
+   </g>
+   <g id="galaxia-redes-text_18">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="328" transform="rotate(-0 16 328)">LightGBM, MLP e FT-Transformer · fixture_v0</text>
+   </g>
+  </g>
+ </g>
+</svg>

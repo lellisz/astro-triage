@@ -36,6 +36,7 @@ EXPECTED_IDS = {
     "quasar-pureza",
     "quasar-completude",
     "galaxia-erros",
+    "galaxia-redes",
     "dsc-diferencas",
     "decisao-diferencas-qso",
     "decisao-diferencas-galaxy",
@@ -356,6 +357,7 @@ def _source_values(p: dict[str, dict]) -> dict[str, list[str]]:
         "quasar-pureza": [r["purity"]["text"] for r in o["rows"] if _rep(r["purity"])],
         "quasar-completude": [r["completeness"]["text"] for r in o["rows"] if _rep(r["completeness"])],
         "galaxia-erros": [r["n"]["text"] for r in ga["error_rows"]],
+        "galaxia-redes": [n["diff"]["text"] for n in ga["networks"].values() if n is not None],
         "dsc-diferencas": [o["technical"]["dsc"]["n_rows"]["text"]]
         + [d["est"]["text"] for d in o["technical"]["dsc"]["paired_diffs"] if _rep(d["est"])],
         **{f"decisao-diferencas-{cls.lower()}": [_pt(gr["d"] * 100, 2, sign=True).replace("-", "−") + " p.p."

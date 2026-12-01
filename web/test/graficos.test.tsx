@@ -270,7 +270,7 @@ describe("/graficos: galáxias brilhantes abaixo do piso no painel por G (item 5
     const data = structuredClone(graficos);
     data.error_by_g.bright_join = {
       cls: "GALAXY",
-      labels: ["16–17", "17–18"],
+      labels: ["16 a 17", "17 a 18"],
       group_label: "G < 18",
       group_n: { value: 1, text: "1" },
       text: "NOTA-TECNICA",
@@ -282,13 +282,13 @@ describe("/graficos: galáxias brilhantes abaixo do piso no painel por G (item 5
   it("bright_join presente marca só as linhas de galáxia listadas, com o motivo de cada modo", () => {
     const tech = byG(render("tecnico=1", withJoin()));
     const simple = byG(render("", withJoin()));
-    for (const label of ["16–17", "17–18"]) {
+    for (const label of ["16 a 17", "17 a 18"]) {
       expect(tech).toContain(`Galáxia ${label} n/a abaixo do piso`);
       expect(simple).toContain(`Galáxia ${label} n/a poucos objetos`);
     }
     expect(tech.split("abaixo do piso").length - 1).toBe(2);
     expect(simple.split("poucos objetos").length - 1).toBe(2);
-    expect(tech).not.toContain("Estrela 16–17 n/a abaixo do piso");
+    expect(tech).not.toContain("Estrela 16 a 17 n/a abaixo do piso");
   });
 
   it("o texto da nota é text no técnico e text_simple no simples", () => {

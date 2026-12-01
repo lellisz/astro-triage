@@ -515,9 +515,16 @@ def galaxy_errors_simple(p: Pages) -> Figure:
         raise FigureError(f"galaxies.error_rows: esperadas 4 linhas, vieram {len(every)}")
     rows = every[:2]
     cv = Canvas("galaxia-erros-simples", "Erro por grupo de galáxias", "", simple=True)
-    bars = [_Bar(r["label"], _plain(r["rate"])) for r in rows]
+    # The size goes after a comma: "·" is the source-line separator the simple figures never print.
+    bars = [_Bar(", ".join(s for s in (r["label"], _galaxies_n(r)) if s), _plain(r["rate"])) for r in rows]
     _hbars(cv, bars, _top([r["rate"]["point"] or 0 for r in rows]), "Taxa de erro (%)", simple=True)
-    return _done(cv, "", "; ".join(f"{r['label']}: {r['rate']['text']}" for r in rows), rel)
+    return _done(cv, "", "; ".join(", ".join(s for s in (f"{r['label']}: {r['rate']['text']}", _galaxies_n(r)) if s)
+                                   for r in rows), rel)
+
+
+def _galaxies_n(row: Mapping[str, Any]) -> str:
+    """Group size in words for the simple figure; empty when the group is below the floor."""
+    return "" if row["n"]["value"] is None else f"{row['n']['text']} galáxias"
 
 
 # 6, 10 ----------------------------------------------------------- interval rows
@@ -649,6 +656,31 @@ def _decision(cls: str) -> Callable[[Pages], Figure]:
     return build
 
 
+def galaxy_networks_present(p: Pages) -> bool:
+    return any(n is not None for n in p["galaxies"]["networks"].values())
+
+
+def galaxy_networks(p: Pages) -> Figure:
+    nets = [n for n in p["galaxies"]["networks"].values() if n is not None]
+    rel = p["meta"]["release"]
+    sub = "Pureza de galáxia · diferença de cada rede menos o LightGBM"
+    cv = Canvas("galaxia-redes", "Redes neurais contra o LightGBM", sub)
+    rows = [
+        _Row(f"{n['label']} − LightGBM · {n['word']}", n["lo"] * 100, n["hi"] * 100, n["d"] * 100,
+             n["diff"]["text"], _ci(n["diff"]["ci_text"]), band=n["delta"] * 100)
+        for n in nets if None not in (n["d"], n["lo"], n["hi"], n["delta"])
+    ]
+    _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de pureza (p.p.)", zero=True)
+    cv.notes([
+        "Traço horizontal: IC 95% · traço vertical: diferença · tracejado: zero",
+        *dict.fromkeys(f"Faixa clara: ±δ = {n['delta_text']}" for n in nets),
+    ])
+    cv.source("LightGBM, MLP e FT-Transformer", rel, None)
+    desc = "; ".join(f"{n['label']} − LightGBM: {n['diff']['text']} ({n['diff']['ci_text']}), "
+                     f"δ {n['delta_text']}, {n['word']}" for n in nets)
+    return _done(cv, sub, desc, rel)
+
+
 # 7 ---------------------------------------------------------------- feature gain
 def _importance(index: int) -> Callable[[Pages], Figure]:
     def build(p: Pages) -> Figure:
@@ -736,13 +768,15 @@ def builders(p: Pages) -> list[Callable[[Pages], Figure]]:
     summaries = [_quasar_summary(s["rule"], s["prior"]) for s in p["meta"]["states"]]
     # Same rule as web/lib/figure-ids.ts: one decision chart per class of compare.grid, in grid order.
     decisions = [_decision(cls) for cls in dict.fromkeys(gr["cls"] for gr in p["compare"]["grid"])] if cmp_ok else []
+    # Same rule as web/lib/figure-ids.ts: "galaxia-redes" exists only when a network has a cell.
+    nets_ok = galaxy_networks_present(p)
     return [
         calibration, rate_by_g, rate_by_g_simple, *zs,
         *([cmd_map] if cmd_ok else []),
         _quasar("purity", "quasar-pureza", "Pureza de quasar por regra e prior", "Pureza de quasar (%)"),
         _quasar("completeness", "quasar-completude", "Completude de quasar por regra e prior",
                 "Completude de quasar (%)"),
-        *summaries, galaxy_errors, galaxy_errors_simple, dsc_diffs,
+        *summaries, galaxy_errors, galaxy_errors_simple, *([galaxy_networks] if nets_ok else []), dsc_diffs,
         *decisions, *_models(p),
         *([purity_range, purity_simple] if cmp_ok else []),
     ]

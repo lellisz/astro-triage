@@ -31,9 +31,14 @@
    "title": "Taxa de erro por grupo de galáxias"
   },
   "galaxia-erros-simples": {
-   "aria_label": "Erro por grupo de galáxias: Todas as galáxias: 80,0%; mais brilhantes: n/a",
+   "aria_label": "Erro por grupo de galáxias: Todas as galáxias: 80,0%, 15 galáxias; mais brilhantes: n/a",
    "caption": "Erro por grupo de galáxias. fixture_v0.",
    "title": "Erro por grupo de galáxias"
+  },
+  "galaxia-redes": {
+   "aria_label": "Redes neurais contra o LightGBM: FT-Transformer completo − LightGBM: +10,00 p.p. (IC 95%: +5,00 p.p. a +15,00 p.p.), δ 2,00 p.p., melhor; MLP completo − LightGBM: +0,10 p.p. (IC 95%: −1,00 p.p. a +1,00 p.p.), δ 2,00 p.p., sem diferença detectável",
+   "caption": "Redes neurais contra o LightGBM. Pureza de galáxia · diferença de cada rede menos o LightGBM. fixture_v0.",
+   "title": "Redes neurais contra o LightGBM"
   },
   "ganho-lgbm-full": {
    "aria_label": "Ganho por atributo: LightGBM completo: f_b: 60,0%; f_a: 40,0%",
@@ -101,7 +106,7 @@
    "title": "Taxa de erro por faixa de redshift: Galáxia"
   },
   "taxa-por-z-qso": {
-   "aria_label": "Taxa de erro por faixa de redshift: Quasar: Quasar: 0,5–1 80,0% (37,6% a 96,4%), 1–1,5 62,5% (30,6% a 86,3%)",
+   "aria_label": "Taxa de erro por faixa de redshift: Quasar: Quasar: 0,5 a 1,0 80,0% (37,6% a 96,4%), 1,0 a 1,5 62,5% (30,6% a 86,3%)",
    "caption": "Taxa de erro por faixa de redshift: Quasar. LightGBM completo · conjunto de teste · Quasar. fixture_v0.",
    "title": "Taxa de erro por faixa de redshift: Quasar"
   }

@@ -1,6 +1,6 @@
 // Ids das figuras de cada pagina, derivados do JSON da pagina com a mesma regra do export
 // (astro_triage.web_export.figures.charts.builders). Sem disco: serve a pagina e a view.
-import type { Compare, Graficos, Meta, Overview } from "./schema";
+import type { Compare, Galaxies, Graficos, Meta, Overview } from "./schema";
 
 export const zFigureId = (cls: string): string => `taxa-por-z-${cls.toLowerCase()}`;
 export const gainFigureId = (model: string): string => `ganho-${model.replace(/_/g, "-")}`;
@@ -27,7 +27,12 @@ export function overviewFigureIds(technical: Overview["technical"], states: Meta
   ];
 }
 
-export const galaxiesFigureIds = (): string[] => ["galaxia-erros", "galaxia-erros-simples"];
+// "galaxia-redes" so existe com alguma rede, como em charts.galaxy_networks_present.
+export const galaxiesFigureIds = (g: Galaxies): string[] => [
+  "galaxia-erros",
+  "galaxia-erros-simples",
+  ...(Object.values(g.networks).some((n) => n !== null) ? ["galaxia-redes"] : []),
+];
 
 export const decisionFigureId = (cls: string): string => `decisao-diferencas-${cls.toLowerCase()}`;
 

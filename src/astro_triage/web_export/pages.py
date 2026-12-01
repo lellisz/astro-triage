@@ -51,7 +51,7 @@ from astro_triage.dashboard.limits_pt import omit_record_refs, translate
 from astro_triage.dashboard.ui_state import LINE_LABEL, UiState
 from astro_triage.evaluation import dl_compare
 from astro_triage.web_export import web_text
-from astro_triage.web_export.types import est, from_value, head, num
+from astro_triage.web_export.types import PP_DIGITS, est, from_value, head, num
 
 MODEL: Final = "lgbm_full"
 DSC_POPULATION: Final = "c_sdsc"
@@ -738,6 +738,11 @@ def _networks(cells: dict[str, data_dl.ClassCell | None]) -> dict:
             "lo": cell.lo,
             "hi": cell.hi,
             "delta": cell.delta,
+            "delta_text": (
+                NA_WORD
+                if cell.delta is None
+                else f"{fmt.pt(cell.delta * 100, 'num', dec=PP_DIGITS)}{fmt.PP_SUFFIX}"
+            ),
             "underpowered": grid.underpowered,
         }
     return out
@@ -794,6 +799,18 @@ def _bands_table(table: pd.DataFrame, floor: int) -> list[dict]:
     return out
 
 
+def _portuguese(text: str | None) -> str | None:
+    """The artifact sentence in Portuguese; None without a translation.
+
+    The page shows no English: an untranslated limitation stays on the Método page, where
+    it carries the untranslated marker.
+    """
+    if text is None:
+        return None
+    shown, translated = translate(text)
+    return shown if translated else None
+
+
 def galaxies(rel: D.Release) -> dict:
     """galaxies.json: GALAXY purity and completeness by rule and prior, verdict, networks."""
     shipped = data_galaxy_prior.load_galaxy_prior_block(rel, "as_shipped")
@@ -820,8 +837,10 @@ def galaxies(rel: D.Release) -> dict:
             "scope_text": None if unavailable else scope,
         },
         "networks": networks,
-        "power_note": _power_note(
-            any(n is not None and n["underpowered"] for n in networks.values())
+        "power_note": (
+            web_text.galaxy_power_note(CT.POWER_PHRASE)
+            if any(n is not None and n["underpowered"] for n in networks.values())
+            else None
         ),
         "networks_note": (
             HD.UNAVAILABLE_NOTE
@@ -838,7 +857,7 @@ def galaxies(rel: D.Release) -> dict:
             f"Faixas com menos de {fmt.pt(floor, 'count')} objetos não têm taxa "
             "confiável e aparecem como n/a."
         ),
-        "crossmatch_note": translate(note)[0] if note else None,
+        "crossmatch_note": _portuguese(note),
         "technical": {
             "by_g": _bands_table(by_g, floor),
             "by_z": _bands_table(by_z, floor),

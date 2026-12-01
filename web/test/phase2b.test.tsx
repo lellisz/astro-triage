@@ -360,9 +360,10 @@ describe("A3 Galaxias: tabelas tecnicas so com tecnico=1; power_note", () => {
     }
   });
 
-  it("REV-01 controle: δ = 0.005 vira '0,50 p.p.' (x100, 2 casas, nao fixo)", () => {
+  // B7: a margem vem pronta do exportador (delta_text); a view nao formata.
+  it("REV-01 controle: a coluna mostra delta_text do JSON, sem conta na view", () => {
     const g = clone(galaxies);
-    for (const n of Object.values(g.networks)) if (n) n.delta = 0.005;
+    for (const n of Object.values(g.networks)) if (n) n.delta_text = "0,50 p.p.";
     const rows = netCells(g);
     expect(rows).toHaveLength(2);
     for (const cells of rows) expect(cells[3]).toBe("0,50 p.p.");
