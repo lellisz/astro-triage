@@ -17,6 +17,13 @@
   overflow: visible;
 }
 
+/* Variante estreita (viewBox de 260): escala entre 1 e 1,25. Vence o piso de 640px do
+   conteiner rolavel da pagina. */
+.svg.narrow {
+  min-width: 260px;
+  max-width: 325px;
+}
+
 .label,
 .value,
 .tick {

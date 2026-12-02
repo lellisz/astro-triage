@@ -191,6 +191,49 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* No celular a tabela empilhada mostra cada linha como um bloco de duas colunas: o primeiro
+   campo na largura toda, os demais lado a lado. O cabecalho usa a mesma grade. */
+@media (max-width: 640px) {
+  /* Empilhada nao rola de lado: sem a sombra que indicaria conteudo escondido. */
+  .tableWrap:has(> .stacked) {
+    background: none;
+  }
+
+  .table.stacked,
+  .table.stacked thead,
+  .table.stacked tbody {
+    display: block;
+  }
+
+  .table.stacked tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table.stacked th,
+  .table.stacked td {
+    position: static;
+    min-width: 0;
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .table.stacked th:first-child,
+  .table.stacked td:first-child {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  .table.stacked .secondary {
+    order: 1;
+  }
+}
+
 .tabs {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

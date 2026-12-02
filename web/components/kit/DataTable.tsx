@@ -2,7 +2,8 @@ import { Fragment, useId } from "react";
 import { kitLabels } from "@/content/labels";
 import styles from "./kit.module.css";
 
-export type DataColumn = { key: string; label: string; numeric?: boolean };
+// secondary: no layout empilhado, a coluna vem depois das outras.
+export type DataColumn = { key: string; label: string; numeric?: boolean; secondary?: boolean };
 
 // Celula sem valor confiavel: { na: motivo } mostra "n/a" seguido do motivo.
 // Lista de textos: uma linha por item, sem juntar nem formatar no front.
@@ -13,6 +14,8 @@ type DataTableProps = {
   columns: readonly DataColumn[];
   rows: readonly Record<string, DataCell>[];
   labelledBy?: string;
+  // Em tela pequena cada linha vira um bloco, sem rolagem horizontal.
+  stacked?: boolean;
 };
 
 const isLines = (value: DataCell): value is readonly string[] => Array.isArray(value);
@@ -34,8 +37,28 @@ function Cell({ value }: { value: DataCell | undefined }) {
   );
 }
 
-export function DataTable({ caption, columns, rows, labelledBy }: DataTableProps) {
+// Mudar o display da tabela pode apagar a semantica nativa em alguns navegadores: os papeis
+// explicitos a repoem. As linhas sao estaticas, entao basta aplicar na montagem.
+const TABLE_ROLES = [
+  ["thead, tbody", "rowgroup"],
+  ["tr", "row"],
+  ["th", "columnheader"],
+  ["td", "cell"],
+] as const;
+
+function restoreTableRoles(table: HTMLTableElement | null): void {
+  if (!table) return;
+  table.setAttribute("role", "table");
+  for (const [selector, role] of TABLE_ROLES) {
+    table.querySelectorAll(selector).forEach((el) => el.setAttribute("role", role));
+  }
+}
+
+export function DataTable({ caption, columns, rows, labelledBy, stacked }: DataTableProps) {
   const captionId = useId();
+  const cellClass = (c: DataColumn) =>
+    [c.numeric ? styles.num : "", stacked && c.secondary ? styles.secondary : ""].filter(Boolean).join(" ") ||
+    undefined;
   return (
     <div className={styles.tableBlock}>
       {labelledBy ? null : (
@@ -49,11 +72,15 @@ export function DataTable({ caption, columns, rows, labelledBy }: DataTableProps
         tabIndex={0}
         aria-label={`${kitLabels.tableRegion}: ${caption}`}
       >
-        <table className={styles.table} aria-labelledby={labelledBy ?? captionId}>
+        <table
+          ref={stacked ? restoreTableRoles : undefined}
+          className={stacked ? `${styles.table} ${styles.stacked}` : styles.table}
+          aria-labelledby={labelledBy ?? captionId}
+        >
           <thead>
             <tr>
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={c.numeric ? styles.num : undefined}>
+                <th key={c.key} scope="col" className={cellClass(c)}>
                   {c.label}
                 </th>
               ))}
@@ -63,7 +90,7 @@ export function DataTable({ caption, columns, rows, labelledBy }: DataTableProps
             {rows.map((row, i) => (
               <tr key={i}>
                 {columns.map((c) => (
-                  <td key={c.key} className={c.numeric ? styles.num : undefined}>
+                  <td key={c.key} className={cellClass(c)}>
                     <Cell value={row[c.key]} />
                   </td>
                 ))}

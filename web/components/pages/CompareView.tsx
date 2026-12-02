@@ -29,10 +29,10 @@ const verdictColumns: readonly DataColumn[] = [
 
 const descriptiveColumns: readonly DataColumn[] = [
   { key: "pair", label: L.colPair },
-  { key: "role", label: L.colRole },
+  { key: "role", label: L.colRole, secondary: true },
   { key: "cls", label: L.colClass },
   { key: "diff", label: L.colDiff, numeric: true },
-  { key: "ci", label: L.colCi },
+  { key: "ci", label: L.colCi, secondary: true },
 ];
 
 function Scroller({ label, children }: { label: string; children: ReactNode }) {
@@ -141,6 +141,7 @@ function Diffs({ c, figures }: { c: Ok; figures: Figures }) {
         <DataTable
           caption={L.descriptiveChart}
           columns={descriptiveColumns}
+          stacked
           rows={c.descriptive.map((d) => ({
             pair: d.pair,
             role: d.role,

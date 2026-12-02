@@ -25,7 +25,7 @@ export type MollweideMapProps = {
 // transformacao das coordenadas (y_svg = -y) ficam em scale.ts.
 const DOT_RADIUS = 0.035;
 // Deslocamentos de tela dos rotulos: latitude fora da borda esquerda, longitude
-// logo abaixo do equador.
+// abaixo do equador (sky.module.css a traz de volta para cima da linha).
 const LAT_LABEL_DX = -0.05;
 const LON_LABEL_DY = 0.1;
 

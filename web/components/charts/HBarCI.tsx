@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { NA } from "@/components/kit/NA";
 import { chartLabels } from "@/content/labels";
 import { ptPct } from "@/lib/fmt";
@@ -33,6 +34,30 @@ const MARKER_R = 6;
 const AXIS_H = 32;
 const TICK_FRACTIONS = [0, 0.25, 0.5, 0.75, 1];
 
+// Tela pequena: viewBox estreito (texto nunca abaixo do token) com o rotulo acima da barra.
+const NARROW_W = 260;
+const NARROW_QUERY = "(max-width: 640px)";
+const WIDE = { width: VIEW_W, plotX: PLOT_X, plotW: PLOT_W, valueX: VALUE_X, rowH: ROW_H, naH: ROW_H };
+const NARROW = { width: NARROW_W, plotX: 12, plotW: 164, valueX: 192, rowH: 64, naH: 32 };
+const NARROW_BAR_Y = 48;
+const NARROW_LABEL_Y = 14;
+const NARROW_LINE_H = 18;
+
+function subscribeNarrow(onChange: () => void): () => void {
+  const query = window.matchMedia(NARROW_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+// O export estatico sai na versao larga; o cliente troca depois da hidratacao.
+function useNarrow(): boolean {
+  return useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
+  );
+}
+
 // Rotulo livre quebrado em ate 2 linhas dentro da coluna de rotulo (0..PLOT_X); excesso vira reticencias.
 const LABEL_CHARS = 32;
 const LABEL_LINE_H = 16;
@@ -59,9 +84,11 @@ function wrapLabel(label: string): { lines: string[]; truncated: boolean } {
 }
 
 export function HBarCI({ id, title, rows, axisMax = 1, partialTag, naLabel }: HBarCIProps) {
-  const plotH = rows.length * ROW_H;
+  const narrow = useNarrow();
+  const geo = narrow ? NARROW : WIDE;
+  const plotH = rows.length * geo.rowH;
   const viewH = plotH + AXIS_H;
-  const x = (v: number): number => PLOT_X + (Math.min(Math.max(v, 0), axisMax) / axisMax) * PLOT_W;
+  const x = (v: number): number => geo.plotX + (Math.min(Math.max(v, 0), axisMax) / axisMax) * geo.plotW;
   const rowLabel = (r: HBarCIRow): string => (r.partial ? `${r.label} (${partialTag})` : r.label);
   const summary = rows
     .map((r) => `${rowLabel(r)}: ${r.est.point === null ? (naLabel ?? r.est.text) : `${r.est.text}, ${r.est.ci_text}`}`)
@@ -74,8 +101,8 @@ export function HBarCI({ id, title, rows, axisMax = 1, partialTag, naLabel }: HB
         {title}
       </figcaption>
       <svg
-        className={styles.svg}
-        viewBox={`0 0 ${VIEW_W} ${viewH}`}
+        className={narrow ? `${styles.svg} ${styles.narrow}` : styles.svg}
+        viewBox={`0 0 ${geo.width} ${viewH}`}
         role="img"
         aria-label={`${title}. ${summary}`}
       >
@@ -87,9 +114,10 @@ export function HBarCI({ id, title, rows, axisMax = 1, partialTag, naLabel }: HB
             </text>
           </g>
         ))}
-        <line className={styles.axis} x1={PLOT_X} x2={PLOT_X + PLOT_W} y1={plotH} y2={plotH} />
+        <line className={styles.axis} x1={geo.plotX} x2={geo.plotX + geo.plotW} y1={plotH} y2={plotH} />
         {rows.map((r, i) => {
-          const cy = i * ROW_H + ROW_H / 2;
+          const top = i * geo.rowH;
+          const cy = top + (narrow ? NARROW_BAR_Y : ROW_H / 2);
           const { point, lo, hi } = r.est;
           const hasPoint = point !== null;
           const fullLabel = `${r.selected ? `${chartLabels.selectedGlyph} ` : ""}${rowLabel(r)}`;
@@ -107,7 +135,15 @@ export function HBarCI({ id, title, rows, axisMax = 1, partialTag, naLabel }: HB
             >
               <text className={styles.label} dominantBaseline="central">
                 {wrapped.lines.map((ln, k) => (
-                  <tspan key={k} x={0} y={cy + (k - (wrapped.lines.length - 1) / 2) * LABEL_LINE_H}>
+                  <tspan
+                    key={k}
+                    x={0}
+                    y={
+                      narrow
+                        ? top + NARROW_LABEL_Y + k * NARROW_LINE_H
+                        : cy + (k - (wrapped.lines.length - 1) / 2) * LABEL_LINE_H
+                    }
+                  >
                     {k < wrapped.lines.length - 1 ? `${ln} ` : ln}
                   </tspan>
                 ))}
@@ -119,9 +155,9 @@ export function HBarCI({ id, title, rows, axisMax = 1, partialTag, naLabel }: HB
                   <rect
                     className={styles.bar}
                     data-bar=""
-                    x={PLOT_X}
+                    x={geo.plotX}
                     y={cy - BAR_H / 2}
-                    width={x(point) - PLOT_X}
+                    width={x(point) - geo.plotX}
                     height={BAR_H}
                   />
                   {lo !== null && hi !== null ? (
@@ -132,12 +168,12 @@ export function HBarCI({ id, title, rows, axisMax = 1, partialTag, naLabel }: HB
                     </g>
                   ) : null}
                   <circle className={styles.marker} cx={x(point)} cy={cy} r={MARKER_R} />
-                  <text className={styles.value} x={VALUE_X} y={cy} dominantBaseline="central">
+                  <text className={styles.value} x={geo.valueX} y={cy} dominantBaseline="central">
                     {r.est.text}
                   </text>
                 </>
               ) : (
-                <foreignObject x={VALUE_X} y={cy - ROW_H / 2} width={VIEW_W - VALUE_X} height={ROW_H}>
+                <foreignObject x={geo.valueX} y={cy - geo.naH / 2} width={geo.width - geo.valueX} height={geo.naH}>
                   <div className={styles.na}>
                     <NA text={r.est.text} />
                   </div>

@@ -42,8 +42,16 @@
   text-anchor: end;
 }
 
+/* Longitude centrada sobre o equador (o y do markup fica 0,1 abaixo), faixa com menos
+ * pontos; o contorno na cor do painel separa o texto das linhas da grade. Os pontos seguem
+ * desenhados por cima, para o rotulo nunca esconder um anel. */
 .gratLon {
   text-anchor: middle;
+  transform: translateY(-0.1px);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 0.05px;
+  stroke-linejoin: round;
 }
 
 /* O contorno cinza garante 3:1 contra o fundo mesmo com preenchimento a 15%. */

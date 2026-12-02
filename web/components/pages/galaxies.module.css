@@ -20,6 +20,18 @@
   max-width: 640px;
 }
 
+/* No celular o trecho opaco da cobertura (1,5rem) tapa a sombra inteira quando nada rola
+   (as barras por prior cabem na tela). */
+@media (max-width: 640px) {
+  .scroll {
+    background:
+      linear-gradient(to right, var(--scroll-cover, var(--surface)) 75%, transparent) left / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--scroll-cover, var(--surface)) 75%, transparent) right / 2rem 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--border-strong) 70%, transparent), transparent) left / 1.5rem 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--border-strong) 70%, transparent), transparent) right / 1.5rem 100% no-repeat scroll;
+  }
+}
+
 .scroll figcaption {
   overflow-wrap: anywhere;
 }

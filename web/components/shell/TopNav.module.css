@@ -9,6 +9,17 @@
     linear-gradient(to left, color-mix(in srgb, var(--border-strong) 70%, transparent), transparent) right / 1.5rem 100% no-repeat scroll;
 }
 
+/* Em tela larga o trecho opaco da cobertura (1,5rem) tapa a sombra inteira quando nada rola. */
+@media (min-width: 641px) {
+  .nav {
+    background:
+      linear-gradient(to right, var(--bg) 75%, transparent) left / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--bg) 75%, transparent) right / 2rem 100% no-repeat local,
+      linear-gradient(to right, color-mix(in srgb, var(--border-strong) 70%, transparent), transparent) left / 1.5rem 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in srgb, var(--border-strong) 70%, transparent), transparent) right / 1.5rem 100% no-repeat scroll;
+  }
+}
+
 /* No celular a navegacao ocupa a linha inteira abaixo da marca e rola de lado, com a sombra
    indicando que ha mais rotas. */
 @media (max-width: 640px) {
