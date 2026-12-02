@@ -13,13 +13,22 @@ labels, with a static dashboard that presents the results.
 >    are shown as n/a;
 > 2. [ADR 0006](docs/adr/0006-deep-learning-tabular-comparison.md), the protocol for the
 >    deep-learning comparison, is still Proposed: the validation freeze exists and the test set
->    was opened once, but acceptance is still open.
+>    was opened once to decide and, after a data loss, once more to reproduce the same computation
+>    ([ADR 0007](docs/adr/0007-deterministic-reexecution-of-dl-test-evaluation.md)), but
+>    acceptance is still open.
 >
 > That is why this README contains no metrics. The values live in the dashboard, always marked
 > with the PROVISÓRIO (PROVISIONAL) badge.
 
 The dashboard interface is in Portuguese. Page names and UI labels are quoted as they appear,
 with an English translation in parentheses on first mention.
+
+## Video (30 s)
+
+| English | Português |
+|---|---|
+| [![Watch the video in English: opening with star, galaxy and quasar](docs/video/capa-en.jpg)](docs/video/astro-triage-en.mp4) | [![Assistir ao vídeo em português: abertura com estrela, galáxia e quasar](docs/video/capa-pt.jpg)](docs/video/astro-triage-pt.mp4) |
+| [▶ Watch](docs/video/astro-triage-en.mp4) (screens in Portuguese) | [▶ Assistir](docs/video/astro-triage-pt.mp4) |
 
 ![The dashboard's Visão geral (Overview) page in modo simples (simple mode): the central question, the answer, the accuracy and quasar-purity cards and a thumbnail of the sky map](docs/img/01-visao-geral.png)
 

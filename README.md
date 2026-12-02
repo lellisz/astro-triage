@@ -13,10 +13,19 @@ espectroscópicos do **SDSS**, e um dashboard estático que mostra os resultados
 >    aparecem como n/a;
 > 2. a [ADR 0006](docs/adr/0006-deep-learning-tabular-comparison.md), o protocolo da comparação
 >    com deep learning, ainda está em proposta: o congelamento da validação existe e o teste foi
->    aberto uma vez, mas a aceitação está aberta.
+>    aberto uma vez para decidir e, depois de uma perda de dados, uma vez para reproduzir o mesmo
+>    cálculo ([ADR 0007](docs/adr/0007-deterministic-reexecution-of-dl-test-evaluation.md)), mas a
+>    aceitação está aberta.
 >
 > Por isso este README não traz métricas. Os valores estão no dashboard, sempre com o selo
 > PROVISÓRIO.
+
+## Vídeo (30 s)
+
+| Português | English |
+|---|---|
+| [![Assistir ao vídeo em português: abertura com estrela, galáxia e quasar](docs/video/capa-pt.jpg)](docs/video/astro-triage-pt.mp4) | [![Watch the video in English: opening with star, galaxy and quasar](docs/video/capa-en.jpg)](docs/video/astro-triage-en.mp4) |
+| [▶ Assistir](docs/video/astro-triage-pt.mp4) | [▶ Watch](docs/video/astro-triage-en.mp4) (screens in Portuguese) |
 
 ![Visão geral do dashboard no modo simples: a pergunta central, a resposta, os cartões de acerto e de pureza de quasar e o mapa do céu em miniatura](docs/img/01-visao-geral.png)
 
