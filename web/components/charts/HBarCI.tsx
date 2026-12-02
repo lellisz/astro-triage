@@ -33,6 +33,8 @@ const CAP = 6;
 const MARKER_R = 6;
 const AXIS_H = 32;
 const TICK_FRACTIONS = [0, 0.25, 0.5, 0.75, 1];
+// Na variante estreita os rotulos de 25 em 25 se encostam: uma marca a cada 50.
+const NARROW_TICK_FRACTIONS = [0, 0.5, 1];
 
 // Tela pequena: viewBox estreito (texto nunca abaixo do token) com o rotulo acima da barra.
 const NARROW_W = 260;
@@ -106,7 +108,7 @@ export function HBarCI({ id, title, rows, axisMax = 1, partialTag, naLabel }: HB
         role="img"
         aria-label={`${title}. ${summary}`}
       >
-        {TICK_FRACTIONS.map((f) => (
+        {(narrow ? NARROW_TICK_FRACTIONS : TICK_FRACTIONS).map((f) => (
           <g key={f}>
             <line className={styles.grid} x1={x(f * axisMax)} x2={x(f * axisMax)} y1={0} y2={plotH} />
             <text className={styles.tick} x={x(f * axisMax)} y={plotH + 22} textAnchor="middle">

@@ -4,6 +4,9 @@
 // aria-label, porque o mapa deixou de rolar (o rotulo mapScrollAria, sem uso, saiu depois
 // de labels.ts). A copia acompanhou so essa linha para manter a paridade de markup do
 // teste (6); restaurar o original exigiria de volta um rotulo que nao existe mais.
+// Divergencia deliberada (2026-12-02, REV-03 da revisao de layout): o y do rotulo de
+// longitude passou a ser -l.y. Antes o markup somava LON_LABEL_DY = 0.1 e sky.module.css
+// desfazia com translateY(-0.1px); a posicao na tela e a mesma. A copia recebeu o mesmo diff.
 import { useState } from "react";
 import type { Sky, SkyRegion } from "@/lib/schema";
 import type { SkyMapLabels } from "@/content/labels";
@@ -30,7 +33,6 @@ const VIEW_W = 6.7;
 const VIEW_H = 3.04;
 const DOT_RADIUS = 0.035;
 const LAT_LABEL_DX = -0.05;
-const LON_LABEL_DY = 0.1;
 
 function regionValue(region: SkyRegion, mode: MapMode): number | null {
   return mode === "rate" ? region.rate : region.n;
@@ -89,7 +91,7 @@ export function MollweideMapBase({
               className={l.kind === "lat" ? styles.gratLat : styles.gratLon}
               data-kind={l.kind}
               x={l.kind === "lat" ? l.x + LAT_LABEL_DX : l.x}
-              y={l.kind === "lon" ? -l.y + LON_LABEL_DY : -l.y}
+              y={-l.y}
             >
               {l.text}
             </text>

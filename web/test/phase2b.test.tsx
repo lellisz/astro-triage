@@ -643,9 +643,9 @@ describe("A7 Comparacao: forest plot de diferencas", () => {
     // A DataTable poe a legenda num <p> antes da tabela (aria-labelledby), nao num <caption>.
     const t = tableAfterCaption(html, compareLabels.descriptiveChart);
     expect(t).toBeDefined();
-    const body = t!.match(/<tbody>([\s\S]*?)<\/tbody>/)![1];
-    expect(count(body, "<tr>")).toBe(v.descriptive.length);
-    const bodyRows = body.split("<tr>").slice(1).map((r) => textOf(r));
+    const body = t!.match(/<tbody(?=[ >])[^>]*>([\s\S]*?)<\/tbody>/)![1];
+    expect(count(body, /<tr(?=[ >])/g)).toBe(v.descriptive.length);
+    const bodyRows = body.split(/<tr(?=[ >])[^>]*>/).slice(1).map((r) => textOf(r));
     v.descriptive.forEach((d, i) => {
       expect(bodyRows[i]).toContain(d.diff.text);
       expect(bodyRows[i]).toContain(d.diff.ci_text);
@@ -665,7 +665,7 @@ describe("A7 Comparacao: forest plot de diferencas", () => {
     nav.search = "";
     expect(h14).not.toContain('id="cmp-descriptive"');
     const t = [...h14.matchAll(/<table[^>]*>[\s\S]*?<\/table>/g)].map((m) => m[0]).find((x) => x.includes("IC-0"))!;
-    expect(count(t.match(/<tbody>([\s\S]*?)<\/tbody>/)![1], "<tr>")).toBe(14);
+    expect(count(t.match(/<tbody(?=[ >])[^>]*>([\s\S]*?)<\/tbody>/)![1], /<tr(?=[ >])/g)).toBe(14);
     for (let k = 0; k < 14; k++) expect(t).toContain(`IC-${k}<`);
   });
 

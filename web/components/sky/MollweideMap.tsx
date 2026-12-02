@@ -24,10 +24,8 @@ export type MollweideMapProps = {
 // Constantes de desenho (nao sao dado): raio do marcador. A moldura e a unica
 // transformacao das coordenadas (y_svg = -y) ficam em scale.ts.
 const DOT_RADIUS = 0.035;
-// Deslocamentos de tela dos rotulos: latitude fora da borda esquerda, longitude
-// abaixo do equador (sky.module.css a traz de volta para cima da linha).
+// Deslocamento de tela do rotulo de latitude: fora da borda esquerda.
 const LAT_LABEL_DX = -0.05;
-const LON_LABEL_DY = 0.1;
 
 function regionValue(region: SkyRegion, mode: MapMode): number | null {
   return mode === "rate" ? region.rate : region.n;
@@ -93,7 +91,7 @@ export function MollweideMap({
               className={l.kind === "lat" ? styles.gratLat : styles.gratLon}
               data-kind={l.kind}
               x={l.kind === "lat" ? l.x + LAT_LABEL_DX : l.x}
-              y={l.kind === "lon" ? -l.y + LON_LABEL_DY : -l.y}
+              y={-l.y}
             >
               {l.text}
             </text>
