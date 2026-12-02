@@ -3,10 +3,11 @@
 # astro-triage
 
 Classifies **Gaia DR3** sources as **star, galaxy or quasar** using **SDSS** spectroscopic
-labels, with a static dashboard that presents the results.
+labels, with a website that presents the results.
 
-> **Status: local dashboard for portfolio; hosting later.** The site runs on your machine from
-> a static export. There is no published version.
+## Website: [astro-triage.vercel.app](https://astro-triage.vercel.app)
+
+A portfolio project, with no commercial use.
 
 > **Every number in this project is PROVISIONAL.** The reasons:
 > 1. several cells fall below the reporting floor (too few objects for a reliable rate) and
@@ -17,10 +18,10 @@ labels, with a static dashboard that presents the results.
 >    ([ADR 0007](docs/adr/0007-deterministic-reexecution-of-dl-test-evaluation.md)), but
 >    acceptance is still open.
 >
-> That is why this README contains no metrics. The values live in the dashboard, always marked
+> That is why this README contains no metrics. The values live on the [website](https://astro-triage.vercel.app), always marked
 > with the PROVISÓRIO (PROVISIONAL) badge.
 
-The dashboard interface is in Portuguese. Page names and UI labels are quoted as they appear,
+The website interface is in Portuguese. Page names and UI labels are quoted as they appear,
 with an English translation in parentheses on first mention.
 
 ## Video (30 s)
@@ -30,7 +31,7 @@ with an English translation in parentheses on first mention.
 | [![Watch the video in English: opening with star, galaxy and quasar](docs/video/capa-en.jpg)](docs/video/astro-triage-en.mp4) | [![Assistir ao vídeo em português: abertura com estrela, galáxia e quasar](docs/video/capa-pt.jpg)](docs/video/astro-triage-pt.mp4) |
 | [▶ Watch](docs/video/astro-triage-en.mp4) (screens in Portuguese) | [▶ Assistir](docs/video/astro-triage-pt.mp4) |
 
-![The dashboard's Visão geral (Overview) page in modo simples (simple mode): the central question, the answer, the accuracy and quasar-purity cards and a thumbnail of the sky map](docs/img/01-visao-geral.png)
+![The website's Visão geral (Overview) page in modo simples (simple mode): the central question, the answer, the accuracy and quasar-purity cards and a thumbnail of the sky map](docs/img/01-visao-geral.png)
 
 ## The question
 
@@ -77,11 +78,13 @@ comparison against it partly circular (ADR 0002).
 
 ![The Comparação com DL (DL comparison) page in modo técnico (technical mode): the LightGBM, MLP and FT-Transformer cards and the per-class verdict table with confidence intervals](docs/img/03-comparacao-dl-tecnico.png)
 
-## The dashboard
+## The website
 
 A static Next.js site (`web/`), fed by JSON and SVG figures (matplotlib) that the Python exporter
 `astro_triage.web_export` generates from the local data. The site shows aggregates only, never
 per-object data ([ADR 0008](docs/adr/0008-web-frontend-nextjs-static-json.md)).
+
+Address: https://astro-triage.vercel.app
 
 Pages: **Visão geral** (Overview), **Mapa do céu** (Sky map), **Galáxias** (Galaxies),
 **Comparação com DL** (DL comparison), **Gráficos** (Charts), **Método** (Method) and
@@ -93,64 +96,17 @@ Pages: **Visão geral** (Overview), **Mapa do céu** (Sky map), **Galáxias** (G
 
 ![The Mapa do céu (Sky map) page in modo simples: a Mollweide map of the test regions, with the error rate in grayscale and empty rings on the regions below the floor](docs/img/02-mapa-do-ceu.png)
 
-## Running the dashboard locally
-
-The commands below were run on Windows, in PowerShell, from the repository root.
+## Tests and lint
 
 Requirements: Python 3.12 (the versions in `requirements.txt` were pinned on CPython 3.12.5) and
-Node.js 20.9 or newer (`engines` in `web/package.json`). To export the numbers you need the local
-data folder with the `full_v0` release (`<data root>\interim\full_v0\`), which does not ship with
-the repository.
-
-**1. Python environment**
-
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-**2. Export the site data**
-
-The data root is the `data\` folder at the repository root. If your data lives elsewhere, point
-`ASTRO_DATA_ROOT` at it (the export only reads that folder). The package lives in `src\`, so set
-`PYTHONPATH`:
-
-```powershell
-$env:ASTRO_DATA_ROOT = "D:\path\to\data"   # only if the data is not in .\data
-$env:PYTHONPATH = "src"
-.venv\Scripts\python.exe -m astro_triage.web_export --release full_v0 --out web\data
-```
-
-The output goes to `web\data\full_v0\` (JSON and `figures\`). That folder is ignored by git.
-
-**3. Install and build the static site**
-
-```powershell
-cd web
-npm ci
-$env:ASTRO_RELEASE = "full_v0"; $env:ASTRO_WEB_DATA = "$PWD\data"
-npm run build
-```
-
-`ASTRO_RELEASE` names the exported release and `ASTRO_WEB_DATA` points at the folder that
-contains it. The site is written to `web\out\`.
-
-**4. Serve and open**
-
-```powershell
-cd ..
-.venv\Scripts\python.exe -m http.server 3100 --bind 127.0.0.1 --directory web\out
-```
-
-Open `http://127.0.0.1:3100/` (modo simples) or `http://127.0.0.1:3100/?tecnico=1` (modo
-técnico). Press `Ctrl+C` to stop the server.
-
-## Tests and lint
+Node.js 20.9 or newer (`engines` in `web/package.json`).
 
 Python, from the root (the tests do not need the data folder; those that depend on it are
 skipped):
 
 ```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\python.exe -m ruff check .
 ```
@@ -164,15 +120,13 @@ first:
 
 ```powershell
 cd web
+npm ci
 npm run lint
 npm run typecheck
 $env:ASTRO_RELEASE = "fixture_v0"; $env:ASTRO_WEB_DATA = "test/fixtures"
 npm run build
 npm test
 ```
-
-This build overwrites `web\out` with the synthetic data. To see the dashboard with the real data
-again, redo the build from step 3 before serving.
 
 Do not run pytest and the site build at the same time.
 
