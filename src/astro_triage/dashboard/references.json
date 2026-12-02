@@ -2,36 +2,50 @@
   {
     "label": "Gaia DR3: resumo do release",
     "note": "Gaia Collaboration, Vallenari+2023, A&A",
+    "label_en": "Gaia DR3: release summary",
+    "note_en": "Gaia Collaboration, Vallenari+2023, A&A",
     "url": "https://doi.org/10.1051/0004-6361/202243940"
   },
   {
     "label": "Gaia DSC: classificação de fontes",
     "note": "Delchambre+2023, A&A (Apsis III)",
+    "label_en": "Gaia DSC: source classification",
+    "note_en": "Delchambre+2023, A&A (Apsis III)",
     "url": "https://doi.org/10.1051/0004-6361/202243423"
   },
   {
     "label": "Classificação de quasares e galáxias no Gaia DR2",
     "note": "Bailer-Jones+2019, MNRAS (origem do prior P1)",
+    "label_en": "Classification of quasars and galaxies in Gaia DR2",
+    "note_en": "Bailer-Jones+2019, MNRAS (origin of the P1 prior)",
     "url": "https://doi.org/10.1093/mnras/stz2947"
   },
   {
     "label": "Gaia DR3 (ESA): página do release",
     "note": "documentação e acesso aos dados",
+    "label_en": "Gaia DR3 (ESA): release page",
+    "note_en": "documentation and data access",
     "url": "https://www.cosmos.esa.int/web/gaia/dr3"
   },
   {
     "label": "SDSS",
     "note": "espectros que fornecem os rótulos de classe",
+    "label_en": "SDSS",
+    "note_en": "spectra that provide the class labels",
     "url": "https://www.sdss.org/"
   },
   {
     "label": "LightGBM: artigo",
     "note": "Ke+2017, NeurIPS",
+    "label_en": "LightGBM: paper",
+    "note_en": "Ke+2017, NeurIPS",
     "url": "https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html"
   },
   {
     "label": "LightGBM: código",
     "note": "repositório oficial",
+    "label_en": "LightGBM: code",
+    "note_en": "official repository",
     "url": "https://github.com/lightgbm-org/LightGBM"
   }
 ]

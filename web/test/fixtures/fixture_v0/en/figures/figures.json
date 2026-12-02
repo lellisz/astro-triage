@@ -1,0 +1,97 @@
+{
+ "figures": {
+  "calibracao": {
+   "aria_label": "Reliability diagram: Star: 4.6% / 60.0% (23.1% to 88.2%); Galaxy: 6.5% / 40.0% (11.8% to 76.9%); Quasar: 5.2% / 40.0% (11.8% to 76.9%)",
+   "caption": "Reliability diagram. LightGBM full · test set. fixture_v0.",
+   "title": "Reliability diagram"
+  },
+  "cmd-taxa": {
+   "aria_label": "Error rate on the colour-magnitude diagram: no cell above the floor; 37 objects outside the area",
+   "caption": "Error rate on the colour-magnitude diagram. LightGBM full · cell of G magnitude by BP-RP colour. fixture_v0.",
+   "title": "Error rate on the colour-magnitude diagram"
+  },
+  "decisao-diferencas-galaxy": {
+   "aria_label": "Differences in the decision cells: Galaxy: MLP − LightGBM: +0.10 pp (95% CI −1.00 pp to +1.00 pp), δ 2.00 pp, no detectable difference; FTT − LightGBM: +10.00 pp (95% CI +5.00 pp to +15.00 pp), δ 2.00 pp, better",
+   "caption": "Differences in the decision cells: Galaxy. Rule · prior: P2 · C* = 80% (fixed point of the comparison with the networks; the settings bar does not change it). fixture_v0.",
+   "title": "Differences in the decision cells: Galaxy"
+  },
+  "decisao-diferencas-qso": {
+   "aria_label": "Differences in the decision cells: Quasar: MLP − LightGBM: +10.00 pp (95% CI +5.00 pp to +15.00 pp), δ 2.00 pp, better; FTT − LightGBM: +10.00 pp (95% CI +5.00 pp to +15.00 pp), δ 2.00 pp, better",
+   "caption": "Differences in the decision cells: Quasar. Rule · prior: P2 · C* = 80% (fixed point of the comparison with the networks; the settings bar does not change it). fixture_v0.",
+   "title": "Differences in the decision cells: Quasar"
+  },
+  "dsc-diferencas": {
+   "aria_label": "Paired differences in macro F1: LightGBM full − Gaia DSC (allosmod): +0.100, 95% CI: +0.050 to +0.150; LightGBM full − LightGBM without astrometry indicators: +0.050, 95% CI: 0.000 to +0.100",
+   "caption": "Paired differences in macro F1. Only the 321 test objects with the three Gaia DSC probabilities (allosmod); it is a smaller population than that of the rest of the page. · prior P0: test mix. fixture_v0.",
+   "title": "Paired differences in macro F1"
+  },
+  "galaxia-erros": {
+   "aria_label": "Error rate by galaxy group: All galaxies: 80.0%, 95% CI: 54.8% to 93.0%, n = 15; brightest: n/a, n/a, n = n/a; near-zero redshift: n/a, n/a, n = n/a; highest redshift: n/a, n/a, n = n/a",
+   "caption": "Error rate by galaxy group. LightGBM full · highest-probability class (rule as shipped). fixture_v0.",
+   "title": "Error rate by galaxy group"
+  },
+  "galaxia-erros-simples": {
+   "aria_label": "Error by galaxy group: All galaxies: 80.0%, 15 galaxies; brightest: n/a",
+   "caption": "Error by galaxy group. fixture_v0.",
+   "title": "Error by galaxy group"
+  },
+  "galaxia-redes": {
+   "aria_label": "Neural networks against LightGBM: FT-Transformer full − LightGBM: +10.00 pp (95% CI: +5.00 pp to +15.00 pp), δ 2.00 pp, better; MLP full − LightGBM: +0.10 pp (95% CI: −1.00 pp to +1.00 pp), δ 2.00 pp, no detectable difference",
+   "caption": "Neural networks against LightGBM. Galaxy purity · difference of each network minus LightGBM. fixture_v0.",
+   "title": "Neural networks against LightGBM"
+  },
+  "ganho-lgbm-full": {
+   "aria_label": "Gain by feature: LightGBM full: f_b: 60.0%; f_a: 40.0%",
+   "caption": "Gain by feature: LightGBM full. Share of each feature in the total gain of the model. fixture_v0.",
+   "title": "Gain by feature: LightGBM full"
+  },
+  "ganho-lgbm-noind": {
+   "aria_label": "Gain by feature: LightGBM without astrometry indicators: f_b: 60.0%; f_a: 40.0%",
+   "caption": "Gain by feature: LightGBM without astrometry indicators. Share of each feature in the total gain of the model. fixture_v0.",
+   "title": "Gain by feature: LightGBM without astrometry indicators"
+  },
+  "pureza-sistemas": {
+   "aria_label": "Purity with 80% of quasars found: Axis does not start at zero; LightGBM: median of 5 seeds 40.00%; minimum to maximum 30.00% to 50.00% (not a CI); MLP full: median of 5 seeds 45.00%; minimum to maximum 35.00% to 55.00% (not a CI)",
+   "caption": "Purity with 80% of quasars found. Line: min. to max. (not a CI). fixture_v0.",
+   "title": "Purity with 80% of quasars found"
+  },
+  "pureza-sistemas-simples": {
+   "aria_label": "Purity with 80% of quasars found: classical model and neural networks: LightGBM: 40.00%; MLP full: 45.00%",
+   "caption": "Purity with 80% of quasars found: classical model and neural networks. fixture_v0.",
+   "title": "Purity with 80% of quasars found: classical model and neural networks"
+  },
+  "quasar-completude": {
+   "aria_label": "Quasar completeness by rule and prior: as shipped · P2: 90.0%, 95% CI: 88.0% to 92.0%; prior-matched · P1: 80.0%, 95% CI: 78.0% to 82.0%; prior-matched · P2: 80.0%, 95% CI: 78.0% to 82.0%; prior-matched · P3 (partial): 80.0%, 95% CI: 78.0% to 82.0%",
+   "caption": "Quasar completeness by rule and prior. LightGBM full · test set · by rule and prior. fixture_v0.",
+   "title": "Quasar completeness by rule and prior"
+  },
+  "quasar-pureza": {
+   "aria_label": "Quasar purity by rule and prior: as shipped · P2: 31.0%, 95% CI: 29.0% to 33.0%; prior-matched · P1: 40.0%, 95% CI: 38.0% to 42.0%; prior-matched · P2: 50.0%, 95% CI: 48.0% to 52.0%; prior-matched · P3 (partial): 60.0%, 95% CI: 58.0% to 62.0%",
+   "caption": "Quasar purity by rule and prior. LightGBM full · test set · by rule and prior. fixture_v0.",
+   "title": "Quasar purity by rule and prior"
+  },
+  "taxa-por-g": {
+   "aria_label": "Error rate by G magnitude range: Star: ≥ 22 61.5% (35.5% to 82.3%); Galaxy: ≥ 22 76.9% (49.7% to 91.8%); Quasar: ≥ 22 69.2% (42.4% to 87.3%)",
+   "caption": "Error rate by G magnitude range. LightGBM full · test set · by class. fixture_v0.",
+   "title": "Error rate by G magnitude range"
+  },
+  "taxa-por-g-simples": {
+   "aria_label": "Error rate by object brightness: Star: ≥ 22 61.5%; Galaxy: ≥ 22 76.9%; Quasar: ≥ 22 69.2%",
+   "caption": "Error rate by object brightness. fixture_v0.",
+   "title": "Error rate by object brightness"
+  },
+  "taxa-por-z-galaxy": {
+   "aria_label": "Error rate by redshift range: Galaxy: Galaxy: ",
+   "caption": "Error rate by redshift range: Galaxy. LightGBM full · test set · Galaxy. fixture_v0.",
+   "title": "Error rate by redshift range: Galaxy"
+  },
+  "taxa-por-z-qso": {
+   "aria_label": "Error rate by redshift range: Quasar: Quasar: 0.5 to 1.0 80.0% (37.6% to 96.4%), 1.0 to 1.5 62.5% (30.6% to 86.3%)",
+   "caption": "Error rate by redshift range: Quasar. LightGBM full · test set · Quasar. fixture_v0.",
+   "title": "Error rate by redshift range: Quasar"
+  }
+ },
+ "provisional": true,
+ "release": "fixture_v0",
+ "schema_version": 1
+}

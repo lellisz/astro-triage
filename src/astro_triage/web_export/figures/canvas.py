@@ -28,7 +28,7 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Rectangle
 from matplotlib.textpath import TextToPath
 
-from astro_triage.dashboard.fmt import MINUS
+from astro_triage.dashboard.fmt import MINUS, decimal_mark
 
 W: Final = 640
 # Rendered between W (text at --text-sm, 15px) and 1.25 W (the site's growth ceiling).
@@ -120,12 +120,12 @@ def wrap(s: str, maxw: float, size: float = FS, bold: bool = False) -> list[str]
     return out
 
 
-# ---- pt-BR formatting of numbers read from the JSON ----
+# ---- formatting of numbers read from the JSON, in the language of ``lang`` ----
 def pt_dec(x: float, d: int, sign: bool = False) -> str:
     s = f"{x:+.{d}f}" if sign else f"{x:.{d}f}"
     if float(s) == 0:
         s = s.lstrip("+-")
-    return s.replace(".", ",").replace("-", MINUS)
+    return s.replace(".", decimal_mark()).replace("-", MINUS)
 
 
 def pt_pct(x: float, d: int = 0) -> str:

@@ -18,6 +18,7 @@ from astro_triage.dashboard.data_galaxies import (
     rate_row,
 )
 from astro_triage.dashboard.data_release import SEED, Release
+from astro_triage.dashboard.lang import tr
 
 # Upper limit of the separate low-z band. The dashboard used to clip z to this value
 # (``clip(lower=1e-3)``), which piled every smaller or negative z on the same point.
@@ -133,5 +134,5 @@ def error_rate_table_z(rel: Release, model: str) -> pd.DataFrame:
         rows.append(rate_row(label, lo, hi, sub[err]))
     missing = t[t["sdss_z"].isna()]
     if len(missing):
-        rows.append(rate_row("sem medida", math.nan, math.nan, missing[err]))
+        rows.append(rate_row(tr("sem medida", "not measured"), math.nan, math.nan, missing[err]))
     return pd.DataFrame(rows)

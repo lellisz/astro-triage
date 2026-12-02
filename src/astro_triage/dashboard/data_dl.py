@@ -20,6 +20,7 @@ import pandas as pd
 
 from astro_triage.dashboard.constants import ADR_NUMBER
 from astro_triage.dashboard.data_release import REPO_ROOT, Release, strip_sha256
+from astro_triage.dashboard.lang import tr
 from astro_triage.evaluation.dl_compare import TARGET_CLASSES
 
 _EVAL_DIR = ("dl", "eval")
@@ -122,7 +123,8 @@ def parse_class_verdict(token: object, where: str) -> ClassVerdict:
         else:
             if parsed is not ClassVerdict.NA:
                 return parsed
-    raise DlDataError(f"veredito de classe desconhecido em {where}: {token!r}")
+    text = tr("veredito de classe desconhecido em", "unknown class verdict in")
+    raise DlDataError(f"{text} {where}: {token!r}")
 
 
 def parse_pair_verdict(token: object, where: str) -> PairVerdict:
@@ -130,7 +132,8 @@ def parse_pair_verdict(token: object, where: str) -> PairVerdict:
         return PairVerdict.TIE
     if token == PAIR_WIN_TOKEN:
         return PairVerdict.WIN
-    raise DlDataError(f"veredito de par desconhecido em {where}: {token!r}")
+    text = tr("veredito de par desconhecido em", "unknown pair verdict in")
+    raise DlDataError(f"{text} {where}: {token!r}")
 
 
 def _purity(raw: object) -> dict[str, tuple[float, float, float]]:
@@ -156,7 +159,7 @@ def _parse_class(cls: str, raw: Mapping, role: str, where: str) -> ClassCell:
     if na:
         d = lo = hi = None
     elif judged and None in (d, lo, hi, delta):
-        raise DlDataError(f"valor ausente ou não finito em {where}")
+        raise DlDataError(tr(f"valor ausente ou não finito em {where}", f"missing or non-finite value in {where}"))
     l5 = raw.get("ci_l5")
     l5_pair = (
         (_finite(l5[0]), _finite(l5[1]))
@@ -182,7 +185,7 @@ def _parse_cell(pair: str, prior: str, level: str, raw: Mapping) -> PairCell:
     for cls in TARGET_CLASSES:
         body = (raw.get("classes") or {}).get(cls)
         if body is None and role in VERDICT_ROLES:
-            raise DlDataError(f"classe {cls} ausente em {where}")
+            raise DlDataError(tr(f"classe {cls} ausente em {where}", f"class {cls} missing in {where}"))
         if body is not None:
             classes[cls] = _parse_class(cls, body, role, f"{where} {cls}")
     verdict = None
@@ -195,7 +198,7 @@ def load_cells(results: Mapping) -> list[PairCell]:
     """Every (pair, prior, level) cell of ``compare.pairs``; raises ``DlDataError`` on bad tokens."""
     pairs = (results.get("compare") or {}).get("pairs")
     if not isinstance(pairs, Mapping):
-        raise DlDataError("o artefato não tem compare.pairs")
+        raise DlDataError(tr("o artefato não tem compare.pairs", "the artifact has no compare.pairs"))
     return [
         _parse_cell(pair, prior, level, raw)
         for pair, priors in pairs.items()
@@ -208,10 +211,20 @@ def headline(results: Mapping) -> Headline:
     """The cells whose role is 'headline' (picked by role, never by position)."""
     cells = [c for c in load_cells(results) if c.role == HEADLINE_ROLE]
     if not cells:
-        raise DlDataError("o artefato não tem célula com papel 'headline'")
+        raise DlDataError(
+            tr(
+                "o artefato não tem célula com papel 'headline'",
+                "the artifact has no cell with role 'headline'",
+            )
+        )
     where = {(c.prior, c.level) for c in cells}
     if len(where) != 1:
-        raise DlDataError("as células 'headline' não estão num único prior e C*")
+        raise DlDataError(
+            tr(
+                "as células 'headline' não estão num único prior e C*",
+                "the 'headline' cells are not at a single prior and C*",
+            )
+        )
     (prior, level) = next(iter(where))
     return Headline(prior, level, tuple(cells))
 

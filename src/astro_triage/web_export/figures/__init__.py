@@ -4,6 +4,8 @@
 ``<out_dir>/<release>/figures/<id>.svg`` plus ``figures.json`` (title, caption and aria-label of
 each figure, read by ``web/components/charts/MplFigure.tsx``). Every SVG is built in memory before
 the first file is written, so a bad input never leaves a half set.
+
+With ``lang="en"`` the same figures (same ids) are read from and written to ``<release>/en/``.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ import re
 from pathlib import Path
 from typing import Any, Final
 
+from astro_triage.dashboard import lang as language
 from astro_triage.web_export import SCHEMA_VERSION
 
 PAGES: Final = ("meta", "overview", "galaxies", "compare", "graficos")
@@ -52,23 +55,34 @@ def _load(folder: Path, release: str) -> dict[str, Any]:
     return pages
 
 
-def write_figures(data_dir: Path, out_dir: Path, release: str) -> list[Path]:
-    """Render every figure of ``release`` and return the written SVG paths."""
+def _folder(base: Path, release: str, lang: str) -> Path:
+    """``<base>/<release>`` for Portuguese, ``<base>/<release>/en`` for English."""
+    return base / release if lang == language.PT else base / release / lang
+
+
+def write_figures(
+    data_dir: Path, out_dir: Path, release: str, lang: str = language.PT
+) -> list[Path]:
+    """Render every figure of ``release`` in ``lang`` and return the written SVG paths."""
     from astro_triage.web_export.figures.charts import builders
 
     if not RELEASE_NAME.fullmatch(release):
         raise FigureError("nome de release inválido")
-    pages = _load(data_dir / release, release)
+    if lang not in language.LANGS:
+        raise FigureError(f"idioma desconhecido: {lang}")
+    pages = _load(_folder(data_dir, release, lang), release)
     try:
-        figs = [build(pages) for build in builders(pages)]
+        with language.use(lang):
+            figs = [build(pages) for build in builders(pages)]
     except (KeyError, TypeError, ValueError, IndexError, StopIteration) as exc:
         raise FigureError(f"JSON fora do formato esperado ({type(exc).__name__}: {exc})") from None
     ids = [f.id for f in figs]
     if len(set(ids)) != len(ids) or not all(FIG_ID.fullmatch(i) for i in ids):
         raise FigureError(f"ids de figura inválidos ou repetidos: {ids}")
 
-    target = out_dir / release / "figures"
-    if any(_is_link(p) for p in (out_dir, out_dir / release, target)):
+    folder = _folder(out_dir, release, lang)
+    target = folder / "figures"
+    if any(_is_link(p) for p in (out_dir, out_dir / release, folder, target)):
         raise FigureError("a pasta de saída não pode ser link nem junction")
     target.mkdir(parents=True, exist_ok=True)
     manifest = {

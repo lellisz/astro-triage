@@ -33,18 +33,26 @@ from astro_triage.dashboard.html_galaxies import (
 )
 from astro_triage.dashboard.kit_types import BarRow, Value
 from astro_triage.dashboard.kit_types import Interval as KitInterval
+from astro_triage.dashboard.lang import tr
 from astro_triage.dashboard.overview_model import ROW_ORDER
-from astro_triage.dashboard.overview_text import PARTIAL_TAG
-from astro_triage.dashboard.ui_state import RULE_LABEL, Rule, UiState
+from astro_triage.dashboard.overview_text import PARTIAL_TAG, PARTIAL_TAG_EN
+from astro_triage.dashboard.ui_state import Rule, UiState, rule_labels
 
 GALAXY = "GALAXY"
 VERDICT_PRIORS = ("P1", "P2")  # P3 is partial and stays out of the verdict
 NETWORKS = ("mlp_full", "ftt_full")
 REFERENCE = "lgbm_full"
 ALL_LABEL = "Todas as galáxias"
+ALL_LABEL_EN = "All galaxies"
 BRIGHTEST_LABEL = BRIGHTEST
 NEAREST_LABEL = NEAREST
 FARTHEST_LABEL = FARTHEST
+# The three labels above are also the keys of ``extreme_bands``; these are only what is shown.
+_BAND_LABEL_EN = {
+    BRIGHTEST_LABEL: "brightest",
+    NEAREST_LABEL: "near-zero redshift",
+    FARTHEST_LABEL: "highest redshift",
+}
 # Bands whose limits alone do not say why they are an extreme keep the word in parentheses.
 _QUALIFIED = (BRIGHTEST_LABEL, NEAREST_LABEL)
 _CROSSMATCH_PREFIX = "Selection by crossmatch"
@@ -237,12 +245,12 @@ def galaxy_error_rows(
     """
     bands = {what: b for what, b in extreme_bands(by_g, by_z, floor)}
     rows: list[tuple[str, ErrorRate | None]] = [
-        (ALL_LABEL, _rate(total.n, total.errors, floor))
+        (tr(ALL_LABEL, ALL_LABEL_EN), _rate(total.n, total.errors, floor))
     ]
     for label in (BRIGHTEST_LABEL, NEAREST_LABEL, FARTHEST_LABEL):
         band = bands.get(label)
         if band is None:
-            rows.append((label, None))
+            rows.append((_word(label), None))
         else:
             rows.append((_shown_label(label, band), _rate(band.n, band.errors, floor)))
     return tuple(rows)
@@ -250,7 +258,11 @@ def galaxy_error_rows(
 
 def _shown_label(what: str, band: Band) -> str:
     """Row label from the band limits, e.g. "G < 18 (mais brilhantes)"; no digit typed here."""
-    return f"{band.name} ({what})" if what in _QUALIFIED else band.name
+    return f"{band.name} ({_word(what)})" if what in _QUALIFIED else band.name
+
+
+def _word(what: str) -> str:
+    return tr(what, _BAND_LABEL_EN[what])
 
 
 def crossmatch_note(rel: Release) -> str | None:
@@ -282,9 +294,9 @@ def galaxy_rows(
     completeness: list[BarRow] = []
     for rule, prior in ROW_ORDER:
         pg = (shipped if rule is Rule.SHIPPED else matched).get(prior)
-        label = f"{RULE_LABEL[rule]} · {prior}"
+        label = f"{rule_labels()[rule]} · {prior}"
         chosen = (rule, prior) == (state.rule, state.prior)
-        note = PARTIAL_TAG if pg is not None and pg.partial else None
+        note = tr(PARTIAL_TAG, PARTIAL_TAG_EN) if pg is not None and pg.partial else None
         purity.append(BarRow(label, _value(pg.purity if pg else None), chosen, note))
         completeness.append(
             BarRow(label, _value(pg.completeness if pg else None), chosen, note)

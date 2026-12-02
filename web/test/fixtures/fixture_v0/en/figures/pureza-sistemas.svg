@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="484" viewBox="0 0 640 484" role="img" aria-labelledby="pureza-sistemas-title" aria-describedby="pureza-sistemas-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="pureza-sistemas-title">Purity with 80% of quasars found</title><desc id="pureza-sistemas-desc">Axis does not start at zero; LightGBM: median of 5 seeds 40.00%; minimum to maximum 30.00% to 50.00% (not a CI); MLP full: median of 5 seeds 45.00%; minimum to maximum 35.00% to 55.00% (not a CI)</desc>
+ <g id="pureza-sistemas-figure_1">
+  <g id="pureza-sistemas-patch_1">
+   <path d="M 0 484 
+L 640 484 
+L 640 0 
+L 0 0 
+L 0 484 
+z
+" style="fill: none"/>
+  </g>
+  <g id="pureza-sistemas-axes_1">
+   <g id="pureza-sistemas-line2d_1">
+    <path d="M 24 78 
+L 24 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-line2d_2">
+    <path d="M 129 78 
+L 129 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-line2d_3">
+    <path d="M 234 78 
+L 234 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-line2d_4">
+    <path d="M 339 78 
+L 339 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-line2d_5">
+    <path d="M 444 78 
+L 444 226 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-line2d_6">
+    <path d="M 24 226 
+L 444 226 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="pureza-sistemas-line2d_7">
+    <path d="M 129 122 
+L 339 122 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
+   </g>
+   <g id="pureza-sistemas-line2d_8">
+    <path d="M 234 114 
+L 234 130 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="pureza-sistemas-line2d_9">
+    <path d="M 181.5 192 
+L 391.5 192 
+" style="fill: none; stroke: #ededed; stroke-width: 1.5"/>
+   </g>
+   <g id="pureza-sistemas-line2d_10">
+    <path d="M 286.5 184 
+L 286.5 200 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="pureza-sistemas-text_1">
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Purity with 80% of quasars found</text>
+   </g>
+   <g id="pureza-sistemas-text_2">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="42" transform="rotate(-0 16 42)">Line: min. to max. (not a CI)</text>
+   </g>
+   <g id="pureza-sistemas-text_3">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="62" transform="rotate(-0 16 62)">Axis does not start at zero</text>
+   </g>
+   <g id="pureza-sistemas-text_4">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="100" transform="rotate(-0 16 100)">LightGBM · reference</text>
+   </g>
+   <g id="pureza-sistemas-text_5">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="170" transform="rotate(-0 16 170)">MLP full</text>
+   </g>
+   <g id="pureza-sistemas-text_6">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="24" y="248" transform="rotate(-0 24 248)">20%</text>
+   </g>
+   <g id="pureza-sistemas-text_7">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="129" y="248" transform="rotate(-0 129 248)">30%</text>
+   </g>
+   <g id="pureza-sistemas-text_8">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="234" y="248" transform="rotate(-0 234 248)">40%</text>
+   </g>
+   <g id="pureza-sistemas-text_9">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="339" y="248" transform="rotate(-0 339 248)">50%</text>
+   </g>
+   <g id="pureza-sistemas-text_10">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="444" y="248" transform="rotate(-0 444 248)">60%</text>
+   </g>
+   <g id="pureza-sistemas-text_11">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="454" y="127" transform="rotate(-0 454 127)">40.00%</text>
+   </g>
+   <g id="pureza-sistemas-text_12">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="454" y="147" transform="rotate(-0 454 147)">30.00% to 50.00%</text>
+   </g>
+   <g id="pureza-sistemas-text_13">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="454" y="197" transform="rotate(-0 454 197)">45.00%</text>
+   </g>
+   <g id="pureza-sistemas-text_14">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="454" y="217" transform="rotate(-0 454 217)">35.00% to 55.00%</text>
+   </g>
+   <g id="pureza-sistemas-text_15">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="234" y="272" transform="rotate(-0 234 272)">Purity (%)</text>
+   </g>
+   <g id="pureza-sistemas-text_16">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="300" transform="rotate(-0 16 300)">Rule · prior: P2 · C* = 80% (fixed point of the comparison with the networks; the</text>
+   </g>
+   <g id="pureza-sistemas-text_17">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="320" transform="rotate(-0 16 320)">settings bar does not change it)</text>
+   </g>
+   <g id="pureza-sistemas-text_18">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="340" transform="rotate(-0 16 340)">Horizontal line: minimum to maximum across seeds (not a CI) · vertical mark:</text>
+   </g>
+   <g id="pureza-sistemas-text_19">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="360" transform="rotate(-0 16 360)">median</text>
+   </g>
+   <g id="pureza-sistemas-text_20">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="380" transform="rotate(-0 16 380)">LightGBM: median of 5 seeds 40.00%; minimum to maximum 30.00% to 50.00%</text>
+   </g>
+   <g id="pureza-sistemas-text_21">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="400" transform="rotate(-0 16 400)">(not a CI)</text>
+   </g>
+   <g id="pureza-sistemas-text_22">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="420" transform="rotate(-0 16 420)">MLP full: median of 5 seeds 45.00%; minimum to maximum 35.00% to 55.00%</text>
+   </g>
+   <g id="pureza-sistemas-text_23">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="440" transform="rotate(-0 16 440)">(not a CI)</text>
+   </g>
+   <g id="pureza-sistemas-text_24">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="468" transform="rotate(-0 16 468)">LightGBM, MLP and FT-Transformer · fixture_v0</text>
+   </g>
+  </g>
+ </g>
+</svg>

@@ -11,6 +11,7 @@ from astro_triage.dashboard import data_dl as DD
 from astro_triage.dashboard import verdict_rule as VR
 from astro_triage.dashboard.data_dl import ClassVerdict, DlDataError, PairVerdict
 from astro_triage.dashboard.kit_types import Interval, KitInputError, Verdict
+from astro_triage.dashboard.lang import tr
 from astro_triage.evaluation import dl_compare
 
 REFERENCE_SYSTEM: Final = "lgbm_full"
@@ -42,15 +43,16 @@ def net_name(pair: str) -> str:
 
 
 def _verdict(c: DD.ClassCell, state: ClassVerdict) -> Verdict:
-    word = T.STATE_WORD[state]
+    word = T.state_words()[state]
     if state is ClassVerdict.NA:
         return Verdict(word, None, None, c.delta)
     if c.lo is None or c.hi is None:
-        raise DlDataError(f"intervalo ausente na classe {c.cls}")
+        raise DlDataError(tr(f"intervalo ausente na classe {c.cls}", f"missing interval in class {c.cls}"))
     try:
         return Verdict(word, c.d, Interval(c.lo, c.hi), c.delta)
     except KitInputError as exc:
-        raise DlDataError(f"intervalo inválido na classe {c.cls}: {exc}") from exc
+        text = tr(f"intervalo inválido na classe {c.cls}", f"invalid interval in class {c.cls}")
+        raise DlDataError(f"{text}: {exc}") from exc
 
 
 def grid_cell(net: str, c: DD.ClassCell) -> GridCell:
@@ -63,12 +65,18 @@ def _check_point(head: DD.Headline) -> None:
     try:
         level = float(head.level)
     except ValueError as exc:
-        raise DlDataError(f"completude ilegível: {head.level!r}") from exc
+        text = tr("completude ilegível", "unreadable completeness")
+        raise DlDataError(f"{text}: {head.level!r}") from exc
     if (
         head.prior != VR.RULE_PRIOR
         or abs(level - VR.RULE_COMPLETENESS) > _LEVEL_TOLERANCE
     ):
-        raise DlDataError("o destaque do artefato não está no ponto fixo da regra")
+        raise DlDataError(
+            tr(
+                "o destaque do artefato não está no ponto fixo da regra",
+                "the headline of the artifact is not at the fixed point of the rule",
+            )
+        )
 
 
 def _purity(
@@ -90,7 +98,8 @@ def build(results: Mapping) -> CompareModel:
     order = [f"{a}-{b}" for a, b in dl_compare.HEADLINE_PAIRS]
     unknown = [c.pair for c in head.cells if c.pair not in order]
     if unknown:
-        raise DlDataError(f"par fora do protocolo no destaque: {unknown[0]}")
+        text = tr("par fora do protocolo no destaque", "pair outside the protocol in the headline")
+        raise DlDataError(f"{text}: {unknown[0]}")
     cells = tuple(sorted(head.cells, key=lambda c: order.index(c.pair)))
     pairs: list[tuple[str, PairVerdict]] = []
     grid: dict[tuple[str, str], GridCell] = {}

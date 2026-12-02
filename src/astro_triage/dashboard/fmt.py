@@ -1,9 +1,11 @@
-"""pt-BR number formatting helpers for the dashboard."""
+"""Number formatting helpers for the dashboard: pt-BR, or en-US inside ``lang.use("en")``."""
 
 from __future__ import annotations
 
 import math
 from typing import Literal
+
+from astro_triage.dashboard.lang import tr
 
 CI_LEVEL = 0.95
 
@@ -11,33 +13,54 @@ Kind = Literal["pct", "pp", "level", "count", "coord", "num"]
 NA_TEXT = "n/a"
 MINUS = "−"
 PP_SUFFIX = " p.p."
+PP_SUFFIX_EN = " pp"
 _KINDS = ("pct", "pp", "level", "count", "coord", "num")
 _DEFAULT_DEC = {"pp": 2, "coord": 0, "num": 3}
 _FRACTION_KINDS = ("pct", "pp", "level")
 
 
+def decimal_mark() -> str:
+    return tr(",", ".")
+
+
+def pp_suffix() -> str:
+    return tr(PP_SUFFIX, PP_SUFFIX_EN)
+
+
+def _to() -> str:
+    """Word between the two ends of an interval."""
+    return tr(" a ", " to ")
+
+
+def _thousands(grouped: str) -> str:
+    """A ``f"{n:,}"`` string with the thousands separator of the language."""
+    return tr(grouped.replace(",", "."), grouped)
+
+
 def pt_ci_label() -> str:
-    return f"IC {CI_LEVEL * 100:.0f}%"
+    level = f"{CI_LEVEL * 100:.0f}%"
+    return tr(f"IC {level}", f"{level} CI")
 
 
 def pt_int(n: float) -> str:
-    return f"{int(n):,}".replace(",", ".")
+    return _thousands(f"{int(n):,}")
 
 
 def pt_pct(x: float, digits: int = 1) -> str:
-    return f"{x * 100:.{digits}f}".replace(".", ",") + "%"
+    return f"{x * 100:.{digits}f}".replace(".", decimal_mark()) + "%"
 
 
 def pt_g(x: float) -> str:
-    return f"{x:g}".replace(".", ",")
+    return f"{x:g}".replace(".", decimal_mark())
 
 
 def pt_num(x: float, digits: int = 3, signed: bool = False) -> str:
-    return f"{x:{'+' if signed else ''}.{digits}f}".replace(".", ",")
+    return f"{x:{'+' if signed else ''}.{digits}f}".replace(".", decimal_mark())
 
 
 def pt_pct_interval(point: float, lo: float, hi: float, digits: int = 1) -> str:
-    return f"{pt_pct(point, digits)} ({pt_ci_label()}: {pt_pct(lo, digits)} a {pt_pct(hi, digits)})"
+    ends = f"{pt_pct(lo, digits)}{_to()}{pt_pct(hi, digits)}"
+    return f"{pt_pct(point, digits)} ({pt_ci_label()}: {ends})"
 
 
 def pt_interval(
@@ -46,7 +69,7 @@ def pt_interval(
     if mark:
         return mark
     return (
-        f"{pt_num(point, 3, signed)} ({pt_ci_label()}: {pt_num(lo, 3, signed)} a "
+        f"{pt_num(point, 3, signed)} ({pt_ci_label()}: {pt_num(lo, 3, signed)}{_to()}"
         f"{pt_num(hi, 3, signed)})"
     )
 
@@ -84,7 +107,7 @@ def _decimals(x: float, kind: Kind, dec: int | None) -> int:
 
 
 def _digits(v: float, d: int) -> str:
-    return f"{abs(v):.{d}f}".replace(".", ",")
+    return f"{abs(v):.{d}f}".replace(".", decimal_mark())
 
 
 def _is_zero(v: float, d: int) -> bool:
@@ -96,7 +119,7 @@ def _render(x: float, kind: Kind, d: int, signed: bool) -> str:
         if x != round(x):
             raise ValueError(f"pt: kind 'count' recebe inteiro, recebido {x}")
         n = round(x)
-        body = f"{abs(n):,}".replace(",", ".")
+        body = _thousands(f"{abs(n):,}")
         return f"{MINUS if n < 0 else ''}{body}"
     v = _shown(x, kind)
     # The handoff forbids "0,00%" (and "0%"): a percentage that rounds to zero at the
@@ -108,7 +131,7 @@ def _render(x: float, kind: Kind, d: int, signed: bool) -> str:
     plus = kind == "pp" or (signed and kind in ("num", "coord"))
     sign = "" if zero else MINUS if v < 0 else "+" if plus else ""
     if kind == "pp":
-        return f"{sign}{body}{PP_SUFFIX}"
+        return f"{sign}{body}{pp_suffix()}"
     if kind in ("pct", "level"):
         return f"{sign}{body}%"
     if kind == "coord":
@@ -163,7 +186,7 @@ def pt_margin(x: float | None) -> str:
     v = _finite(x)
     if v is None:
         return NA_TEXT
-    return f"{_digits(_shown(v, 'pp'), _DEFAULT_DEC['pp'])}{PP_SUFFIX}"
+    return f"{_digits(_shown(v, 'pp'), _DEFAULT_DEC['pp'])}{pp_suffix()}"
 
 
 def pt_range(
@@ -193,4 +216,4 @@ def pt_range(
         d = _decimals(p, kind, None)
     else:
         d = max(_decimals(lo, kind, None), _decimals(hi, kind, None))
-    return f"{pt(lo, kind, dec=d, signed=signed)} a {pt(hi, kind, dec=d, signed=signed)}"
+    return f"{pt(lo, kind, dec=d, signed=signed)}{_to()}{pt(hi, kind, dec=d, signed=signed)}"

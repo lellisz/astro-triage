@@ -203,10 +203,19 @@ def test_3_generation_is_independent_of_hash_seed(tmp_path):
 
 
 # ---------------------------------------------------------------- 4. committed fixture is current
-def test_4_committed_fixture_matches_current_generation(gen):
-    committed = sorted(p.name for p in COMMITTED.iterdir())
+def _lf(path: Path) -> bytes:
+    """File bytes with LF endings: a Windows checkout (autocrlf) rewrites the committed SVG."""
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
+@pytest.mark.parametrize("lang", ["pt", "en"])
+def test_4_committed_fixture_matches_current_generation(tmp_path, lang):
+    sub = "" if lang == "pt" else lang
+    write_figures(FIX_ROOT, tmp_path, REL, lang)
+    gen, versioned = tmp_path / REL / sub / "figures", FIX / sub / "figures"
+    committed = sorted(p.name for p in versioned.iterdir())
     assert committed == sorted(p.name for p in gen.iterdir())
-    stale = [n for n in committed if (COMMITTED / n).read_bytes() != (gen / n).read_bytes()]
+    stale = [n for n in committed if _lf(versioned / n) != _lf(gen / n)]
     assert not stale, f"fixture desatualizada: {stale}"
 
 

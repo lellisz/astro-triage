@@ -18,8 +18,9 @@ from astro_triage.dashboard.data_dl import (
     PairCell,
     parse_class_verdict,
 )
-from astro_triage.dashboard.data_headline import PAIR_NAMES
+from astro_triage.dashboard.data_headline import pair_names
 from astro_triage.dashboard.html_kit import box, section, table
+from astro_triage.dashboard.lang import tr
 from astro_triage.dashboard.limits_pt import omit_record_refs
 
 TITLE: Final = "Comparação: LightGBM × deep learning"
@@ -27,6 +28,10 @@ UNAVAILABLE: Final = "não disponível"
 UNAVAILABLE_NOTE: Final = (
     "Esta versão dos dados não tem a avaliação do aprendizado profundo. Escolha outra "
     "versão em Ajustes."
+)
+UNAVAILABLE_NOTE_EN: Final = (
+    "This data version does not have the deep-learning evaluation. Choose another version in "
+    "Settings."
 )
 NA: Final = hs.NA
 DESCRIPTIVE_TITLE: Final = "Descritivo: conjuntos de sementes e frentes de indicadores"
@@ -36,11 +41,17 @@ LIMITS_TITLE: Final = (
 _NET: Final = {"mlp": "MLP", "ftt": "FTT"}
 _FAMILY: Final = {"lgbm": "LightGBM", "mlp": "MLP", "ftt": "FT-Transformer"}
 _FEATURES: Final = {"full": "completo", "noind": "sem indicadores"}
+_FEATURES_EN: Final = {"full": "full", "noind": "without indicators"}
 _ENSEMBLE: Final = "ens_"
 _ROLE: Final = {
     "headline": "destaque",
     "sensitivity": "sensibilidade",
     "descriptive": "descritivo",
+}
+_ROLE_EN: Final = {
+    "headline": "headline",
+    "sensitivity": "sensitivity",
+    "descriptive": "descriptive",
 }
 _FRONT: Final = "front"
 _CLASS_STATE: Final = {
@@ -51,12 +62,23 @@ _CLASS_STATE: Final = {
 }
 
 
+def unavailable_note() -> str:
+    return tr(UNAVAILABLE_NOTE, UNAVAILABLE_NOTE_EN)
+
+
+def _unknown() -> str:
+    return tr("n/d", NA)
+
+
 def system_label(name: str) -> str:
     """``ens_mlp_full`` -> 'conjunto MLP completo'; unknown parts fall back to 'n/d'."""
     ensemble = name.startswith(_ENSEMBLE)
     family, _, feats = name.removeprefix(_ENSEMBLE).partition("_")
-    text = f"{_FAMILY.get(family, 'n/d')} {_FEATURES.get(feats, 'n/d')}"
-    return f"conjunto {text}" if ensemble else text
+    features = tr(_FEATURES, _FEATURES_EN).get(feats, _unknown())
+    text = f"{_FAMILY.get(family, _unknown())} {features}"
+    if not ensemble:
+        return text
+    return tr(f"conjunto {text}", f"{text} ensemble")
 
 
 def pair_label(pair: str) -> str:
@@ -72,12 +94,12 @@ def net_name(pair: str) -> str:
 
 def role_label(role: str) -> str:
     if role.startswith(_FRONT):
-        return f"frente {role.removeprefix(_FRONT)}"
-    return _ROLE.get(role, "n/d")
+        return f"{tr('frente', 'front')} {role.removeprefix(_FRONT)}"
+    return tr(_ROLE, _ROLE_EN).get(role, _unknown())
 
 
 def class_label(cls: str) -> str:
-    return PAIR_NAMES.get(cls, cls).capitalize()
+    return pair_names().get(cls, cls).capitalize()
 
 
 def class_verdict(key: str | None) -> str:
@@ -141,13 +163,15 @@ def reasons_text(below: int, has_limits: bool) -> str:
     """
     reasons = []
     if below > 0:
-        reasons.append("células do destaque abaixo do piso de relato")
+        reasons.append(
+            tr("células do destaque abaixo do piso de relato", "headline cells below the reporting floor")
+        )
     reasons.append(
-        "limitações da avaliação listadas abaixo"
+        tr("limitações da avaliação listadas abaixo", "evaluation limitations listed below")
         if has_limits
-        else f"limitações da avaliação: {NA}"
+        else tr(f"limitações da avaliação: {NA}", f"evaluation limitations: {NA}")
     )
-    return "Razões: " + "; ".join(reasons) + "."
+    return tr("Razões: ", "Reasons: ") + "; ".join(reasons) + "."
 
 
 def reasons_html(floor_cells: int, limitations: bool) -> str:

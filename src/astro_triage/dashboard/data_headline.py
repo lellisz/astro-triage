@@ -15,6 +15,7 @@ from astro_triage.dashboard.data_dl import load_results_dl
 from astro_triage.dashboard.data_eval import results_variant
 from astro_triage.dashboard.data_overview import errors_by_type
 from astro_triage.dashboard.data_release import CLASSES, Release, strip_sha256
+from astro_triage.dashboard.lang import tr
 
 PURITY_POPULATION = "a_all"
 SKY_PRIORS = ("P1", "P2", "P3")
@@ -29,7 +30,13 @@ _METRIC_FIELDS = (
     "completeness_hi",
 )
 PAIR_NAMES = {"STAR": "estrela", "GALAXY": "galáxia", "QSO": "quasar"}
+PAIR_NAMES_EN = {"STAR": "star", "GALAXY": "galaxy", "QSO": "quasar"}
 _PAIR_ORDER = (("STAR", "QSO"), ("GALAXY", "QSO"), ("GALAXY", "STAR"))
+
+
+def pair_names() -> dict[str, str]:
+    """Class names in words, in the current language."""
+    return tr(PAIR_NAMES, PAIR_NAMES_EN)
 
 
 def load_delta(rel: Release) -> dict | None:

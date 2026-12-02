@@ -15,7 +15,7 @@ import pandas as pd
 
 from astro_triage.dashboard import data as D
 from astro_triage.dashboard import data_charts, fmt
-from astro_triage.dashboard.charts_base import MODEL_PT
+from astro_triage.dashboard.charts_base import model_names
 from astro_triage.dashboard.data_release import CLASSES
 from astro_triage.dashboard.html_dl import class_label
 from astro_triage.dashboard.html_galaxies import BRIGHTEST, SMALL_RATE, extreme_bands
@@ -88,7 +88,7 @@ def _calibration(rel: D.Release, floor: int) -> dict:
     ]
     return {
         "n_bins": data_charts.CALIBRATION_BINS,
-        "networks_note": web_text.NETWORKS_ABSENT,
+        "networks_note": web_text.networks_absent(),
         "series": series,
     }
 
@@ -263,7 +263,7 @@ def graficos(rel: D.Release) -> dict:
     floor = int(rel.meta["floor"]["min_objects"])
     by_g = _rate_series(data_charts.error_by(rel, MODEL, "G"), floor)
     by_z = _rate_series(data_charts.error_by(rel, MODEL, "z"), floor)
-    model_label = MODEL_PT[MODEL]
+    model_label = model_names()[MODEL]
     return {
         **head(rel.name, PAGE),
         "floor": floor,
@@ -278,7 +278,7 @@ def graficos(rel: D.Release) -> dict:
             "series": by_g,
             "bright_join": _bright_join(rel, by_g, floor),
         },
-        "error_by_z": {"star_note": web_text.STAR_Z_NOTE, "series": by_z},
+        "error_by_z": {"star_note": web_text.star_z_note(), "series": by_z},
         "confusion": _confusion(rel, floor),
         "confidence": _confidence(rel, floor),
         "ece": None,

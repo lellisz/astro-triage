@@ -6,7 +6,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
-from astro_triage.dashboard.fmt import pt, pt_margin, pt_range
+from astro_triage.dashboard.fmt import pt, pt_ci_label, pt_margin, pt_range
+from astro_triage.dashboard.lang import tr
+from astro_triage.dashboard.verdict_rule import metric_prefix
 from astro_triage.web_export.figures import FigureError
 from astro_triage.web_export.figures.canvas import (
     ACCENT,
@@ -49,7 +51,7 @@ def _done(cv: Canvas, subtitle: str, desc: str, release: str) -> Figure:
 
 
 def _ci(t: str) -> str:
-    return t.replace("IC 95%: ", "")
+    return t.replace(f"{pt_ci_label()}: ", "")
 
 
 def _rep(est: Mapping[str, Any], below_floor: bool = False) -> bool:
@@ -69,8 +71,8 @@ def _cal_ok(s: Mapping[str, Any]) -> list[Mapping[str, Any]]:
 def calibration(p: Pages) -> Figure:
     g, rel = p["graficos"], p["meta"]["release"]
     cal = g["calibration"]
-    sub = f"{g['model_label']} · conjunto de teste"
-    cv = Canvas("calibracao", "Diagrama de confiabilidade", sub)
+    sub = f"{g['model_label']} · {tr('conjunto de teste', 'test set')}"
+    cv = Canvas("calibracao", tr("Diagrama de confiabilidade", "Reliability diagram"), sub)
     # Deviation from the diagonal in p.p.: the three curves sit on the diagonal and only separate here.
     dev: list[list[tuple[float, float, float | None, float | None]]] = []
     for s in cal["series"]:
@@ -103,7 +105,7 @@ def calibration(p: Pages) -> Figure:
     cv.line(px, py + ps, px + ps, py + ps, "axis")
     cv.line(px, py, px, py + ps, "axis")
     cv.line(x_(0), y_(0), x_(1), y_(1), "ref")
-    cv.text(px + ps - 5, py + ps - 10, "Calibração perfeita", "n", "end")
+    cv.text(px + ps - 5, py + ps - 10, tr("Calibração perfeita", "Perfect calibration"), "n", "end")
     best: tuple[float, tuple[float, float] | None] = (0.0, None)
     for si, s in reversed(list(enumerate(cal["series"]))):
         k = si + 1
@@ -138,11 +140,15 @@ def calibration(p: Pages) -> Figure:
     if best[1]:
         rx, ry = best[1]
         cv.line(rx + 3, ry - 3, rx + 40, ry - 26, "lead")
-        cv.text(rx + 44, ry - 24, "antes do ajuste", "n")
-    cv.vtext(Y_TITLE_X, py + ps / 2, "Frequência observada (%)", "s")
+        cv.text(rx + 44, ry - 24, tr("antes do ajuste", "before adjustment"), "n")
+    cv.vtext(Y_TITLE_X, py + ps / 2, tr("Frequência observada (%)", "Observed frequency (%)"), "s")
 
     # Residual panel on the same x scale.
-    cv.text(M, py + ps + 58, "Desvio da diagonal: observada − prevista (p.p.)", "s")
+    deviation = tr(
+        "Desvio da diagonal: observada − prevista (p.p.)",
+        "Deviation from the diagonal: observed − predicted (pp)",
+    )
+    cv.text(M, py + ps + 58, deviation, "s")
     rt, rh = py + ps + 74, 150
     rb = rt + rh
 
@@ -175,18 +181,39 @@ def calibration(p: Pages) -> Figure:
     for si, (ex, ey) in ends.items():
         cv.line(ex + 3, ey, lx - 3, pos[si] - 5, "lead")
         cv.text(lx, pos[si], cal["series"][si]["label"], "nm")
-    cv.text(px + ps / 2, rb + 48, "Probabilidade média prevista (%)", "s", "middle")
+    mean_label = tr("Probabilidade média prevista (%)", "Mean predicted probability (%)")
+    cv.text(px + ps / 2, rb + 48, mean_label, "s", "middle")
     cv.y = rb + 48
     ns = [b["n"]["value"] for b in cal["series"][0]["bins"] if b["n"]["value"] is not None]
+    span_note = tr("Nenhuma faixa com n", "No range with n")
+    total = ""
+    if ns:
+        lo_n, hi_n = pt(min(ns), "count"), pt(max(ns), "count")
+        span_note = tr(
+            f"n = {lo_n} a {hi_n} objetos por faixa", f"n = {lo_n} to {hi_n} objects per range"
+        )
+        all_n = pt(sum(ns), "count")
+        total = tr(f" · total {all_n} objetos no teste", f" · total {all_n} objects in the test set")
     cv.notes([
-        f"n = {pt(min(ns), 'count')} a {pt(max(ns), 'count')} objetos por faixa" if ns else "Nenhuma faixa com n",
-        f"{cal['n_bins']} faixas" + (f" · total {pt(sum(ns), 'count')} objetos no teste" if ns else ""),
-        "Barras: IC 95% · valor: prevista / observada",
-        "Tracejado fino: pontos antes do ajuste de temperatura",
-        "Painel de baixo: a mesma curva menos a diagonal; acima de zero, a classe sai mais do que o previsto",
+        span_note,
+        f"{cal['n_bins']} {tr('faixas', 'ranges')}" + total,
+        tr("Barras: IC 95% · valor: prevista / observada", "Bars: 95% CI · value: predicted / observed"),
+        tr(
+            "Tracejado fino: pontos antes do ajuste de temperatura",
+            "Fine dashes: points before temperature scaling",
+        ),
+        tr(
+            "Painel de baixo: a mesma curva menos a diagonal; acima de zero, a classe sai mais do que o previsto",
+            "Lower panel: the same curve minus the diagonal; above zero, the class occurs more often than predicted",
+        ),
     ])
-    cv.source(g["model_label"], rel, f"Piso de {pt(g['floor'], 'count')} objetos por faixa")
+    cv.source(g["model_label"], rel, _floor_per_range(g["floor"]))
     return _done(cv, sub, "; ".join(marks), rel)
+
+
+def _floor_per_range(floor: int) -> str:
+    n = pt(floor, "count")
+    return tr(f"Piso de {n} objetos por faixa", f"Floor of {n} objects per range")
 
 
 # 2 ---------------------------------------------------------------- rate by bin
@@ -266,16 +293,28 @@ def _rate(p: Pages, fid: str, title: str, sub: str, series: list[dict[str, Any]]
         cv.text(lx, y + 18, lr["rate"]["text"], "val")
     lab_h = max(tw(r["label"]) for r in rows0) + 12
     cv.text(px + pw / 2, base + lab_h + 24, xlabel, "s", "middle")
-    cv.vtext(Y_TITLE_X, py + ph / 2, "Taxa de erro (%)", "s")
+    cv.vtext(Y_TITLE_X, py + ph / 2, _error_axis(), "s")
     cv.y = base + lab_h + 24
     ns = [r["n"]["value"] for s in series for r in s["rows"] if rep(r)]
+    span_note = tr(
+        "Nenhuma faixa acima do piso: sem taxa nesta figura",
+        "No range above the floor: no rate in this figure",
+    )
+    if ns:
+        lo_n, hi_n = pt(min(ns), "count"), pt(max(ns), "count")
+        span_note = tr(
+            f"n por faixa com valor: {lo_n} a {hi_n} objetos",
+            f"n per range with a value: {lo_n} to {hi_n} objects",
+        )
     cv.notes([
-        f"n por faixa com valor: {pt(min(ns), 'count')} a {pt(max(ns), 'count')} objetos" if ns
-        else "Nenhuma faixa acima do piso: sem taxa nesta figura",
-        "Barras verticais: IC 95% · linha interrompida: faixa abaixo do piso (n/a)",
+        span_note,
+        tr(
+            "Barras verticais: IC 95% · linha interrompida: faixa abaixo do piso (n/a)",
+            "Vertical bars: 95% CI · broken line: range below the floor (n/a)",
+        ),
         *extra,
     ])
-    cv.source(g["model_label"], rel, f"Piso de {pt(g['floor'], 'count')} objetos por faixa")
+    cv.source(g["model_label"], rel, _floor_per_range(g["floor"]))
     desc = "; ".join(
         f"{s['label']}: " + ", ".join(
             f"{r['label']} {r['rate']['text']}" + ("" if simple else f" ({_ci(r['rate']['ci_text'])})")
@@ -285,29 +324,40 @@ def _rate(p: Pages, fid: str, title: str, sub: str, series: list[dict[str, Any]]
     return _done(cv, sub, desc, rel)
 
 
+def _error_axis() -> str:
+    return tr("Taxa de erro (%)", "Error rate (%)")
+
+
+def _g_axis() -> str:
+    return tr("Magnitude G (mag)", "G magnitude (mag)")
+
+
 def rate_by_g(p: Pages) -> Figure:
     g = p["graficos"]
     eg = g["error_by_g"]
-    sub = f"{g['model_label']} · conjunto de teste · por classe"
+    sub = f"{g['model_label']} · {tr('conjunto de teste · por classe', 'test set · by class')}"
     join = eg.get("bright_join")
-    return _rate(p, "taxa-por-g", "Taxa de erro por faixa de magnitude G", sub, eg["series"],
-                 "Magnitude G (mag)", [join["text"]] if join else [])
+    title = tr("Taxa de erro por faixa de magnitude G", "Error rate by G magnitude range")
+    return _rate(p, "taxa-por-g", title, sub, eg["series"], _g_axis(),
+                 [join["text"]] if join else [])
 
 
 def rate_by_g_simple(p: Pages) -> Figure:
     # No arrow glyph in the axis title: the figure tests forbid "→" in every SVG.
-    return _rate(p, "taxa-por-g-simples", "Taxa de erro por brilho do objeto", "",
-                 p["graficos"]["error_by_g"]["series"], "Magnitude G (do mais brilhante ao mais fraco)", [],
-                 simple=True)
+    title = tr("Taxa de erro por brilho do objeto", "Error rate by object brightness")
+    axis = tr("Magnitude G (do mais brilhante ao mais fraco)", "G magnitude (brightest to faintest)")
+    return _rate(p, "taxa-por-g-simples", title, "", p["graficos"]["error_by_g"]["series"], axis,
+                 [], simple=True)
 
 
 def _rate_by_z(cls: str, fid: str) -> Callable[[Pages], Figure]:
     def build(p: Pages) -> Figure:
         g = p["graficos"]
         s = next(s for s in g["error_by_z"]["series"] if s["cls"] == cls)
-        sub = f"{g['model_label']} · conjunto de teste · {s['label']}"
-        return _rate(p, fid, f"Taxa de erro por faixa de redshift: {s['label']}", sub, [s],
-                     "Redshift espectroscópico z (adimensional)", [])
+        sub = f"{g['model_label']} · {tr('conjunto de teste', 'test set')} · {s['label']}"
+        title = tr("Taxa de erro por faixa de redshift", "Error rate by redshift range")
+        axis = tr("Redshift espectroscópico z (adimensional)", "Spectroscopic redshift z (dimensionless)")
+        return _rate(p, fid, f"{title}: {s['label']}", sub, [s], axis, [])
 
     return build
 
@@ -318,8 +368,10 @@ def cmd_map(p: Pages) -> Figure:
     cmd = g["cmd"]
     n_test = p["overview"]["technical"]["data_box"]["n_test"]["value"]
     rows, cols = len(cmd["g_edges"]) - 1, len(cmd["c_edges"]) - 1
-    sub = f"{g['model_label']} · célula de magnitude G por cor BP-RP"
-    cv = Canvas("cmd-taxa", "Taxa de erro no diagrama cor-magnitude", sub)
+    cell_words = tr("célula de magnitude G por cor BP-RP", "cell of G magnitude by BP-RP colour")
+    sub = f"{g['model_label']} · {cell_words}"
+    title = tr("Taxa de erro no diagrama cor-magnitude", "Error rate on the colour-magnitude diagram")
+    cv = Canvas("cmd-taxa", title, sub)
     px = left_pad([t["text"] for t in cmd["g_ticks"]])
     cwc = min(34.0, (W - px - M) / cols)
     chc = round(cwc * 0.7, 1)
@@ -347,8 +399,8 @@ def cmd_map(p: Pages) -> Figure:
         y = py + (t["value"] - g0) / (gn - g0) * ph
         cv.line(px - 5, y, px, y, "axis")
         cv.text(px - 9, y + 5, t["text"], "tk", "end")
-    cv.text(px + pw / 2, base + 46, "Cor BP-RP (mag)", "s", "middle")
-    cv.vtext(Y_TITLE_X, py + ph / 2, "Magnitude G (mag)", "s")
+    cv.text(px + pw / 2, base + 46, tr("Cor BP-RP (mag)", "BP-RP colour (mag)"), "s", "middle")
+    cv.vtext(Y_TITLE_X, py + ph / 2, _g_axis(), "s")
     out = cmd["n_outside"]
     if rep:
         mx = max(rep, key=lambda c: c["rate"]["point"])
@@ -356,35 +408,53 @@ def cmd_map(p: Pages) -> Figure:
         cv.rect(x, y, cwc, chc, edge=ACCENT, lw=2)
         lx = x + cwc / 2
         cv.line(lx, y + chc, lx, base + 62, "lead")
-        head = f"Maior taxa: {mx['rate']['text']} · n = {mx['n']['text']}"
+        head = f"{tr('Maior taxa', 'Highest rate')}: {mx['rate']['text']} · n = {mx['n']['text']}"
         tx = min(lx + 6, W - M - tw(head, bold=True))
         cv.text(tx, base + 72, head, "val")
         cv.text(tx, base + 92, mx["rate"]["ci_text"], "n")
         cv.text(tx, base + 112, f"G {cmd['g_labels'][mx['gi']]} · BP-RP {cmd['c_labels'][mx['ci']]}", "n")
-        desc = (f"maior taxa {mx['rate']['text']} ({mx['rate']['ci_text']}, n = {mx['n']['text']}) em G "
-                f"{cmd['g_labels'][mx['gi']]}, BP-RP {cmd['c_labels'][mx['ci']]}; {out['text']} objetos fora da área")
+        where = f"G {cmd['g_labels'][mx['gi']]}, BP-RP {cmd['c_labels'][mx['ci']]}"
+        shown = f"{mx['rate']['text']} ({mx['rate']['ci_text']}, n = {mx['n']['text']})"
+        desc = tr(
+            f"maior taxa {shown} em {where}; {out['text']} objetos fora da área",
+            f"highest rate {shown} at {where}; {out['text']} objects outside the area",
+        )
     else:
-        cv.text(M, base + 72, "Nenhuma célula acima do piso", "n")
-        desc = f"nenhuma célula acima do piso; {out['text']} objetos fora da área"
+        cv.text(M, base + 72, tr("Nenhuma célula acima do piso", "No cell above the floor"), "n")
+        desc = tr(
+            f"nenhuma célula acima do piso; {out['text']} objetos fora da área",
+            f"no cell above the floor; {out['text']} objects outside the area",
+        )
     yb = base + 144
-    cv.text(M, yb, "Taxa de erro (%)", "s")
+    cv.text(M, yb, _error_axis(), "s")
     yb += 22
     cv.text(px - 8, yb + 5, cmd["cap"]["rate_zero_text"], "tk", "end")
     steps = 40
     for i in range(steps):
         cv.rect(px + 200 * i / steps, yb - 5, 200 / steps + 0.5, 10, fill=SERIES[0],
                 alpha=0.15 + 0.85 * i / (steps - 1))
-    cv.text(px + 208, yb + 5, (cmd["cap"]["rate_text"] or "n/a") + " ou mais", "tk")
+    cv.text(px + 208, yb + 5, (cmd["cap"]["rate_text"] or "n/a") + tr(" ou mais", " or more"), "tk")
     cv.y = yb
     ns = [c["n"]["value"] for c in rep]
+    span_note = tr("Nenhuma célula com valor", "No cell with a value")
+    if ns:
+        lo_n, hi_n = pt(min(ns), "count"), pt(max(ns), "count")
+        span_note = tr(
+            f"n por célula com valor: {lo_n} a {hi_n} objetos ({len(rep)} células)",
+            f"n per cell with a value: {lo_n} to {hi_n} objects ({len(rep)} cells)",
+        )
+    share = pt(out["value"] / n_test, "pct", dec=1)
     cv.notes([
-        f"n por célula com valor: {pt(min(ns), 'count')} a {pt(max(ns), 'count')} objetos ({len(rep)} células)" if ns
-        else "Nenhuma célula com valor",
-        (f"Fora da área do diagrama: {out['text']} objetos ({pt(out['value'] / n_test, 'pct', dec=1)} do teste), "
-        "sem taxa nesta figura"),
+        span_note,
+        tr(
+            f"Fora da área do diagrama: {out['text']} objetos ({share} do teste), sem taxa nesta figura",
+            f"Outside the diagram area: {out['text']} objects ({share} of the test), no rate in this figure",
+        ),
         cmd["note"],
     ])
-    cv.source(g["model_label"], rel, f"Piso de {pt(g['floor'], 'count')} objetos por célula")
+    floor_n = pt(g["floor"], "count")
+    floor_line = tr(f"Piso de {floor_n} objetos por célula", f"Floor of {floor_n} objects per cell")
+    cv.source(g["model_label"], rel, floor_line)
     return _done(cv, sub, desc, rel)
 
 
@@ -443,18 +513,27 @@ def _quasar(pick: str, fid: str, title: str, axis: str) -> Callable[[Pages], Fig
         rel = meta["release"]
         st = {(s["rule"], s["prior"]): s["label"] for s in meta["states"]}
         ds = meta["default_state"]
-        sub = f"{g['model_label']} · conjunto de teste · por regra e prior"
+        sub = f"{g['model_label']} · {tr('conjunto de teste · por regra e prior', 'test set · by rule and prior')}"
         cv = Canvas(fid, title, sub)
         bars = [
-            _Bar(st[(r["rule"], r["prior"])] + (" (parcial)" if r["partial"] else ""), r[pick],
+            _Bar(st[(r["rule"], r["prior"])] + (tr(" (parcial)", " (partial)") if r["partial"] else ""), r[pick],
                  bold=(r["rule"], r["prior"]) == (ds["rule"], ds["prior"]), partial=r["partial"])
             for r in o["rows"]
         ]
         _hbars(cv, bars, 1.0, axis)
+        n_test = o["technical"]["data_box"]["n_test"]["text"]
+        boots = pt(meta["n_boot"], "count")
+        default_label = st[(ds["rule"], ds["prior"])]
         cv.notes([
-            f"n = {o['technical']['data_box']['n_test']['text']} objetos no teste",
-            f"Traço sobre a barra: IC 95% (bootstrap, {pt(meta['n_boot'], 'count')} reamostragens)",
-            f"Contorno: estado padrão ({st[(ds['rule'], ds['prior'])]}) · barra tracejada: parcial",
+            tr(f"n = {n_test} objetos no teste", f"n = {n_test} objects in the test set"),
+            tr(
+                f"Traço sobre a barra: IC 95% (bootstrap, {boots} reamostragens)",
+                f"Line over the bar: 95% CI (bootstrap, {boots} resamples)",
+            ),
+            tr(
+                f"Contorno: estado padrão ({default_label}) · barra tracejada: parcial",
+                f"Outline: default state ({default_label}) · dashed bar: partial",
+            ),
         ])
         cv.source(g["model_label"], rel, None)
         desc = "; ".join(f"{b.name}: {b.est['text']}, {b.est['ci_text']}" for b in bars)
@@ -472,13 +551,19 @@ def galaxy_errors(p: Pages) -> Figure:
     ga, meta, g = p["galaxies"], p["meta"], p["graficos"]
     rel = meta["release"]
     rows = ga["error_rows"]
-    sub = (f"{g['model_label']} · classe de maior probabilidade "
-           f"(regra {meta['rule_labels']['as_shipped']})")
-    cv = Canvas("galaxia-erros", "Taxa de erro por grupo de galáxias", sub)
+    rule = meta["rule_labels"]["as_shipped"]
+    sub = f"{g['model_label']} · " + tr(
+        f"classe de maior probabilidade (regra {rule})", f"highest-probability class (rule {rule})"
+    )
+    title = tr("Taxa de erro por grupo de galáxias", "Error rate by galaxy group")
+    cv = Canvas("galaxia-erros", title, sub)
     bars = [_Bar(r["label"], r["rate"], extra=f"n = {r['n']['text']}") for r in rows]
-    _hbars(cv, bars, _top([r["rate"]["hi"] or 0 for r in rows]), "Taxa de erro (%)")
+    _hbars(cv, bars, _top([r["rate"]["hi"] or 0 for r in rows]), _error_axis())
     cv.notes([
-        "Traço sobre a barra: IC 95% · n: galáxias no grupo",
+        tr(
+            "Traço sobre a barra: IC 95% · n: galáxias no grupo",
+            "Line over the bar: 95% CI · n: galaxies in the group",
+        ),
     ])
     cv.source(g["model_label"], rel, None)
     desc = "; ".join(f"{r['label']}: {r['rate']['text']}, {r['rate']['ci_text']}, n = {r['n']['text']}"
@@ -495,17 +580,18 @@ def galaxy_errors_simple(p: Pages) -> Figure:
     if len(every) != 4:
         raise FigureError(f"galaxies.error_rows: esperadas 4 linhas, vieram {len(every)}")
     rows = every[:2]
-    cv = Canvas("galaxia-erros-simples", "Erro por grupo de galáxias", "", simple=True)
+    title = tr("Erro por grupo de galáxias", "Error by galaxy group")
+    cv = Canvas("galaxia-erros-simples", title, "", simple=True)
     # The size goes after a comma: "·" is the source-line separator the simple figures never print.
     bars = [_Bar(", ".join(s for s in (r["label"], _galaxies_n(r)) if s), _plain(r["rate"])) for r in rows]
-    _hbars(cv, bars, _top([r["rate"]["point"] or 0 for r in rows]), "Taxa de erro (%)", simple=True)
+    _hbars(cv, bars, _top([r["rate"]["point"] or 0 for r in rows]), _error_axis(), simple=True)
     return _done(cv, "", "; ".join(", ".join(s for s in (f"{r['label']}: {r['rate']['text']}", _galaxies_n(r)) if s)
                                    for r in rows), rel)
 
 
 def _galaxies_n(row: Mapping[str, Any]) -> str:
     """Group size in words for the simple figure; empty when the group is below the floor."""
-    return "" if row["n"]["value"] is None else f"{row['n']['text']} galáxias"
+    return "" if row["n"]["value"] is None else f"{row['n']['text']} {tr('galáxias', 'galaxies')}"
 
 
 # 6, 10 ----------------------------------------------------------- interval rows
@@ -522,6 +608,11 @@ class _Row:
 
 
 AXIS_OFF_ZERO: Final = "Eixo não começa em zero"
+AXIS_OFF_ZERO_EN: Final = "Axis does not start at zero"
+
+
+def _axis_off_zero() -> str:
+    return tr(AXIS_OFF_ZERO, AXIS_OFF_ZERO_EN)
 
 
 def _intervals(cv: Canvas, rows: list[_Row], fmt: Callable[[float, int], str], axis: str,
@@ -545,7 +636,7 @@ def _intervals(cv: Canvas, rows: list[_Row], fmt: Callable[[float, int], str], a
     off_zero = not ticks[0] <= 0 <= ticks[-1]
     if off_zero:
         cv.y += LINE
-        cv.text(M, cv.y, AXIS_OFF_ZERO, "s")
+        cv.text(M, cv.y, _axis_off_zero(), "s")
     top = cv.y + 16
     y = top
     placed = []
@@ -580,25 +671,38 @@ def _intervals(cv: Canvas, rows: list[_Row], fmt: Callable[[float, int], str], a
 def dsc_diffs(p: Pages) -> Figure:
     o, rel = p["overview"], p["meta"]["release"]
     dsc = o["technical"]["dsc"]
-    pop = dsc.get("population_text") or f"população {dsc['population']}"
+    pop = dsc.get("population_text") or f"{tr('população', 'population')} {dsc['population']}"
     prior = dsc.get("prior_text") or f"prior {dsc['prior']}"
     sub = f"{pop} · {prior}"
-    cv = Canvas("dsc-diferencas", "Diferenças pareadas da medida F macro", sub)
+    title = tr("Diferenças pareadas da medida F macro", "Paired differences in macro F1")
+    cv = Canvas("dsc-diferencas", title, sub)
     rows = [
         _Row(f"{d['a']} − {d['b']}", d["est"]["lo"], d["est"]["hi"], d["est"]["point"],
              d["est"]["text"], _ci(d["est"]["ci_text"]))
         for d in dsc["paired_diffs"] if d["est"]["point"] is not None and d["est"]["lo"] is not None
     ]
-    off_zero = _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de F macro (escala 0 a 1)",
-                          zero=True)
+    axis = tr("Diferença de F macro (escala 0 a 1)", "Macro F1 difference (scale 0 to 1)")
+    off_zero = _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), axis, zero=True)
+    n_rows = dsc["n_rows"]["text"]
     cv.notes([
-        f"n = {dsc['n_rows']['text']} objetos pareados",
-        "Traço horizontal: IC 95% pareado · traço vertical: estimativa",
-        "Tracejado vertical: diferença zero",
+        tr(f"n = {n_rows} objetos pareados", f"n = {n_rows} paired objects"),
+        tr(
+            "Traço horizontal: IC 95% pareado · traço vertical: estimativa",
+            "Horizontal line: paired 95% CI · vertical mark: estimate",
+        ),
+        tr("Tracejado vertical: diferença zero", "Vertical dashes: zero difference"),
     ])
-    cv.source("LightGBM e Gaia DSC", rel, None)
+    cv.source(tr("LightGBM e Gaia DSC", "LightGBM and Gaia DSC"), rel, None)
     desc = "; ".join(f"{d['a']} − {d['b']}: {d['est']['text']}, {d['est']['ci_text']}" for d in dsc["paired_diffs"])
-    return _done(cv, sub, f"{AXIS_OFF_ZERO}; {desc}" if off_zero else desc, rel)
+    return _done(cv, sub, f"{_axis_off_zero()}; {desc}" if off_zero else desc, rel)
+
+
+def _three_models() -> str:
+    return tr("LightGBM, MLP e FT-Transformer", "LightGBM, MLP and FT-Transformer")
+
+
+def _purity_diff_axis() -> str:
+    return tr("Diferença de pureza (p.p.)", "Purity difference (pp)")
 
 
 def decision_id(cls: str) -> str:
@@ -612,27 +716,32 @@ def _decision(cls: str) -> Callable[[Pages], Figure]:
         cells = [gr for gr in c["grid"] if gr["cls"] == cls]
         cls_label = cells[0]["cls_label"]
         sub = c["fixed_point"]["text"]
-        cv = Canvas(decision_id(cls), f"Diferenças nas células da decisão: {cls_label}", sub)
+        title = tr("Diferenças nas células da decisão", "Differences in the decision cells")
+        cv = Canvas(decision_id(cls), f"{title}: {cls_label}", sub)
         rows = [
             _Row(f"{gr['net']} − LightGBM · {gr['word']}", gr["lo"] * 100, gr["hi"] * 100, gr["d"] * 100,
                  pt(gr["d"], "pp"), pt_range(gr["lo"], gr["hi"], "pp", point=gr["d"]), band=gr["delta"] * 100)
             for gr in cells
         ]
-        off_zero = _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de pureza (p.p.)",
+        off_zero = _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), _purity_diff_axis(),
                               zero=True)
         cv.y += 4
-        cv.text(M, cv.y + 22, f"Faixa clara: ±δ = {pt_margin(cells[0]['delta'])}", "n")
+        shaded = tr("Faixa clara", "Shaded band")
+        cv.text(M, cv.y + 22, f"{shaded}: ±δ = {pt_margin(cells[0]['delta'])}", "n")
         cv.y += 22
-        metric = next((ln for ln in c["rule_lines"] if ln.startswith("Métrica")), None)
+        metric = next((ln for ln in c["rule_lines"] if ln.startswith(metric_prefix())), None)
         cv.notes([
-            "Traço horizontal: IC 95% · traço vertical: diferença D · tracejado: zero",
+            tr(
+                "Traço horizontal: IC 95% · traço vertical: diferença D · tracejado: zero",
+                "Horizontal line: 95% CI · vertical mark: difference D · dashes: zero",
+            ),
             *([metric] if metric else []),
         ])
-        cv.source("LightGBM, MLP e FT-Transformer", rel, None)
-        desc = "; ".join(f"{gr['net']} − LightGBM: {pt(gr['d'], 'pp')} (IC 95% "
+        cv.source(_three_models(), rel, None)
+        desc = "; ".join(f"{gr['net']} − LightGBM: {pt(gr['d'], 'pp')} ({pt_ci_label()} "
                          f"{pt_range(gr['lo'], gr['hi'], 'pp', point=gr['d'])}), "
                          f"δ {pt_margin(gr['delta'])}, {gr['word']}" for gr in cells)
-        return _done(cv, sub, f"{AXIS_OFF_ZERO}; {desc}" if off_zero else desc, rel)
+        return _done(cv, sub, f"{_axis_off_zero()}; {desc}" if off_zero else desc, rel)
 
     return build
 
@@ -644,19 +753,27 @@ def galaxy_networks_present(p: Pages) -> bool:
 def galaxy_networks(p: Pages) -> Figure:
     nets = [n for n in p["galaxies"]["networks"].values() if n is not None]
     rel = p["meta"]["release"]
-    sub = "Pureza de galáxia · diferença de cada rede menos o LightGBM"
-    cv = Canvas("galaxia-redes", "Redes neurais contra o LightGBM", sub)
+    sub = tr(
+        "Pureza de galáxia · diferença de cada rede menos o LightGBM",
+        "Galaxy purity · difference of each network minus LightGBM",
+    )
+    title = tr("Redes neurais contra o LightGBM", "Neural networks against LightGBM")
+    cv = Canvas("galaxia-redes", title, sub)
     rows = [
         _Row(f"{n['label']} − LightGBM · {n['word']}", n["lo"] * 100, n["hi"] * 100, n["d"] * 100,
              n["diff"]["text"], _ci(n["diff"]["ci_text"]), band=n["delta"] * 100)
         for n in nets if None not in (n["d"], n["lo"], n["hi"], n["delta"])
     ]
-    _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), "Diferença de pureza (p.p.)", zero=True)
+    _intervals(cv, rows, lambda v, d: pt_dec(v, d, sign=True), _purity_diff_axis(), zero=True)
+    shaded = tr("Faixa clara", "Shaded band")
     cv.notes([
-        "Traço horizontal: IC 95% · traço vertical: diferença · tracejado: zero",
-        *dict.fromkeys(f"Faixa clara: ±δ = {n['delta_text']}" for n in nets),
+        tr(
+            "Traço horizontal: IC 95% · traço vertical: diferença · tracejado: zero",
+            "Horizontal line: 95% CI · vertical mark: difference · dashes: zero",
+        ),
+        *dict.fromkeys(f"{shaded}: ±δ = {n['delta_text']}" for n in nets),
     ])
-    cv.source("LightGBM, MLP e FT-Transformer", rel, None)
+    cv.source(_three_models(), rel, None)
     desc = "; ".join(f"{n['label']} − LightGBM: {n['diff']['text']} ({n['diff']['ci_text']}), "
                      f"δ {n['delta_text']}, {n['word']}" for n in nets)
     return _done(cv, sub, desc, rel)
@@ -668,8 +785,12 @@ def _importance(index: int) -> Callable[[Pages], Figure]:
         rel = p["meta"]["release"]
         m = p["overview"]["technical"]["models"][index]
         imp = m["importance"]
-        sub = "Participação de cada atributo no ganho total do modelo"
-        cv = Canvas(f"ganho-{m['model'].replace('_', '-')}", f"Ganho por atributo: {m['label']}", sub)
+        sub = tr(
+            "Participação de cada atributo no ganho total do modelo",
+            "Share of each feature in the total gain of the model",
+        )
+        title = tr("Ganho por atributo", "Gain by feature")
+        cv = Canvas(f"ganho-{m['model'].replace('_', '-')}", f"{title}: {m['label']}", sub)
         pw, rh = W - 2 * M - 90, 42
         ticks, step = nice_ticks(0, max(i["gain"]["value"] for i in imp), 3)
 
@@ -687,12 +808,21 @@ def _importance(index: int) -> Callable[[Pages], Figure]:
             cv.text(M, y, r["feature"], "s")
             cv.rect(M, y + 7, x_(r["gain"]["value"]) - M, 12, fill=SERIES[0])
             cv.text(x_(r["gain"]["value"]) + 8, y + 18, r["gain"]["text"], "val")
-        cv.text(M + pw / 2, bottom + 46, "Ganho (% do ganho total)", "s", "middle")
+        axis = tr("Ganho (% do ganho total)", "Gain (% of total gain)")
+        cv.text(M + pw / 2, bottom + 46, axis, "s", "middle")
         cv.y = bottom + 46
+        best = pt(m["best_iteration"], "count")
+        temperature = m["temperature"]["text"]
         cv.notes([
-            f"{len(imp)} maiores de {m['n_features']} atributos · melhor iteração {pt(m['best_iteration'], 'count')}",
-            "Sem IC: ganho do modelo treinado, não é estimativa amostral",
-            f"Temperatura de calibração: {m['temperature']['text']}",
+            tr(
+                f"{len(imp)} maiores de {m['n_features']} atributos · melhor iteração {best}",
+                f"Top {len(imp)} of {m['n_features']} features · best iteration {best}",
+            ),
+            tr(
+                "Sem IC: ganho do modelo treinado, não é estimativa amostral",
+                "No CI: gain of the trained model, not a sample estimate",
+            ),
+            tr(f"Temperatura de calibração: {temperature}", f"Calibration temperature: {temperature}"),
         ])
         cv.source(m["label"], rel, None)
         return _done(cv, sub, "; ".join(f"{r['feature']}: {r['gain']['text']}" for r in imp), rel)
@@ -704,34 +834,43 @@ def _importance(index: int) -> Callable[[Pages], Figure]:
 def purity_range(p: Pages) -> Figure:
     c, rel = p["compare"], p["meta"]["release"]
     pur = c["purity"]
-    sub = "Linha: mín. a máx. (não é IC)"
+    sub = tr("Linha: mín. a máx. (não é IC)", "Line: min. to max. (not a CI)")
     cv = Canvas("pureza-sistemas", p["meta"]["purity_names"]["fixed_test"], sub)
     rows = [
-        _Row(r["label"] + (" · referência" if r["reference"] else ""), r["low"], r["high"], r["median"],
+        _Row(r["label"] + (tr(" · referência", " · reference") if r["reference"] else ""),
+             r["low"], r["high"], r["median"],
              pt(r["median"], "pct", dec=2), pt_range(r["low"], r["high"], "pct", dec=2), bold=r["reference"])
         for r in pur
     ]
     off_zero = _intervals(cv, rows, lambda v, d: pt_pct(v, max(d - 2, 0)),
-                          "Pureza (%)", zero=False, pad_frac=0.15)
+                          _purity_axis(), zero=False, pad_frac=0.15)
     cv.notes([
         c["fixed_point"]["text"],
-        "Traço horizontal: mínimo a máximo entre sementes (não é IC) · traço vertical: mediana",
+        tr(
+            "Traço horizontal: mínimo a máximo entre sementes (não é IC) · traço vertical: mediana",
+            "Horizontal line: minimum to maximum across seeds (not a CI) · vertical mark: median",
+        ),
         *[f"{r['label']}: {r['detail_text']}" for r in pur],
     ])
-    cv.source("LightGBM, MLP e FT-Transformer", rel, None)
+    cv.source(_three_models(), rel, None)
     desc = "; ".join(f"{r['label']}: {r['detail_text']}" for r in pur)
-    return _done(cv, sub, f"{AXIS_OFF_ZERO}; {desc}" if off_zero else desc, rel)
+    return _done(cv, sub, f"{_axis_off_zero()}; {desc}" if off_zero else desc, rel)
+
+
+def _purity_axis() -> str:
+    return tr("Pureza (%)", "Purity (%)")
 
 
 def purity_simple(p: Pages) -> Figure:
     rel = p["meta"]["release"]
     pur = p["compare"]["purity"]
     name = p["meta"]["purity_names"]["fixed_test"]
-    cv = Canvas("pureza-sistemas-simples", f"{name}: modelo clássico e redes neurais", "", simple=True)
+    kinds = tr("modelo clássico e redes neurais", "classical model and neural networks")
+    cv = Canvas("pureza-sistemas-simples", f"{name}: {kinds}", "", simple=True)
     # Same median text as the technical figure; bars start at zero, so no "axis does not start at zero" note.
     bars = [_Bar(r["label"], {"point": r["median"], "lo": None, "hi": None, "text": pt(r["median"], "pct", dec=2),
                               "ci_text": ""}) for r in pur]
-    _hbars(cv, bars, 1.0, "Pureza (%)", simple=True)
+    _hbars(cv, bars, 1.0, _purity_axis(), simple=True)
     return _done(cv, "", "; ".join(f"{b.name}: {b.est['text']}" for b in bars), rel)
 
 
@@ -753,9 +892,12 @@ def builders(p: Pages) -> list[Callable[[Pages], Figure]]:
     return [
         calibration, rate_by_g, rate_by_g_simple, *zs,
         *([cmd_map] if cmd_ok else []),
-        _quasar("purity", "quasar-pureza", "Pureza de quasar por regra e prior", "Pureza de quasar (%)"),
-        _quasar("completeness", "quasar-completude", "Completude de quasar por regra e prior",
-                "Completude de quasar (%)"),
+        _quasar("purity", "quasar-pureza",
+                tr("Pureza de quasar por regra e prior", "Quasar purity by rule and prior"),
+                tr("Pureza de quasar (%)", "Quasar purity (%)")),
+        _quasar("completeness", "quasar-completude",
+                tr("Completude de quasar por regra e prior", "Quasar completeness by rule and prior"),
+                tr("Completude de quasar (%)", "Quasar completeness (%)")),
         galaxy_errors, galaxy_errors_simple, *([galaxy_networks] if nets_ok else []), dsc_diffs,
         *decisions, *_models(p),
         *([purity_range, purity_simple] if cmp_ok else []),

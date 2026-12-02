@@ -15,6 +15,7 @@ from astro_triage.dashboard.data_release import (
     wilson,
 )
 from astro_triage.dashboard.fmt import CI_LEVEL
+from astro_triage.dashboard.lang import tr
 
 SOLVED_NAMES: Final = {3: "2 parâmetros", 31: "5 parâmetros", 95: "6 parâmetros"}
 Z_CI: Final = NormalDist().inv_cdf(0.5 + CI_LEVEL / 2)
@@ -57,13 +58,13 @@ def error_rate_table(
         missing = t[t[column].isna()]
         if len(missing):
             rows.append(
-                rate_row("sem medida", math.nan, math.nan, missing[f"err_{model}"])
+                rate_row(tr("sem medida", "not measured"), math.nan, math.nan, missing[f"err_{model}"])
             )
     return pd.DataFrame(rows)
 
 
 def bin_label(lo: float, hi: float, exclusive_lo: bool = False, dec: int = 0) -> str:
-    """pt-BR band label; ``exclusive_lo`` marks a band that does not include its lower edge.
+    """Band label; ``exclusive_lo`` marks a band that does not include its lower edge.
 
     A closed band is "a a b" from the single formatter; ``dec`` is the minimum number of
     decimals (the table's, from ``edge_decimals``), raised when an edge needs more. The open
@@ -79,7 +80,8 @@ def bin_label(lo: float, hi: float, exclusive_lo: bool = False, dec: int = 0) ->
 
 def edge_decimals(edges: tuple[float, ...]) -> int:
     """Decimals that keep every edge exact (as ``pt_g`` shows it), for one table's labels."""
-    return max((len(fmt.pt_g(x).partition(",")[2]) for x in edges), default=0)
+    mark = fmt.decimal_mark()
+    return max((len(fmt.pt_g(x).partition(mark)[2]) for x in edges), default=0)
 
 
 def rate_row(label: str, lo: float, hi: float, errors: pd.Series) -> dict:

@@ -12,10 +12,10 @@ from html import escape
 from pathlib import Path
 from typing import Final
 
-from astro_triage.dashboard import fmt
+from astro_triage.dashboard import fmt, lang
 from astro_triage.dashboard import method_notes as notes
 from astro_triage.dashboard import verdict_rule as VR
-from astro_triage.dashboard.data_headline import PAIR_NAMES
+from astro_triage.dashboard.data_headline import pair_names
 from astro_triage.dashboard.data_release import CLASSES
 from astro_triage.dashboard.html_system import (
     NA,
@@ -24,6 +24,7 @@ from astro_triage.dashboard.html_system import (
     section,
     small_note,
 )
+from astro_triage.dashboard.lang import tr
 from astro_triage.dashboard.limits_pt import omit_record_refs, translate
 
 LEAD: Final = (
@@ -37,6 +38,24 @@ HINT: Final = (
 METHOD_TEXT: Final = (
     "O modelo é um LightGBM. O classificador do próprio Gaia (DSC) serve de referência, "
     "e a verdade vem dos espectros do SDSS."
+)
+LEAD_EN: Final = (
+    "A tree model learns from objects whose type is already known from the spectrum "
+    "and is tested on objects it has never seen."
+)
+HINT_EN: Final = (
+    'Turn on "Technical mode" at the top to see the terms, the training details '
+    "and the full metrics."
+)
+METHOD_TEXT_EN: Final = (
+    "The model is a LightGBM. Gaia's own classifier (DSC) serves as the reference, "
+    "and the truth comes from SDSS spectra."
+)
+SOURCES_EN: Final = (
+    "Gaia DR3: photometry, astrometry and the Gaia DSC probabilities.",
+    "SDSS: spectra that provide the class labels.",
+    "Gaia DSC (Delchambre+2023): reference classifier and origin of the P2 and P3 priors.",
+    "Bailer-Jones+2019: origin of the P1 prior.",
 )
 SOURCES: Final = (
     "Gaia DR3: fotometria, astrometria e as probabilidades do Gaia DSC.",
@@ -173,6 +192,126 @@ GLOSSARY: Final[tuple[tuple[str, str | None], ...]] = (
         " quanto o resultado varia por acaso."),
     ),
 )
+# Alphabetical in English. Same rules as above: no number in the definitions.
+GLOSSARY_EN: Final[tuple[tuple[str, str | None], ...]] = (
+    ("Accuracy", "share of all objects the model classified correctly, adding up the three classes."),
+    (
+        "Bootstrap",
+        "repeated resampling of the test data itself, used to measure the uncertainty of each number.",
+    ),
+    (
+        "BP-RP colour",
+        ("difference in brightness between the blue light (BP) and the red light (RP) measured by"
+        " Gaia; the larger it is, the redder the object."),
+    ),
+    (
+        "Calibration",
+        ("if the model states a certain confidence, it is right in that same proportion; a well"
+        " calibrated model neither overstates nor understates its own certainty."),
+    ),
+    ("CI", "confidence interval: the range where the true value probably lies."),
+    ("Completeness", "of the objects of a class that exist, how many the model finds."),
+    (
+        "Confusion matrix",
+        ("table that crosses the true type of each object with the answer of the model, showing"
+        " who is mistaken for whom."),
+    ),
+    (
+        "Crossmatch",
+        "matching of catalogues: finding the same object in Gaia and in SDSS by its position on the sky.",
+    ),
+    (
+        "Decision rule",
+        ("how the model turns probabilities into an answer. As shipped uses the model the way it"
+        " was delivered; prior-matched corrects the probabilities to the chosen class"
+        " proportions."),
+    ),
+    (
+        "Deep learning (DL)",
+        "family of models based on neural networks with several layers.",
+    ),
+    (
+        "Delta (δ)",
+        ("margin a neural network has to exceed to beat LightGBM; it comes from how much LightGBM"
+        " itself varies when trained with different seeds."),
+    ),
+    (
+        "Difference (D)",
+        ("how far the result of a neural network is above or below LightGBM; the network only"
+        " wins when D exceeds the margin δ."),
+    ),
+    (
+        "FT-Transformer (FTT)",
+        ("neural network that adapts the Transformer architecture, the one used by language"
+        " models, to tabular data."),
+    ),
+    (
+        "G magnitude",
+        "brightness of the object measured by Gaia; the smaller the number, the brighter the object.",
+    ),
+    (
+        "Gaia DR3",
+        ("third large data release of the Gaia satellite of the European Space Agency; the"
+        " measurements of each object come from it."),
+    ),
+    (
+        "Gaia DSC",
+        ("official Gaia classifier, which also separates stars, galaxies and quasars; it serves"
+        " as the reference for comparison."),
+    ),
+    (
+        "LightGBM (LGBM)",
+        ("model of decision trees trained in sequence, each one correcting the errors of the"
+        " previous ones; it is the main classifier of this project."),
+    ),
+    (
+        "MLP",
+        ("multilayer perceptron: simple neural network where each neuron connects to all those"
+        " of the next layer."),
+    ),
+    (
+        "P1, P2, P3",
+        ("three published estimates of the proportion of stars, quasars and galaxies on the sky."
+        " P1 comes from Bailer-Jones and colleagues; P2, from Delchambre and colleagues for the"
+        " whole sky, is the main condition of the dashboard; P3, by the same authors, holds only"
+        " away from the galactic plane."),
+    ),
+    (
+        "Percentage point (pp)",
+        "difference between two percentages: going from ten to twelve percent is a rise of two percentage points.",
+    ),
+    ("Prior", "class proportions the classifier assumes to exist on the sky."),
+    ("Purity", "of those the model assigns to a class, how many belong to it."),
+    (
+        "Quasar",
+        ("very bright core of a distant galaxy, powered by a giant black hole; from afar it looks"
+        " like a star."),
+    ),
+    (
+        "Redshift",
+        "how much the light of an object arrives stretched towards the red; the larger it is, the farther the object.",
+    ),
+    ("Reporting floor", "minimum size of a cell for its value to be published."),
+    (
+        "SDSS",
+        ("Sloan Digital Sky Survey, a survey that measured spectra; it gives the right answer"
+        " (the label) used to train and evaluate the model."),
+    ),
+    (
+        "Seed",
+        ("number that fixes the internal random draws of training; training with several seeds"
+        " shows how much the result varies by chance."),
+    ),
+    (
+        "Spectrum",
+        "the detailed measurement of the light of an object, which reveals its type with certainty.",
+    ),
+    (
+        "Statistical power",
+        ("chance that a test detects a difference that really exists; with little power, not"
+        " detecting a difference does not mean the models are equal."),
+    ),
+)
 READING_TITLE: Final = "Como ler os números"
 GLOSSARY_TITLE: Final = "Glossário"
 LIMITS_TITLE: Final = "Limitações da avaliação"
@@ -189,11 +328,13 @@ CROSSMATCH_PREFIX: Final = "Selection by crossmatch"
 
 def mix_sentence(mix: Mapping[str, float]) -> str:
     parts = ", ".join(
-        f"{PAIR_NAMES[c]} {fmt.pt_pct(mix.get(c, 0.0), 0)}" for c in CLASSES
+        f"{pair_names()[c]} {fmt.pt_pct(mix.get(c, 0.0), 0)}" for c in CLASSES
     )
-    return (
+    return tr(
         "A amostra só tem objetos que o SDSS observou e que casam com o Gaia, então a "
-        f"mistura do teste ({parts}) não é a do céu."
+        f"mistura do teste ({parts}) não é a do céu.",
+        "The sample only has objects that SDSS observed and that match Gaia, so the class mix "
+        f"of the test ({parts}) is not that of the sky.",
     )
 
 
@@ -217,9 +358,14 @@ def rule_html() -> str:
 
 
 def crossmatch_limit(limitations: Sequence[str]) -> str:
-    """Translated 'Selection by crossmatch' limitation from the artifact; n/a when absent."""
+    """'Selection by crossmatch' limitation from the artifact; n/a when absent.
+
+    The artifact is in English: that language shows it as it is, without record citations.
+    """
     for text in limitations:
         if text.startswith(CROSSMATCH_PREFIX):
+            if lang.current() == lang.EN:
+                return omit_record_refs(text)
             line, translated = translate(text)
             return line if translated else omit_record_refs(line) + UNTRANSLATED
     return NA
@@ -263,7 +409,10 @@ def glossary_details() -> str:
 
 
 def _references() -> list[tuple[str, str, str]]:
-    """(label, note, url) read from the data file; invalid entries are dropped, never raised."""
+    """(label, note, url) read from the data file; invalid entries are dropped, never raised.
+
+    English reads the ``label_en`` and ``note_en`` keys of the same entry.
+    """
     try:
         data = json.loads(REFERENCES_PATH.read_bytes())
     except (OSError, ValueError):
@@ -274,7 +423,8 @@ def _references() -> list[tuple[str, str, str]]:
     for entry in data:
         if not isinstance(entry, dict):
             continue
-        label, note, url = (entry.get(k) for k in ("label", "note", "url"))
+        keys = (tr("label", "label_en"), tr("note", "note_en"), "url")
+        label, note, url = (entry.get(k) for k in keys)
         if not (isinstance(label, str) and label.strip()):
             continue
         if not (isinstance(url, str) and url.startswith(HTTPS_PREFIX)):

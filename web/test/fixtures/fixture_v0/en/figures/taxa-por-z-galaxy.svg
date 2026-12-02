@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="588" viewBox="0 0 640 588" role="img" aria-labelledby="taxa-por-z-galaxy-title" aria-describedby="taxa-por-z-galaxy-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="taxa-por-z-galaxy-title">Error rate by redshift range: Galaxy</title><desc id="taxa-por-z-galaxy-desc">Galaxy: </desc>
+ <g id="taxa-por-z-galaxy-figure_1">
+  <g id="taxa-por-z-galaxy-patch_1">
+   <path d="M 0 588 
+L 640 588 
+L 640 0 
+L 0 0 
+L 0 588 
+z
+" style="fill: none"/>
+  </g>
+  <g id="taxa-por-z-galaxy-axes_1">
+   <g id="taxa-por-z-galaxy-line2d_1">
+    <path d="M 84.107031 312 
+L 490 312 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_2">
+    <path d="M 84.107031 252 
+L 490 252 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_3">
+    <path d="M 84.107031 192 
+L 490 192 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_4">
+    <path d="M 84.107031 132 
+L 490 132 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_5">
+    <path d="M 84.107031 72 
+L 490 72 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_6">
+    <path d="M 84.107031 312 
+L 490 312 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_7">
+    <path d="M 84.107031 72 
+L 84.107031 312 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_8">
+    <path d="M 113.099386 312 
+L 113.099386 316 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_9">
+    <path d="M 171.084096 312 
+L 171.084096 316 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_10">
+    <path d="M 229.068806 312 
+L 229.068806 316 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_11">
+    <path d="M 287.053516 312 
+L 287.053516 316 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_12">
+    <path d="M 345.038225 312 
+L 345.038225 316 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_13">
+    <path d="M 403.022935 312 
+L 403.022935 316 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-line2d_14">
+    <path d="M 461.007645 312 
+L 461.007645 316 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="taxa-por-z-galaxy-text_1">
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Error rate by redshift range: Galaxy</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_2">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="42" transform="rotate(-0 16 42)">LightGBM full · test set · Galaxy</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_3">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="76.107031" y="317" transform="rotate(-0 76.107031 317)">0.0%</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_4">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="76.107031" y="257" transform="rotate(-0 76.107031 257)">0.5%</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_5">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="76.107031" y="197" transform="rotate(-0 76.107031 197)">1.0%</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_6">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="76.107031" y="137" transform="rotate(-0 76.107031 137)">1.5%</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_7">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="76.107031" y="77" transform="rotate(-0 76.107031 77)">2.0%</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_8">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="116.995871" y="322" transform="rotate(-90 116.995871 322)">z ≤ 0.001</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_9">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="116.995871" y="306" transform="rotate(-90 116.995871 306)">n/a</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_10">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="174.98058" y="322" transform="rotate(-90 174.98058 322)">&gt; 0.001 to 0.050</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_11">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="174.98058" y="306" transform="rotate(-90 174.98058 306)">n/a</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_12">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="232.96529" y="322" transform="rotate(-90 232.96529 322)">0.050 to 0.100</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_13">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="232.96529" y="306" transform="rotate(-90 232.96529 306)">n/a</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_14">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="290.95" y="322" transform="rotate(-90 290.95 322)">0.100 to 0.200</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_15">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="290.95" y="306" transform="rotate(-90 290.95 306)">n/a</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_16">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="348.93471" y="322" transform="rotate(-90 348.93471 322)">0.200 to 0.300</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_17">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="348.93471" y="306" transform="rotate(-90 348.93471 306)">n/a</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_18">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="406.91942" y="322" transform="rotate(-90 406.91942 322)">0.300 to 0.450</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_19">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="406.91942" y="306" transform="rotate(-90 406.91942 306)">n/a</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_20">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: end; fill: #8c8c8c" x="464.904129" y="322" transform="rotate(-90 464.904129 322)">≥ 0.450</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_21">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="464.904129" y="306" transform="rotate(-90 464.904129 306)">n/a</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_22">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="287.053516" y="475.814062" transform="rotate(-0 287.053516 475.814062)">Spectroscopic redshift z (dimensionless)</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_23">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="21.896484" y="192" transform="rotate(-90 21.896484 192)">Error rate (%)</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_24">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="503.814062" transform="rotate(-0 16 503.814062)">No range above the floor: no rate in this figure</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_25">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="523.814062" transform="rotate(-0 16 523.814062)">Vertical bars: 95% CI · broken line: range below the floor (n/a)</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_26">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="551.814062" transform="rotate(-0 16 551.814062)">LightGBM full · fixture_v0</text>
+   </g>
+   <g id="taxa-por-z-galaxy-text_27">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8c8c8c" x="16" y="571.814062" transform="rotate(-0 16 571.814062)">Floor of 5 objects per range</text>
+   </g>
+  </g>
+ </g>
+</svg>

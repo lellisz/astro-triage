@@ -1,7 +1,8 @@
 """CLI: ``python -m astro_triage.web_export --release <name> --out <dir>``.
 
 Writes the eight JSON files of ADR 0008 and the site figures (``figures/``, drawn from those
-JSON) into ``<out>/<release>/``. The data root is only read; everything is written to a
+JSON) into ``<out>/<release>/``, in Portuguese, and the same set in English (same file names,
+keys and figure ids) into ``<out>/<release>/en/``. The data root is only read; everything is written to a
 temporary folder inside ``<out>`` and moved into place once all of it exists, so a failed run
 never leaves a half export.
 """
@@ -20,7 +21,7 @@ from pathlib import Path
 from typing import Final
 
 from astro_triage.dashboard import data as D
-from astro_triage.dashboard import paths
+from astro_triage.dashboard import lang, paths
 from astro_triage.web_export import graficos, pages
 from astro_triage.web_export.figures import FigureError, write_figures
 from astro_triage.web_export.types import clean
@@ -41,39 +42,48 @@ def _is_link(path: Path) -> bool:
     return path.is_symlink() or os.path.isjunction(path)
 
 
-def _export_files(folder: Path) -> tuple[list[Path], list[Path]] | None:
-    """The plain files at the top of an export folder and those of its ``figures/``, or None
+def _export_files(
+    folder: Path, nested: tuple[str, ...] = (lang.EN,)
+) -> tuple[list[Path], list[Path]] | None:
+    """The JSON-level files and the figure files of an export folder and of its ``en/``, or None
     when it holds anything else (a link, another folder, a non-file inside ``figures/``)."""
     top: list[Path] = []
     figures: list[Path] = []
-    for entry in folder.iterdir():
+    for entry in sorted(folder.iterdir()):
         if _is_link(entry):
             return None
         if entry.is_file():
             top.append(entry)
         elif entry.is_dir() and entry.name == FIGURES:
-            figures = list(entry.iterdir())
-            if any(_is_link(e) or not e.is_file() for e in figures):
+            inside = list(entry.iterdir())
+            if any(_is_link(e) or not e.is_file() for e in inside):
                 return None
+            figures += inside
+        elif entry.is_dir() and entry.name in nested:
+            inner = _export_files(entry, nested=())
+            if inner is None:
+                return None
+            top += inner[0]
+            figures += inner[1]
         else:
             return None
     return top, figures
 
 
 def _remove_export(folder: Path) -> None:
-    """Delete a folder that holds only plain files and a flat ``figures/``; else touch nothing."""
+    """Delete a folder that holds only the plain files of an export; else touch nothing."""
     found = _export_files(folder)
     if found is None:
         raise ExportError(
             f"a pasta {folder.name} tem conteúdo que não é de exportação; nada foi apagado"
         )
     top, figures = found
-    for entry in figures:
+    for entry in (*figures, *top):
         _retry(entry.unlink)
-    if (folder / FIGURES).is_dir():
-        _retry((folder / FIGURES).rmdir)
-    for entry in top:
-        _retry(entry.unlink)
+    english = folder / lang.EN
+    for sub in (english / FIGURES, english, folder / FIGURES):
+        if sub.is_dir():
+            _retry(sub.rmdir)
     _retry(folder.rmdir)
 
 
@@ -138,6 +148,7 @@ def _documents(rel: D.Release) -> dict[str, object]:
 
 
 def _write(folder: Path, docs: dict[str, object]) -> None:
+    folder.mkdir(exist_ok=True)
     for name, doc in docs.items():
         text = json.dumps(
             clean(doc), allow_nan=False, ensure_ascii=False, sort_keys=True
@@ -150,10 +161,10 @@ def _rename(src: Path, dst: Path) -> None:
     _retry(lambda: src.rename(dst))
 
 
-def _figures(stage: Path, release: str) -> None:
-    """Draw the figures from the JSON already in ``<stage>/<release>/``."""
+def _figures(stage: Path, release: str, language: str) -> None:
+    """Draw the figures of ``language`` from the JSON already staged for it."""
     try:
-        write_figures(stage, stage, release)
+        write_figures(stage, stage, release, language)
     except FigureError as exc:
         raise ExportError(f"figuras: {exc}") from None
     except ImportError as exc:
@@ -164,7 +175,9 @@ def _figures(stage: Path, release: str) -> None:
         raise ExportError(f"figuras: falha de E/S ({type(exc).__name__})") from None
 
 
-def _publish(out: Path, release: str, docs: dict[str, object]) -> Path:
+def _publish(
+    out: Path, release: str, docs: dict[str, object], english: dict[str, object]
+) -> Path:
     target = out / release
     if _is_link(out) or _is_link(target):
         raise ExportError("--out e <out>/<release> não podem ser link nem junction")
@@ -174,9 +187,10 @@ def _publish(out: Path, release: str, docs: dict[str, object]) -> Path:
     tmp = stage / release
     old = stage.with_name(f"{stage.name}.old")
     try:
-        tmp.mkdir()
         _write(tmp, docs)
-        _figures(stage, release)
+        _write(tmp / lang.EN, english)
+        for language in lang.LANGS:
+            _figures(stage, release, language)
         replaced = target.exists()
         if replaced:
             _rename(target, old)
@@ -205,7 +219,10 @@ def run(release: str, out: Path) -> Path:
     if paths.is_under_root(root, target):
         raise ExportError("o destino não pode ser a pasta de dados nem um ancestral dela")
     rel = _load(release)
-    return _publish(out, release, _documents(rel))
+    docs = _documents(rel)
+    with lang.use(lang.EN):
+        english = _documents(rel)
+    return _publish(out, release, docs, english)
 
 
 def main(argv: list[str] | None = None) -> int:

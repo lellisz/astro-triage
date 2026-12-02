@@ -12,6 +12,7 @@ from astro_triage.dashboard.data_headline import (
     PAIR_NAMES,
 )
 from astro_triage.dashboard.data_overview_page import PageData
+from astro_triage.dashboard.lang import tr
 
 
 def _e(text: object) -> str:
@@ -41,4 +42,7 @@ def data_box_html(d: PageData) -> str:
 
 
 def partial_note(prior: str) -> str:
-    return f"{prior} vale só para parte do céu (bandas B e C)"
+    return tr(
+        f"{prior} vale só para parte do céu (bandas B e C)",
+        f"{prior} applies to part of the sky only (bands B and C)",
+    )

@@ -661,23 +661,26 @@ def test_same_tolerates_float_noise_only() -> None:
 
 
 def test_versioned_fixture_matches_a_fresh_export(tmp_path, monkeypatch) -> None:
-    """Regenerate with the exporter; any difference but ``generated_at`` is a stale fixture."""
+    """Regenerate with the exporter; any difference but ``generated_at`` is a stale fixture.
+
+    Both languages: Portuguese at the top of the release folder, English under ``en/``.
+    """
     build_release(tmp_path / "data")
     monkeypatch.setenv(paths.ENV_VAR, str(tmp_path / "data"))
     out = tmp_path / "out"
     assert export.main(["--release", NAME, "--out", str(out)]) == 0
-    fresh = out / NAME
-    assert sorted(p.name for p in fresh.glob("*.json")) == sorted(f"{d}.json" for d in DOCS)
     assert FIXTURE_DIR.is_dir(), "run the exporter on the synthetic release to create it"
-    assert sorted(p.name for p in FIXTURE_DIR.glob("*.json")) == sorted(
-        f"{d}.json" for d in DOCS
-    )
-    for d in DOCS:
-        a = json.loads((fresh / f"{d}.json").read_text(encoding="utf-8"))
-        b = json.loads((FIXTURE_DIR / f"{d}.json").read_text(encoding="utf-8"))
-        if isinstance(a, dict):
-            a, b = _strip_stamp(a), _strip_stamp(b)
-        assert _same(a, b), f"{d}.json differs from the versioned fixture"
+    for sub in ("", "en"):
+        fresh, versioned = out / NAME / sub, FIXTURE_DIR / sub
+        names = sorted(f"{d}.json" for d in DOCS)
+        assert sorted(p.name for p in fresh.glob("*.json")) == names
+        assert sorted(p.name for p in versioned.glob("*.json")) == names
+        for d in DOCS:
+            a = json.loads((fresh / f"{d}.json").read_text(encoding="utf-8"))
+            b = json.loads((versioned / f"{d}.json").read_text(encoding="utf-8"))
+            if isinstance(a, dict):
+                a, b = _strip_stamp(a), _strip_stamp(b)
+            assert _same(a, b), f"{sub}/{d}.json differs from the versioned fixture"
 
 
 # ------------------------------------------------------------------ digit-free source (extra)

@@ -133,7 +133,14 @@ def _export_dir(out: Path, release: str) -> Path:
 def _read_all(folder: Path, release: str) -> dict[str, dict]:
     docs = {}
     # REV-05: the export is atomic over the JSON AND figures/; nothing else may be there.
-    assert sorted(p.name for p in folder.iterdir()) == sorted([*(f"{n}.json" for n in FILES), "figures"])
+    top = [*(f"{n}.json" for n in FILES), "figures"]
+    assert sorted(p.name for p in folder.iterdir()) == sorted([*top, "en"])
+    english = folder / "en"  # the same set again, in English, and nothing else
+    assert english.is_dir() and not english.is_symlink(), "en/ must be a real folder"
+    assert sorted(p.name for p in english.iterdir()) == sorted(top)
+    assert sorted(p.name for p in (english / "figures").iterdir()) == sorted(
+        p.name for p in (folder / "figures").iterdir()
+    )
     figs = folder / "figures"
     assert figs.is_dir() and not figs.is_symlink(), "figures/ must be a real folder"
     manifest = _strict((figs / "figures.json").read_text(encoding="utf-8"))

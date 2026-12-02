@@ -24,6 +24,7 @@ from astro_triage.dashboard import (
     data_headline,
     data_sky,
     fmt,
+    lang,
     method_model,
     method_notes,
     overview_model,
@@ -36,7 +37,7 @@ from astro_triage.dashboard import (
 from astro_triage.dashboard import html_dl as HD
 from astro_triage.dashboard import html_method as HM
 from astro_triage.dashboard import verdict_rule as VR
-from astro_triage.dashboard.charts_base import MODEL_PT
+from astro_triage.dashboard.charts_base import model_names
 from astro_triage.dashboard.data_overview_page import (
     PRIOR,
     PageData,
@@ -44,11 +45,12 @@ from astro_triage.dashboard.data_overview_page import (
     total_pairs,
 )
 from astro_triage.dashboard.data_release import CLASSES, wilson
-from astro_triage.dashboard.html_galaxy_prior import VERDICT_SCOPE, verdict_text
-from astro_triage.dashboard.html_system import SEAL_PREFIX
+from astro_triage.dashboard.html_galaxy_prior import verdict_scope, verdict_text
+from astro_triage.dashboard.html_system import SEAL_PREFIX, SEAL_PREFIX_EN
 from astro_triage.dashboard.kit_types import NA_WORD
+from astro_triage.dashboard.lang import tr
 from astro_triage.dashboard.limits_pt import omit_record_refs, translate
-from astro_triage.dashboard.ui_state import LINE_LABEL, UiState
+from astro_triage.dashboard.ui_state import UiState
 from astro_triage.evaluation import dl_compare
 from astro_triage.web_export import web_text
 from astro_triage.web_export.types import PP_DIGITS, est, from_value, head, num
@@ -113,6 +115,11 @@ FRONT_ROLE_PT: Final = {
     f"{data_dl.FRONT_PREFIX}3": "efeito dos indicadores na rede",
     f"{data_dl.FRONT_PREFIX}4": "efeito dos indicadores no LightGBM",
 }
+FRONT_ROLE_EN: Final = {
+    f"{data_dl.FRONT_PREFIX}2": "variant without indicators",
+    f"{data_dl.FRONT_PREFIX}3": "effect of the indicators on the network",
+    f"{data_dl.FRONT_PREFIX}4": "effect of the indicators on LightGBM",
+}
 # The full_v0 evaluation artifact still carries the sentence of the 100k pilot; the export
 # replaces it with the release sentence and says so (owner decision D-3, 2026-11-26).
 STALE_SAMPLE_RELEASE: Final = "full_v0"
@@ -123,22 +130,32 @@ RELEASE_LABELLED: Final = (
 )
 R_MATCH: Final = re.compile(r"r_match (\S+) arcsec")
 UPDATED_MARK: Final = " (texto atualizado na exportação)"
+UPDATED_MARK_EN: Final = " (text updated at export)"
 UNREADABLE_DL: Final = (
     "O arquivo da avaliação do aprendizado profundo está ilegível; "
     "os vereditos ficam n/a."
 )
+UNREADABLE_DL_EN: Final = (
+    "The deep-learning evaluation file is unreadable; the verdicts are n/a."
+)
+
+
+def _unreadable_dl() -> str:
+    return tr(UNREADABLE_DL, UNREADABLE_DL_EN)
 
 
 def _state_label(rule: ui_state.Rule, prior: str) -> str:
-    return f"{ui_state.RULE_LABEL[rule]} · {prior}"
+    return f"{ui_state.rule_labels()[rule]} · {prior}"
 
 
 def _state_texts(rule: ui_state.Rule, prior: str) -> dict:
     """Purity name and condition of one state; the simple mode only ever shows the shipped one."""
     shipped = rule is ui_state.Rule.SHIPPED
     return {
-        "purity_name": C.SKY_PURITY_NAME if shipped else C.matched_purity_name(prior),
-        "condition_simple": C.SKY_CONDITION_SIMPLE if shipped else None,
+        "purity_name": C.sky_purity_name() if shipped else C.matched_purity_name(prior),
+        "condition_simple": (
+            tr(C.SKY_CONDITION_SIMPLE, C.SKY_CONDITION_SIMPLE_EN) if shipped else None
+        ),
         "condition_tech": C.condition_tech(rule.value, prior),
     }
 
@@ -166,8 +183,8 @@ def meta(rel: D.Release) -> dict:
         },
         "shipped_prior": ui_state.SHIPPED_PRIOR,
         "partial_priors": sorted(data_headline.PARTIAL_PRIORS),
-        "rule_labels": {r.value: label for r, label in ui_state.RULE_LABEL.items()},
-        "seal_text": f"{SEAL_PREFIX} · {rel.name}",
+        "rule_labels": {r.value: label for r, label in ui_state.rule_labels().items()},
+        "seal_text": f"{tr(SEAL_PREFIX, SEAL_PREFIX_EN)} · {rel.name}",
         "nside": data_sky.HEALPIX_NSIDE,
         "band_edges_deg": list(data_sky.BAND_EDGES_DEG),
         "floor": {
@@ -292,8 +309,8 @@ def _dsc(rel: D.Release) -> dict:
         a, _, b = str(r.pair).partition(PAIR_SEPARATOR)
         pairs.append(
             {
-                "a": MODEL_PT.get(a, a),
-                "b": MODEL_PT.get(b, b),
+                "a": model_names().get(a, a),
+                "b": model_names().get(b, b),
                 "est": est(r.point, r.lo, r.hi, kind="num", signed=True),
             }
         )
@@ -305,7 +322,7 @@ def _dsc(rel: D.Release) -> dict:
         "prior_text": web_text.dsc_prior_text(DSC_PRIOR),
         "n_rows": n_rows,
         "macro_f1": [
-            {"model": m, "label": MODEL_PT[m], "est": _macro_f1(f1, m)}
+            {"model": m, "label": model_names()[m], "est": _macro_f1(f1, m)}
             for m in DSC_MODELS
         ],
         "paired_diffs": pairs,
@@ -322,7 +339,7 @@ def _models(rel: D.Release) -> list[dict]:
         out.append(
             {
                 "model": model,
-                "label": MODEL_PT[model],
+                "label": model_names()[model],
                 "n_features": int(summary["n_features"]),
                 "best_iteration": int(summary["best_iteration"]),
                 "temperature": num(summary["temperature"], kind="num"),
@@ -382,19 +399,19 @@ def _compare_model(rel: D.Release) -> tuple[CM.CompareModel | None, str]:
     try:
         results = data_dl.load_results_dl(rel)
         if results is None:
-            return None, HD.UNAVAILABLE_NOTE
-        return CM.build(results), HD.UNAVAILABLE_NOTE
+            return None, HD.unavailable_note()
+        return CM.build(results), HD.unavailable_note()
     except data_dl.DlDataError as exc:
         return None, str(exc)
     except (ValueError, OSError):
-        return None, UNREADABLE_DL
+        return None, _unreadable_dl()
 
 
 def _headline(model: CM.CompareModel | None, lead: str) -> dict:
     """The answer to the central question, from the Comparação model; no network, no answer."""
     status = data_dl.adr_status()
     base = {
-        "question": web_text.QUESTION,
+        "question": web_text.question(),
         "caveat": None,
         "verdict_text": None,
         "pairs": [],
@@ -406,7 +423,7 @@ def _headline(model: CM.CompareModel | None, lead: str) -> dict:
         return {
             **base,
             "key": web_text.KEY_NA,
-            "title": web_text.TITLES[web_text.KEY_NA],
+            "title": web_text.title_of(web_text.KEY_NA),
             "lead": lead,
         }
     wins = [n for n, v in model.pairs if v is data_dl.PairVerdict.WIN]
@@ -415,14 +432,14 @@ def _headline(model: CM.CompareModel | None, lead: str) -> dict:
     return {
         **base,
         "key": key,
-        "title": web_text.TITLES[key],
+        "title": web_text.title_of(key),
         "lead": web_text.headline_lead(key, [n for n, _ in model.pairs], wins),
-        "caveat": None if wins else web_text.headline_caveat(CT.POWER_PHRASE, weak),
+        "caveat": None if wins else web_text.headline_caveat(CT.power_phrase(), weak),
         "verdict_text": web_text.verdict_paragraph(_grid(model), _pairs(model)),
         "pairs": [
             {
                 "net": net,
-                "text": CT.PAIR_WORD[v],
+                "text": CT.pair_words()[v],
             }
             for net, v in model.pairs
         ],
@@ -535,7 +552,7 @@ def _purity_cards(
                 names["fixed_val"],
                 C.fixed_condition(validation["completeness"]["value"], validation["prior"]),
                 validation["purity"],
-                web_text.FIXED_VAL_SOURCE,
+                web_text.fixed_val_source(),
             )
         )
     return cards
@@ -557,11 +574,11 @@ def overview(rel: D.Release, pixels: pd.DataFrame) -> dict:
         "headline": {
             **_headline(model, lead),
             "contrast": _contrast(rows),
-            "summary_pt": web_text.SUMMARY_PT,
+            "summary_pt": web_text.summary(),
         },
         "why_purity": _why_purity(model, rows),
         "rows": rows,
-        "accuracy_note": overview_text.ACCURACY_NOTE,
+        "accuracy_note": tr(overview_text.ACCURACY_NOTE, overview_text.ACCURACY_NOTE_EN),
         "technical": technical,
         "purities": {
             "cards": cards,
@@ -712,15 +729,15 @@ def sky(rel: D.Release, pixels: pd.DataFrame) -> dict:
             ),
         },
         "texts": {
-            "title": sky_text.TITLE,
+            "title": sky_text.title(),
             "lead": sky_text.lead(sc.n_regions),
             "how_rate": web_text.how(True, sc.n_below, floor, False),
             "how_rate_hidden": web_text.how(True, sc.n_below, floor, True),
             "how_count": web_text.how(False, sc.n_below, floor, False),
             "how_count_hidden": web_text.how(False, sc.n_below, floor, True),
             "map_lead": sky_text.map_lead(stats, floor),
-            "position_note": sky_text.POSITION_NOTE,
-            "neighbour_note": method_notes.NEIGHBOUR_NOTE,
+            "position_note": sky_text.position_note(),
+            "neighbour_note": method_notes.neighbour_note(),
             "spread_note": sky_text.spread_note(stats),
         },
         "color_cap": {
@@ -791,7 +808,7 @@ def _dl_cells(
                 CM.grid_cell("", cell)
         return cells, None
     except (data_dl.DlDataError, ValueError, OSError) as exc:
-        text = str(exc) if isinstance(exc, data_dl.DlDataError) else UNREADABLE_DL
+        text = str(exc) if isinstance(exc, data_dl.DlDataError) else _unreadable_dl()
         return none, text
 
 
@@ -815,7 +832,7 @@ def _networks(cells: dict[str, data_dl.ClassCell | None]) -> dict:
             "delta_text": (
                 NA_WORD
                 if cell.delta is None
-                else f"{fmt.pt(cell.delta * 100, 'num', dec=PP_DIGITS)}{fmt.PP_SUFFIX}"
+                else f"{fmt.pt(cell.delta * 100, 'num', dec=PP_DIGITS)}{fmt.pp_suffix()}"
             ),
             "underpowered": grid.underpowered,
         }
@@ -868,14 +885,17 @@ def _bands_table(table: pd.DataFrame, floor: int) -> list[dict]:
     return out
 
 
-def _portuguese(text: str | None) -> str | None:
-    """The artifact sentence in Portuguese; None without a translation.
+def _page_sentence(text: str | None) -> str | None:
+    """The artifact sentence in the page language; None without a Portuguese translation.
 
-    The page shows no English: an untranslated limitation stays on the Método page, where
-    it carries the untranslated marker.
+    The Portuguese page shows no English: an untranslated limitation stays on the Método
+    page, where it carries the untranslated marker. The English page shows the artifact
+    sentence as it is, without record citations.
     """
     if text is None:
         return None
+    if lang.current() == lang.EN:
+        return omit_record_refs(text)
     shown, translated = translate(text)
     return shown if translated else None
 
@@ -891,7 +911,7 @@ def galaxies(rel: D.Release) -> dict:
     by_z = D.error_rate_table_z(rel, MODEL)
     floor = int(rel.meta["floor"]["min_objects"])
     note = data_galaxy_prior.crossmatch_note(rel)
-    scope = f"{VERDICT_SCOPE} {ui_state.RULE_LABEL[ui_state.Rule.MATCHED]}."
+    scope = f"{verdict_scope()} {ui_state.rule_labels()[ui_state.Rule.MATCHED]}."
     networks = _networks(cells)
     weak = [HD.system_label(n) for n in data_galaxy_prior.power_networks(cells)]
     return {
@@ -907,23 +927,25 @@ def galaxies(rel: D.Release) -> dict:
             "scope_text": None if unavailable else scope,
         },
         "networks": networks,
-        "power_note": web_text.galaxy_power_note(CT.POWER_PHRASE, weak) if weak else None,
+        "power_note": web_text.galaxy_power_note(CT.power_phrase(), weak) if weak else None,
         "networks_note": (
-            HD.UNAVAILABLE_NOTE
+            HD.unavailable_note()
             if dl_error is None and all(n is None for n in networks.values())
             else None
         ),
         "dl_error": dl_error,
         "fixed_point_text": CT.fixed_point_line(
-            LINE_LABEL, VR.RULE_PRIOR, str(VR.RULE_COMPLETENESS)
+            ui_state.line_label(), VR.RULE_PRIOR, str(VR.RULE_COMPLETENESS)
         ),
         "error_rows": _error_rows(rel, by_g, by_z),
-        "error_rows_note": web_text.ERROR_ROWS_NOTE,
-        "floor_note": (
+        "error_rows_note": web_text.error_rows_note(),
+        "floor_note": tr(
             f"Faixas com menos de {fmt.pt(floor, 'count')} objetos não têm taxa "
-            "confiável e aparecem como n/a."
+            "confiável e aparecem como n/a.",
+            f"Ranges with fewer than {fmt.pt(floor, 'count')} objects have no reliable rate "
+            "and are shown as n/a.",
         ),
-        "crossmatch_note": _portuguese(note),
+        "crossmatch_note": _page_sentence(note),
         "technical": {
             "by_g": _bands_table(by_g, floor),
             "by_z": _bands_table(by_z, floor),
@@ -933,13 +955,15 @@ def galaxies(rel: D.Release) -> dict:
 
 
 def _limit_text(original: str) -> str:
+    if lang.current() == lang.EN:
+        return omit_record_refs(original)
     shown, translated = translate(original)
     return shown if translated else omit_record_refs(shown) + HM.UNTRANSLATED
 
 
 def _role_label(role: str) -> str:
     """Front roles in words; the other roles keep the dashboard label."""
-    return FRONT_ROLE_PT.get(role, HD.role_label(role))
+    return tr(FRONT_ROLE_PT, FRONT_ROLE_EN).get(role, HD.role_label(role))
 
 
 def _method_limit_text(rel: D.Release, original: str) -> str:
@@ -958,13 +982,15 @@ def _method_limit_text(rel: D.Release, original: str) -> str:
     ):
         return _limit_text(original)
     english = RELEASE_LABELLED.format(release=rel.name, rows=rows, r_match=match.group(1))
+    if lang.current() == lang.EN:
+        return omit_record_refs(english) + UPDATED_MARK_EN
     shown, translated = translate(english)
     return shown + UPDATED_MARK if translated else _limit_text(original)
 
 
 def _pairs(model: CM.CompareModel) -> list[dict]:
     return [
-        {"net": net, "verdict": v.value, "text": CT.PAIR_WORD[v]} for net, v in model.pairs
+        {"net": net, "verdict": v.value, "text": CT.pair_words()[v]} for net, v in model.pairs
     ]
 
 
@@ -1005,7 +1031,7 @@ def _compare_blocks(rel: D.Release, results: dict) -> dict:
         "fixed_point": {
             "prior": model.prior,
             "level": model.level,
-            "text": CT.fixed_point_line(LINE_LABEL, model.prior, model.level),
+            "text": CT.fixed_point_line(ui_state.line_label(), model.prior, model.level),
             "text_simple": CT.fixed_point_simple(model.level),
         },
         "answer_text": CT.answer(model),
@@ -1072,7 +1098,7 @@ def compare(rel: D.Release) -> dict:
     except data_dl.DlDataError as exc:
         out.update(status="error", error_text=str(exc))
     except (ValueError, OSError):
-        out.update(status="error", error_text=UNREADABLE_DL)
+        out.update(status="error", error_text=_unreadable_dl())
     return {**out, **(blocks or dict.fromkeys(COMPARE_BLOCKS))}
 
 
@@ -1095,16 +1121,16 @@ def method(rel: D.Release) -> dict:
         },
         "mix": {c: num(mix.get(c, 0.0), kind="pct", digits=0) for c in CLASSES},
         "mix_text": HM.mix_sentence(mix),
-        "method_text": HM.METHOD_TEXT,
-        "lead": HM.LEAD,
-        "simple": HM.HINT,
+        "method_text": tr(HM.METHOD_TEXT, HM.METHOD_TEXT_EN),
+        "lead": tr(HM.LEAD, HM.LEAD_EN),
+        "simple": tr(HM.HINT, HM.HINT_EN),
         "reading": method_model.reading_paragraphs(facts),
         "usage": [],
         "rule_lines": list(VR.rule_lines()),
         "three_limits": [
             HM.crossmatch_limit(limitations),
-            method_notes.NEIGHBOUR_NOTE,
-            method_notes.PRIOR_NOTE,
+            method_notes.neighbour_note(),
+            method_notes.prior_note(),
         ],
         "limitations": [
             {"text": _method_limit_text(rel, t), "original": omit_record_refs(t)}
@@ -1112,14 +1138,14 @@ def method(rel: D.Release) -> dict:
         ],
         "glossary": [
             {"term": term, "definition": (text or "").strip() or None}
-            for term, text in HM.GLOSSARY
+            for term, text in tr(HM.GLOSSARY, HM.GLOSSARY_EN)
         ],
         "links": [
             {"label": label, "note": note, "url": url}
             for label, note, url in HM._references()
             if url.startswith(HM.HTTPS_PREFIX)
         ],
-        "sources": list(HM.SOURCES),
+        "sources": list(tr(HM.SOURCES, HM.SOURCES_EN)),
     }
 
 

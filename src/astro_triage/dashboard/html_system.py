@@ -22,10 +22,12 @@ from astro_triage.dashboard.kit_types import (
     Value,
     Verdict,
 )
+from astro_triage.dashboard.lang import tr
 
 NA = "n/a"
 MONO = "ui-monospace, Menlo, Consolas, monospace"
 SEAL_PREFIX = "PROVISÓRIO"
+SEAL_PREFIX_EN = "PROVISIONAL"
 FIELD_N = 1000
 FIELD_COLS = 40
 FIELD_LABEL = "pontos são quasares"
@@ -550,7 +552,7 @@ def between_text(ci: Interval | None, digits: int = ONE) -> str:
     if ci is None:
         return NA
     lo, hi = fmt.pt_pct(ci.lo, digits), fmt.pt_pct(ci.hi, digits)
-    return f"entre {lo} e {hi} · {fmt.pt_ci_label()}"
+    return tr(f"entre {lo} e {hi}", f"between {lo} and {hi}") + f" · {fmt.pt_ci_label()}"
 
 
 def number_card(title: str, value: Value, definition: str, digits: int = ONE) -> str:

@@ -11,6 +11,7 @@ from enum import StrEnum
 from typing import Final
 
 from astro_triage.dashboard import data_headline
+from astro_triage.dashboard.lang import tr
 
 KEY_RULE: Final = "ui_rule"
 KEY_PRIOR: Final = "ui_prior"
@@ -19,6 +20,7 @@ KEYS: Final = (KEY_RULE, KEY_PRIOR, KEY_TECH)
 PRIORS: Final = data_headline.SKY_PRIORS
 SHIPPED_PRIOR: Final = data_headline.SHIPPED_PRIOR
 LINE_LABEL: Final = "Regra · prior"
+LINE_LABEL_EN: Final = "Rule · prior"
 
 
 class Rule(StrEnum):
@@ -30,6 +32,18 @@ RULE_LABEL: Final[Mapping[Rule, str]] = {
     Rule.SHIPPED: "como entregue",
     Rule.MATCHED: "ajustada ao prior",
 }
+RULE_LABEL_EN: Final[Mapping[Rule, str]] = {
+    Rule.SHIPPED: "as shipped",
+    Rule.MATCHED: "prior-matched",
+}
+
+
+def line_label() -> str:
+    return tr(LINE_LABEL, LINE_LABEL_EN)
+
+
+def rule_labels() -> Mapping[Rule, str]:
+    return tr(RULE_LABEL, RULE_LABEL_EN)
 
 
 @dataclass(frozen=True)

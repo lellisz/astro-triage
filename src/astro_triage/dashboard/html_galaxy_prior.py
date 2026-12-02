@@ -23,6 +23,7 @@ from astro_triage.dashboard.data_galaxy_prior import (
 )
 from astro_triage.dashboard.kit_types import NA_WORD, BarRow, Value, Verdict
 from astro_triage.dashboard.kit_types import Interval as KitInterval
+from astro_triage.dashboard.lang import tr
 from astro_triage.dashboard.limits_pt import translate
 from astro_triage.dashboard.ui_state import RULE_LABEL, Rule, UiState
 
@@ -39,6 +40,22 @@ VERDICT_TEXT: Final[Mapping[VerdictKey, str]] = {
     ),
     VerdictKey.NO_DIFFERENCE: (
         "Os intervalos de P1 e P2 se sobrepõem (sem teste pareado entre priors)."
+    ),
+    VerdictKey.UNAVAILABLE: hs.NA,
+}
+VERDICT_SCOPE_EN: Final = "Holds for the rule:"
+VERDICT_TEXT_EN: Final[Mapping[VerdictKey, str]] = {
+    VerdictKey.DEPENDS_WIDE: (
+        "Galaxy purity depends on the assumed prior; "
+        "the comparison with the networks has wide intervals."
+    ),
+    VerdictKey.DEPENDS: "Galaxy purity depends on the assumed prior.",
+    VerdictKey.WIDE: (
+        "The intervals of P1 and P2 overlap (no paired test between priors); "
+        "the comparison with the networks has wide intervals."
+    ),
+    VerdictKey.NO_DIFFERENCE: (
+        "The intervals of P1 and P2 overlap (no paired test between priors)."
     ),
     VerdictKey.UNAVAILABLE: hs.NA,
 }
@@ -82,8 +99,12 @@ def _t(text: object) -> str:
     return escape(str(text), quote=True)
 
 
+def verdict_scope() -> str:
+    return tr(VERDICT_SCOPE, VERDICT_SCOPE_EN)
+
+
 def verdict_text(key: VerdictKey) -> str:
-    return VERDICT_TEXT.get(key, hs.NA)
+    return tr(VERDICT_TEXT, VERDICT_TEXT_EN).get(key, hs.NA)
 
 
 def section(title: str, sentence: str, body_html: str) -> str:

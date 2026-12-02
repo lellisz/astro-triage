@@ -7,7 +7,7 @@ from typing import Final
 
 import pandas as pd
 
-from astro_triage.dashboard import fmt, html_kit
+from astro_triage.dashboard import fmt, html_kit, sky_intro
 from astro_triage.dashboard import html_system as hs
 from astro_triage.dashboard.constants import ERROR_HIGH
 from astro_triage.dashboard.data_sky import (
@@ -15,10 +15,14 @@ from astro_triage.dashboard.data_sky import (
     HEALPIX_NSIDE,
     chance_share_of_pixels_with_error,
 )
+from astro_triage.dashboard.lang import tr
 
 MODE_RATE: Final = "Taxa de erro"
 MODE_COUNT: Final = "Quantidade de objetos"
-TITLE: Final = "Onde o modelo erra, região por região"
+TITLE: Final = sky_intro.TITLE
+POSITION_NOTE: Final = sky_intro.POSITION_NOTE
+title, position_note = sky_intro.title, sky_intro.position_note
+diverge_note, lead = sky_intro.diverge_note, sky_intro.lead
 HOW_LABEL: Final = "Como ler:"
 BANDS_TITLE: Final = "Por faixa de latitude galáctica"
 
@@ -26,12 +30,6 @@ BANDS_TITLE: Final = "Por faixa de latitude galáctica"
 CARD_REGIONS: Final = "Regiões de teste"
 CARD_BELOW: Final = "Regiões abaixo do piso"
 CARD_MAX: Final = "Maior erro numa região"
-POSITION_NOTE: Final = (
-    "A posição de cada ponto é a do centro da região (uma posição sintética), "
-    "não a de um objeto."
-)
-
-
 def count_card(title: str, shown: str, definition: str) -> str:
     """Count card in the kit's card markup: a count is not an estimate, so it carries no interval."""
     return (
@@ -57,22 +55,6 @@ def max_def(floor: int) -> str:
     return (
         f"A maior taxa de uma região com ao menos {fmt.pt_int(floor)} objetos. "
         "É o máximo de uma região, não o erro geral."
-    )
-
-
-def diverge_note(meta_regions: int | None, meta_objects: int | None) -> str:
-    """Shown only when the artifact header and the per-region aggregate disagree."""
-    na = "n/a"
-    shown = [na if v is None else fmt.pt(v, "count") for v in (meta_regions, meta_objects)]
-    return (
-        f"O cabeçalho do artefato indica {shown[0]} regiões e {shown[1]} objetos; "
-        "os cartões mostram a soma das regiões."
-    )
-
-
-def lead(n_regions: int) -> str:
-    return (
-        f"{fmt.pt(n_regions, 'count')} regiões do céu do teste, em coordenadas galácticas."
     )
 
 
@@ -103,10 +85,13 @@ def map_lead(stats: pd.DataFrame, floor: int) -> str:
     overall = float(stats["errors"].sum()) / float(stats["n"].sum())
     reliable = stats[stats["n"] >= floor]
     over = int((reliable["rate"] > ERROR_HIGH).sum())
-    return (
-        f"A taxa geral é {fmt.pt(overall, 'pct')}. Em {fmt.pt(over, 'count')} das "
-        f"{fmt.pt(len(reliable), 'count')} regiões com dados confiáveis, "
-        f"ela passa de {fmt.pt(ERROR_HIGH, 'level')}."
+    rate, high = fmt.pt(overall, "pct"), fmt.pt(ERROR_HIGH, "level")
+    n_over, n_all = fmt.pt(over, "count"), fmt.pt(len(reliable), "count")
+    return tr(
+        f"A taxa geral é {rate}. Em {n_over} das {n_all} regiões com dados confiáveis, "
+        f"ela passa de {high}.",
+        f"The overall rate is {rate}. In {n_over} of the {n_all} regions with reliable data, "
+        f"it is above {high}.",
     )
 
 
@@ -116,19 +101,21 @@ def spread_note(stats: pd.DataFrame) -> str:
         stats, float(stats["errors"].sum()) / float(stats["n"].sum())
     )
     with_error = int((stats["errors"] > 0).sum())
-    return (
-        f"{fmt.pt(with_error, 'count')} regiões têm ao menos um erro "
-        f"({fmt.pt(with_error / len(stats), 'pct', dec=0)}); ao acaso, "
-        f"seriam ≈{fmt.pt(chance, 'pct', dec=0)}."
+    n = fmt.pt(with_error, "count")
+    share = fmt.pt(with_error / len(stats), "pct", dec=0)
+    by_chance = fmt.pt(chance, "pct", dec=0)
+    return tr(
+        f"{n} regiões têm ao menos um erro ({share}); ao acaso, seriam ≈{by_chance}.",
+        f"{n} regions have at least one error ({share}); by chance, it would be ≈{by_chance}.",
     )
 
 
 def band_names() -> dict[str, str]:
     lo, hi = (fmt.pt_g(e) for e in BAND_EDGES_DEG)
     return {
-        "A": f"A · |b| < {lo}° (plano da Via Láctea)",
-        "B": f"B · {lo}° a {hi}°",
-        "C": f"C · acima de {hi}°",
+        "A": f"A · |b| < {lo}° " + tr("(plano da Via Láctea)", "(Milky Way plane)"),
+        "B": f"B · {lo}° {tr('a', 'to')} {hi}°",
+        "C": f"C · {tr('acima de', 'above')} {hi}°",
     }
 
 

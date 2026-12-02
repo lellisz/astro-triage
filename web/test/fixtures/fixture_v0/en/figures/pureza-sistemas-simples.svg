@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="242" viewBox="0 0 640 242" role="img" aria-labelledby="pureza-sistemas-simples-title" aria-describedby="pureza-sistemas-simples-desc" stroke-linejoin="round" stroke-linecap="butt" style="width:100%;min-width:640px;max-width:800px;height:auto"><title id="pureza-sistemas-simples-title">Purity with 80% of quasars found: classical model and neural networks</title><desc id="pureza-sistemas-simples-desc">LightGBM: 40.00%; MLP full: 45.00%</desc>
+ <g id="pureza-sistemas-simples-figure_1">
+  <g id="pureza-sistemas-simples-patch_1">
+   <path d="M 0 242 
+L 640 242 
+L 640 0 
+L 0 0 
+L 0 242 
+z
+" style="fill: none"/>
+  </g>
+  <g id="pureza-sistemas-simples-axes_1">
+   <g id="pureza-sistemas-simples-patch_2">
+    <path d="M 16 95 
+L 215.2 95 
+L 215.2 109 
+L 16 109 
+z
+" style="fill: #7a7a7a"/>
+   </g>
+   <g id="pureza-sistemas-simples-patch_3">
+    <path d="M 16 151 
+L 240.1 151 
+L 240.1 165 
+L 16 165 
+z
+" style="fill: #7a7a7a"/>
+   </g>
+   <g id="pureza-sistemas-simples-line2d_1">
+    <path d="M 16 68 
+L 16 180 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-simples-line2d_2">
+    <path d="M 140.5 68 
+L 140.5 180 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-simples-line2d_3">
+    <path d="M 265 68 
+L 265 180 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-simples-line2d_4">
+    <path d="M 389.5 68 
+L 389.5 180 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-simples-line2d_5">
+    <path d="M 514 68 
+L 514 180 
+" style="fill: none; stroke: #2a2a2a"/>
+   </g>
+   <g id="pureza-sistemas-simples-line2d_6">
+    <path d="M 16 180 
+L 514 180 
+" style="fill: none; stroke: #8a8a8a"/>
+   </g>
+   <g id="pureza-sistemas-simples-line2d_7">
+    <path d="M 215.2 92 
+L 215.2 112 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="pureza-sistemas-simples-line2d_8">
+    <path d="M 240.1 148 
+L 240.1 168 
+" style="fill: none; stroke: #8fb8e8; stroke-width: 2.5"/>
+   </g>
+   <g id="pureza-sistemas-simples-text_1">
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="22" transform="rotate(-0 16 22)">Purity with 80% of quasars found: classical model and neural</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_2">
+    <text style="font-weight: 600; font-size: 17px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #ededed" x="16" y="42" transform="rotate(-0 16 42)">networks</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_3">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="16" y="202" transform="rotate(-0 16 202)">0%</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_4">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="140.5" y="202" transform="rotate(-0 140.5 202)">25%</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_5">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="265" y="202" transform="rotate(-0 265 202)">50%</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_6">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="389.5" y="202" transform="rotate(-0 389.5 202)">75%</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_7">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #8c8c8c" x="514" y="202" transform="rotate(-0 514 202)">100%</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_8">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="86" transform="rotate(-0 16 86)">LightGBM</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_9">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="223.2" y="107" transform="rotate(-0 223.2 107)">40.00%</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_10">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #a3a3a3" x="16" y="142" transform="rotate(-0 16 142)">MLP full</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_11">
+    <text style="font-weight: 600; font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: start; fill: #8fb8e8" x="248.1" y="163" transform="rotate(-0 248.1 163)">45.00%</text>
+   </g>
+   <g id="pureza-sistemas-simples-text_12">
+    <text style="font-size: 15px; font-family: var(--font-sans, 'Inter', 'DejaVu Sans', sans-serif); text-anchor: middle; fill: #a3a3a3" x="265" y="226" transform="rotate(-0 265 226)">Purity (%)</text>
+   </g>
+  </g>
+ </g>
+</svg>

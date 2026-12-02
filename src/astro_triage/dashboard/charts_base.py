@@ -7,6 +7,7 @@ end draws its own SVG, so only the constants remain.
 from __future__ import annotations
 
 from astro_triage.dashboard import theme
+from astro_triage.dashboard.lang import tr
 
 BG = theme.BG
 HAIRLINE = theme.HAIRLINE
@@ -37,11 +38,20 @@ MODEL_PT = {
     "lgbm_noind": "LightGBM sem indicadores de astrometria",
     "dsc_allosmod": "Gaia DSC (allosmod)",
 }
+MODEL_EN = {
+    "lgbm_full": "LightGBM full",
+    "lgbm_noind": "LightGBM without astrometry indicators",
+    "dsc_allosmod": "Gaia DSC (allosmod)",
+}
 MODEL_STYLE = {
     "lgbm_full": {"color": DATA, "symbol": "circle"},
     "lgbm_noind": {"color": TEXT, "symbol": "square"},
     "dsc_allosmod": {"color": NEUTRAL, "symbol": "diamond"},
 }
+
+
+def model_names() -> dict[str, str]:
+    return tr(MODEL_PT, MODEL_EN)
 
 
 def label(cls: str) -> str:
