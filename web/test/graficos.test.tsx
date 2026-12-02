@@ -54,11 +54,11 @@ describe("/graficos: modo simples", () => {
     expect(ids).toEqual(["taxa-por-g-simples"]);
     for (const id of ids) expect(graficosFigureIds(graficos)).toContain(id);
     expect(count(html, "<figure")).toBe(1);
-    expect(count(html, "<details")).toBe(3);
-    // 3 tabelas de "Ver os números", a matriz e as barras de confiança
-    expect(count(html, "<table")).toBe(5);
+    expect(count(html, "<details")).toBe(2);
+    // 2 tabelas de "Ver os números" (sem o mapa cor-magnitude), a matriz e as barras de confiança
+    expect(count(html, "<table")).toBe(4);
     expect(count(html, "<th scope=\"col\"")).toBeGreaterThan(8);
-    expect(count(html, "Ver os números")).toBe(3);
+    expect(count(html, "Ver os números")).toBe(2);
     expect(count(html, 'role="img"')).toBeGreaterThanOrEqual(2);
   });
 
@@ -109,11 +109,12 @@ describe("/graficos: modo simples", () => {
     }
   });
 
-  it("nao ha secao de ECE; o mapa cor-magnitude aparece com o texto do JSON", () => {
+  it("nao ha secao de ECE; o mapa cor-magnitude nao aparece no modo simples", () => {
     expect(graficos.ece).toBeNull();
     expect(textOf(html)).not.toMatch(/\bECE\b/i);
-    expect(textOf(html)).toContain("Mapa cor-magnitude");
-    expect(textOf(html)).toContain(graficos.cmd!.note);
+    expect(textOf(html)).not.toContain("Mapa cor-magnitude");
+    expect(textOf(html)).not.toContain(graficos.cmd!.note);
+    expect(html).not.toContain('id="graf-cmd');
   });
 
   it("nenhum 'empate' nem 'ADR'", () => {
@@ -126,8 +127,8 @@ describe("/graficos: modo simples", () => {
     // As figuras matplotlib nao repetem titulo e fonte numa <figcaption>: tudo esta no SVG.
     expect(count(html, "<figcaption")).toBe(0);
     expect(count(html, "<figure")).toBe(1);
-    expect(count(html, "aria-labelledby")).toBeGreaterThanOrEqual(7);
-    expect(html.match(/<table[^>]*aria-labelledby="/g)).toHaveLength(3);
+    expect(count(html, "aria-labelledby")).toBeGreaterThanOrEqual(6);
+    expect(html.match(/<table[^>]*aria-labelledby="/g)).toHaveLength(2);
   });
 });
 
@@ -144,6 +145,12 @@ describe("/graficos: modo tecnico", () => {
     expect(count(html, "<details")).toBe(5);
     expect(count(html, 'id="graf-cmd-count"')).toBe(1);
     expect(count(render(""), 'id="graf-cmd-count"')).toBe(0);
+  });
+
+  it("o mapa cor-magnitude existe no tecnico, com titulo e nota do JSON", () => {
+    expect(count(html, 'id="graf-cmd"')).toBe(1);
+    expect(textOf(html)).toContain("Mapa cor-magnitude");
+    expect(textOf(html)).toContain(graficos.cmd!.note);
   });
 });
 
@@ -343,7 +350,7 @@ describe("/graficos: mapa cor-magnitude", () => {
   };
 
   it("celulas com valor viram linhas da tabela", () => {
-    const html = render("", dense());
+    const html = render("tecnico=1", dense());
     const section = html.slice(html.indexOf('id="graf-cmd"'));
     const table = section.slice(section.indexOf("<tbody"), section.indexOf("</tbody>"));
     expect(count(table, "<tr")).toBe(3);
@@ -351,7 +358,7 @@ describe("/graficos: mapa cor-magnitude", () => {
     const range = cmdRange(cmd, cmd.cells[0]);
     expect(table).toContain(range.g);
     expect(table).toContain(range.c);
-    expect(table).not.toContain("CI0");
+    expect(render("", dense())).not.toContain('id="graf-cmd');
   });
 
   it("no modo tecnico o mapa de contagem usa n e a tabela ganha n e intervalo", () => {

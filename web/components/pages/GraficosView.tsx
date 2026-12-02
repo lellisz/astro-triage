@@ -306,7 +306,7 @@ function Body({ props, state }: { props: Props; state: UiState }) {
       ) : null}
       <Confusion g={g} tech={state.tech} />
       <Confidence g={g} tech={state.tech} />
-      {g.cmd === null ? null : <CmdSection cmd={g.cmd} tech={state.tech} figures={figures} />}
+      {g.cmd === null || !state.tech ? null : <CmdSection cmd={g.cmd} tech={state.tech} figures={figures} />}
     </div>
   );
 }
