@@ -26,10 +26,13 @@ with an English translation in parentheses on first mention.
 
 ## Video (30 s)
 
-| English | Português |
-|---|---|
-| [![Watch the video in English: opening with star, galaxy and quasar](docs/video/capa-en.jpg)](docs/video/astro-triage-en.mp4) | [![Assistir ao vídeo em português: abertura com estrela, galáxia e quasar](docs/video/capa-pt.jpg)](docs/video/astro-triage-pt.mp4) |
-| [▶ Watch](docs/video/astro-triage-en.mp4) (screens in Portuguese) | [▶ Assistir](docs/video/astro-triage-pt.mp4) |
+### English (screens in Portuguese)
+
+https://github.com/user-attachments/assets/2db96eae-e5f7-4593-ab32-6834e5512015
+
+### Português
+
+https://github.com/user-attachments/assets/c621f188-64a0-43b5-86c8-bd0de4462ceb
 
 ![The website's Visão geral (Overview) page in modo simples (simple mode): the central question, the answer, the accuracy and quasar-purity cards and a thumbnail of the sky map](docs/img/01-visao-geral.png)
 

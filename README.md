@@ -23,10 +23,13 @@ Projeto de portfólio, sem uso comercial.
 
 ## Vídeo (30 s)
 
-| Português | English |
-|---|---|
-| [![Assistir ao vídeo em português: abertura com estrela, galáxia e quasar](docs/video/capa-pt.jpg)](docs/video/astro-triage-pt.mp4) | [![Watch the video in English: opening with star, galaxy and quasar](docs/video/capa-en.jpg)](docs/video/astro-triage-en.mp4) |
-| [▶ Assistir](docs/video/astro-triage-pt.mp4) | [▶ Watch](docs/video/astro-triage-en.mp4) (screens in Portuguese) |
+### Português
+
+https://github.com/user-attachments/assets/c621f188-64a0-43b5-86c8-bd0de4462ceb
+
+### English (screens in Portuguese)
+
+https://github.com/user-attachments/assets/2db96eae-e5f7-4593-ab32-6834e5512015
 
 ![Visão geral do site no modo simples: a pergunta central, a resposta, os cartões de acerto e de pureza de quasar e o mapa do céu em miniatura](docs/img/01-visao-geral.png)
 
