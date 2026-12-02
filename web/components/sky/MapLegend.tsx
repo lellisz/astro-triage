@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { Sky } from "@/lib/schema";
-import { ptInt, ptPct } from "@/lib/fmt";
+import { useFmt } from "@/lib/lang";
 import type { SkyMapLabels } from "@/content/labels";
 import { MIN_OPACITY } from "./scale";
 import styles from "./sky.module.css";
@@ -16,6 +16,7 @@ export type MapLegendProps = {
 };
 
 export function MapLegend({ mode, colorCap, howText, labels, saturated, hideBelow }: MapLegendProps) {
+  const { ptInt, ptPct } = useFmt();
   const gid = useId();
   const cap = mode === "rate" ? colorCap.rate : colorCap.count;
   const min = mode === "rate" ? ptPct(0, 0) : ptInt(0);

@@ -9,7 +9,7 @@ import { MplFigure } from "@/components/charts/MplFigure";
 import { DataTable, type DataCell, type DataColumn } from "@/components/kit/DataTable";
 import { Details } from "@/components/kit/Details";
 import { Panel } from "@/components/kit/Panel";
-import { graficosLabels as L } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import { zFigureId } from "@/lib/figure-ids";
 import type { Figures } from "@/lib/figures";
 import type { Cmd, Graficos, Meta, RateRow } from "@/lib/schema";
@@ -29,10 +29,12 @@ function Scroller({ label, children, narrow = false }: { label: string; children
 }
 
 function Numbers({ children }: { children: ReactNode }) {
+  const L = useLabels().graficosLabels;
   return <Details summary={L.viewNumbers} className={graficosStyles.numbers}>{children}</Details>;
 }
 
 function Legend({ items }: { items: string[] }) {
+  const L = useLabels().graficosLabels;
   return (
     <ul className={graficosStyles.legend} aria-label={L.legendTitle}>
       {items.map((t) => (
@@ -48,6 +50,7 @@ function columnsWith(base: readonly DataColumn[], tech: boolean, extra: readonly
 
 // So existe no modo tecnico (o modo simples nao mostra a calibracao).
 function Calibration({ g, figures }: { g: Graficos; figures: Figures }) {
+  const L = useLabels().graficosLabels;
   const { calibration: cal } = g;
   const columns: DataColumn[] = [
     { key: "cls", label: L.colClass },
@@ -117,6 +120,7 @@ function RatePanel({
   mark?: Mark | null;
   markNote?: string | null;
 }) {
+  const L = useLabels().graficosLabels;
   const columns = columnsWith(
     [
       { key: "cls", label: L.colClass },
@@ -148,6 +152,7 @@ function RatePanel({
 }
 
 function Confusion({ g, tech }: { g: Graficos; tech: boolean }) {
+  const L = useLabels().graficosLabels;
   const { confusion: conf } = g;
   const labelOf = (cls: string): string => conf.classes.find((c) => c.cls === cls)?.label ?? cls;
   const columns = columnsWith(
@@ -190,6 +195,7 @@ function Confusion({ g, tech }: { g: Graficos; tech: boolean }) {
 }
 
 function Confidence({ g, tech }: { g: Graficos; tech: boolean }) {
+  const L = useLabels().graficosLabels;
   return (
     <Panel id="graf-confidence" title={L.confidenceTitle}>
       <ConfidenceBars
@@ -209,6 +215,7 @@ function Confidence({ g, tech }: { g: Graficos; tech: boolean }) {
 }
 
 function CmdSection({ cmd, tech, figures }: { cmd: Cmd; tech: boolean; figures: Figures }) {
+  const L = useLabels().graficosLabels;
   const columns = columnsWith(
     [
       { key: "g", label: L.colGRange },
@@ -260,6 +267,7 @@ function CmdSection({ cmd, tech, figures }: { cmd: Cmd; tech: boolean; figures: 
 }
 
 function Body({ props, state }: { props: Props; state: UiState }) {
+  const L = useLabels().graficosLabels;
   const { graficos: g, figures } = props;
   const toSeries = (s: { cls: string; label: string; rows: RateRow[] }) => ({
     key: s.cls,

@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { NA } from "@/components/kit/NA";
-import { chartLabels } from "@/content/labels";
-import { ptPct } from "@/lib/fmt";
+import { useFmt, useLabels } from "@/lib/lang";
 import type { Est } from "@/lib/schema";
 import styles from "./charts.module.css";
 
@@ -86,6 +85,8 @@ function wrapLabel(label: string): { lines: string[]; truncated: boolean } {
 }
 
 export function HBarCI({ id, title, rows, axisMax = 1, partialTag, naLabel }: HBarCIProps) {
+  const { chartLabels } = useLabels();
+  const { ptPct } = useFmt();
   const narrow = useNarrow();
   const geo = narrow ? NARROW : WIDE;
   const plotH = rows.length * geo.rowH;

@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { Details } from "@/components/kit/Details";
-import { methodLabels as text } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import type { Meta, Method } from "@/lib/schema";
 import { readState } from "@/lib/ui-state";
 import styles from "./method.module.css";
@@ -33,6 +33,7 @@ function Items({ items }: { items: string[] }) {
 }
 
 function Technical({ technical, open }: { technical: TechnicalMethod; open: boolean }) {
+  const text = useLabels().methodLabels;
   const { reading, usage, rule_lines: rules, limitations } = technical;
   // Um bloco "Texto original" por secao, com todos os originais: um por item repetia o titulo.
   const originals = limitations.filter((l) => l.original !== l.text).map((l) => l.original);

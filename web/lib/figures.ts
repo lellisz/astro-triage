@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { release } from "./data";
+import type { Lang } from "./ui-state";
 
 export type Figure = { id: string; title: string; caption: string; aria_label: string; svg: string };
 export type Figures = Readonly<Record<string, Figure>>;
@@ -29,9 +30,9 @@ const TAG = /<\/?([A-Za-z][\w:.-]*)?/g;
 
 type Entry = { title: string; caption: string; aria_label: string };
 
-function figuresDir(rel: string): string {
+function figuresDir(rel: string, lang: Lang): string {
   const root = process.env.ASTRO_WEB_DATA;
-  return path.join(root ? root : path.join(process.cwd(), "data"), rel, "figures");
+  return path.join(root ? root : path.join(process.cwd(), "data"), rel, lang === "en" ? "en" : "", "figures");
 }
 
 function readText(file: string): string {
@@ -70,10 +71,10 @@ function entryOf(dir: string, rel: string, id: string): Entry {
   return { title: entry.title, caption: entry.caption, aria_label: entry.aria_label };
 }
 
-export function loadFigure(id: string): Figure {
+export function loadFigure(id: string, lang: Lang = "pt"): Figure {
   if (!FIG_ID.test(id)) throw new Error(`id de figura invalido: ${id}`);
   const rel = release();
-  const dir = figuresDir(rel);
+  const dir = figuresDir(rel, lang);
   const file = path.join(dir, `${id}.svg`);
   const svg = readText(file);
   const bytes = Buffer.byteLength(svg, "utf8");
@@ -90,6 +91,6 @@ export function loadFigure(id: string): Figure {
   return { id, ...entryOf(dir, rel, id), svg };
 }
 
-export function loadFigures(ids: readonly string[]): Figures {
-  return Object.fromEntries(ids.map((id) => [id, loadFigure(id)]));
+export function loadFigures(ids: readonly string[], lang: Lang = "pt"): Figures {
+  return Object.fromEntries(ids.map((id) => [id, loadFigure(id, lang)]));
 }

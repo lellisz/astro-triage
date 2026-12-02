@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { acessibilidade, routes } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import type { Meta } from "@/lib/schema";
 import { readState, withState, type UiState } from "@/lib/ui-state";
 import styles from "./TopNav.module.css";
@@ -13,6 +13,7 @@ function trimSlash(path: string): string {
 }
 
 function NavList({ meta, state, pathname }: { meta: Meta; state: UiState; pathname: string }) {
+  const { routes } = useLabels();
   const current = trimSlash(pathname);
   return (
     <ul className={styles.list}>
@@ -41,6 +42,7 @@ function NavWithState({ meta, pathname }: { meta: Meta; pathname: string }) {
 
 export function TopNav({ meta }: { meta: Meta }) {
   const pathname = usePathname();
+  const { acessibilidade } = useLabels();
   return (
     <nav className={styles.nav} aria-label={acessibilidade.mainNav}>
       <Suspense

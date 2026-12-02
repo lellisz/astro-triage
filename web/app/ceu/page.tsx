@@ -1,15 +1,17 @@
 import { SkyView } from "@/components/pages/SkyView";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { pages } from "@/content/labels";
+import { labelsFor } from "@/content";
 import { loadPage } from "@/lib/data";
+import { Bilingual } from "@/lib/lang";
+import type { Lang } from "@/lib/ui-state";
 
-export default function SkyPage() {
-  const meta = loadPage("meta");
-  const sky = loadPage("sky");
+function screen(lang: Lang) {
+  const meta = loadPage("meta", lang);
+  const sky = loadPage("sky", lang);
   return (
     <>
       <PageHeader
-        eyebrow={pages.sky.eyebrow}
+        eyebrow={labelsFor(lang).pages.sky.eyebrow}
         title={sky.texts.title}
         lead={sky.texts.lead}
         showStateChip={false}
@@ -18,4 +20,8 @@ export default function SkyPage() {
       <SkyView meta={meta} sky={sky} />
     </>
   );
+}
+
+export default function SkyPage() {
+  return <Bilingual en={screen("en")} pt={screen("pt")} />;
 }

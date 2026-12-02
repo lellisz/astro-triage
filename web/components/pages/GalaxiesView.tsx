@@ -8,7 +8,8 @@ import { MplFigure } from "@/components/charts/MplFigure";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
 import { Details } from "@/components/kit/Details";
 import { Panel } from "@/components/kit/Panel";
-import { chartLabels, compareHref, galaxiesLabels as L } from "@/content/labels";
+import { compareHref } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import type { Figures } from "@/lib/figures";
 import type { Galaxies, GalaxyErrorRow, Meta, Rule } from "@/lib/schema";
 import { readState, withState, type UiState } from "@/lib/ui-state";
@@ -18,22 +19,6 @@ import styles from "./page.module.css";
 type Props = { meta: Meta; galaxies: Galaxies; figures: Figures };
 
 const RULES: readonly Rule[] = ["as_shipped", "prior_matched"];
-
-const columns: readonly DataColumn[] = [
-  { key: "label", label: L.colBand },
-  { key: "n", label: L.colObjects, numeric: true },
-  { key: "errors", label: L.colErrors, numeric: true },
-  { key: "rate", label: L.colRate, numeric: true },
-  { key: "ci", label: L.colRateCi },
-];
-
-const netColumns: readonly DataColumn[] = [
-  { key: "net", label: L.colNet },
-  { key: "diff", label: L.colDiff, numeric: true },
-  { key: "ci", label: L.colCi },
-  { key: "delta", label: L.colDelta, numeric: true },
-  { key: "verdict", label: L.colVerdict },
-];
 
 function tableRows(rows: readonly GalaxyErrorRow[]): Record<string, string>[] {
   return rows.map((r) => ({
@@ -70,6 +55,14 @@ function priorRows(meta: Meta, g: Galaxies, state: UiState, pick: "purity" | "co
 
 // Figura de diferenca com a faixa δ e uma unica frase de poder; sem chips por rede.
 function Networks({ g, meta, state, figures }: { g: Galaxies; meta: Meta; state: UiState; figures: Figures }) {
+  const L = useLabels().galaxiesLabels;
+  const netColumns: readonly DataColumn[] = [
+    { key: "net", label: L.colNet },
+    { key: "diff", label: L.colDiff, numeric: true },
+    { key: "ci", label: L.colCi },
+    { key: "delta", label: L.colDelta, numeric: true },
+    { key: "verdict", label: L.colVerdict },
+  ];
   const nets = Object.values(g.networks).flatMap((n) => (n ? [n] : []));
   const rows = nets.map((n) => ({
     net: n.label,
@@ -102,7 +95,9 @@ function Networks({ g, meta, state, figures }: { g: Galaxies; meta: Meta; state:
 }
 
 function Body({ props, state }: { props: Props; state: UiState }) {
+  const L = useLabels().galaxiesLabels;
   const { meta, galaxies: g, figures } = props;
+  const { chartLabels } = useLabels();
   const purity = priorRows(meta, g, state, "purity");
   const completeness = priorRows(meta, g, state, "completeness");
   return (
@@ -171,6 +166,14 @@ function Body({ props, state }: { props: Props; state: UiState }) {
 }
 
 function Technical({ g }: { g: Galaxies }) {
+  const L = useLabels().galaxiesLabels;
+  const columns: readonly DataColumn[] = [
+    { key: "label", label: L.colBand },
+    { key: "n", label: L.colObjects, numeric: true },
+    { key: "errors", label: L.colErrors, numeric: true },
+    { key: "rate", label: L.colRate, numeric: true },
+    { key: "ci", label: L.colRateCi },
+  ];
   const { by_g: byG, by_z: byZ, missing_note: missing } = g.technical;
   return (
     <Panel id="gal-tech" title={L.techTitle} subtitle={missing}>

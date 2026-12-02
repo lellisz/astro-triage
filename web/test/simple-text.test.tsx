@@ -18,7 +18,7 @@ import { loadPage } from "@/lib/data";
 
 const nav = vi.hoisted(() => ({ search: "", path: "/" }));
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(nav.search),
+  useSearchParams: () => new URLSearchParams([...new URLSearchParams(nav.search), ["lang", "pt"]]), // visao PT
   usePathname: () => nav.path,
   useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
 }));

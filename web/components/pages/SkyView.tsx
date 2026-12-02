@@ -7,39 +7,39 @@ import { Panel } from "@/components/kit/Panel";
 import { DataTable, type DataColumn } from "@/components/kit/DataTable";
 import { MapLegend } from "@/components/sky/MapLegend";
 import { MollweideMap, isSaturated, type MapMode } from "@/components/sky/MollweideMap";
-import { methodLabels, skyLabels as L, skyMapLabels, skyMapLabelsSimple } from "@/content/labels";
 import type { Meta, Sky } from "@/lib/schema";
-import { ptCiLabel, ptInt } from "@/lib/fmt";
+import { useFmt, useLabels } from "@/lib/lang";
 import { readState } from "@/lib/ui-state";
 import skyStyles from "./sky.module.css";
 import styles from "./page.module.css";
 
 type Props = { meta: Meta; sky: Sky };
 
-const topColumns: readonly DataColumn[] = [
-  { key: "position", label: L.colPosition },
-  { key: "n", label: L.colObjects, numeric: true },
-  { key: "errors", label: L.colErrors, numeric: true },
-  { key: "rate", label: L.colRate, numeric: true },
-  { key: "ci", label: `${ptCiLabel()} ${L.colRateCiMethod}` },
-];
-
-const bandColumns: readonly DataColumn[] = [
-  { key: "band", label: L.colBand },
-  { key: "pixels", label: L.colPixels, numeric: true },
-  { key: "n", label: L.colObjects, numeric: true },
-  { key: "errors", label: L.colErrors, numeric: true },
-  { key: "rate", label: L.colRate, numeric: true },
-  { key: "ci", label: `${ptCiLabel()} ${L.colRateCiMethod}` },
-  { key: "status", label: L.colStatus },
-];
-
-const MODES: readonly { mode: MapMode; label: string }[] = [
-  { mode: "rate", label: L.modeRateBtn },
-  { mode: "count", label: L.modeCountBtn },
-];
-
 function Body({ props, tech }: { props: Props; tech: boolean }) {
+  const { methodLabels, skyLabels: L, skyMapLabels, skyMapLabelsSimple } = useLabels();
+  const { ptCiLabel, ptInt } = useFmt();
+  const topColumns: readonly DataColumn[] = [
+    { key: "position", label: L.colPosition },
+    { key: "n", label: L.colObjects, numeric: true },
+    { key: "errors", label: L.colErrors, numeric: true },
+    { key: "rate", label: L.colRate, numeric: true },
+    { key: "ci", label: `${ptCiLabel()} ${L.colRateCiMethod}` },
+  ];
+
+  const bandColumns: readonly DataColumn[] = [
+    { key: "band", label: L.colBand },
+    { key: "pixels", label: L.colPixels, numeric: true },
+    { key: "n", label: L.colObjects, numeric: true },
+    { key: "errors", label: L.colErrors, numeric: true },
+    { key: "rate", label: L.colRate, numeric: true },
+    { key: "ci", label: `${ptCiLabel()} ${L.colRateCiMethod}` },
+    { key: "status", label: L.colStatus },
+  ];
+
+  const MODES: readonly { mode: MapMode; label: string }[] = [
+    { mode: "rate", label: L.modeRateBtn },
+    { mode: "count", label: L.modeCountBtn },
+  ];
   const { cards, texts, regions, graticule, color_cap: colorCap, bands, top_regions: top } = props.sky;
   const [mode, setMode] = useState<MapMode>("rate");
   const [hide, setHide] = useState(false);

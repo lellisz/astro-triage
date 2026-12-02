@@ -1,5 +1,5 @@
 import { NA } from "@/components/kit/NA";
-import { kitLabels } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import type { Graficos } from "@/lib/schema";
 import styles from "./graficos.module.css";
 
@@ -15,6 +15,7 @@ type ConfusionMatrixProps = {
 
 // Todo texto com digito vem pronto do JSON (share.text, n.text); o componente so monta a tabela.
 export function ConfusionMatrix({ id, caption, confusion, trueLabel, predLabel, nPrefix, belowFloorReason }: ConfusionMatrixProps) {
+  const kitLabels = useLabels().kitLabels;
   const { classes, rows } = confusion;
   const labelOf = (cls: string): string => classes.find((c) => c.cls === cls)?.label ?? cls;
 

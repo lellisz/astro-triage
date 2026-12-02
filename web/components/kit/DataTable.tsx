@@ -1,5 +1,5 @@
 import { Fragment, useId } from "react";
-import { kitLabels } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import styles from "./kit.module.css";
 
 // secondary: no layout empilhado, a coluna vem depois das outras.
@@ -21,6 +21,7 @@ type DataTableProps = {
 const isLines = (value: DataCell): value is readonly string[] => Array.isArray(value);
 
 function Cell({ value }: { value: DataCell | undefined }) {
+  const kitLabels = useLabels().kitLabels;
   if (value === undefined || typeof value === "string") return value ?? null;
   if (isLines(value)) {
     return value.map((line, i) => (
@@ -38,6 +39,7 @@ function Cell({ value }: { value: DataCell | undefined }) {
 }
 
 export function DataTable({ caption, columns, rows, labelledBy, stacked }: DataTableProps) {
+  const kitLabels = useLabels().kitLabels;
   const captionId = useId();
   // Mudar o display da tabela empilhada pode apagar a semantica nativa em alguns navegadores:
   // os papeis explicitos a repoem.

@@ -16,7 +16,7 @@ import type { Meta, Sky } from "@/lib/schema";
 
 const nav = vi.hoisted(() => ({ search: "" }));
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(nav.search),
+  useSearchParams: () => new URLSearchParams([...new URLSearchParams(nav.search), ["lang", "pt"]]), // visao PT
   usePathname: () => "/ceu/",
   useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
 }));
@@ -39,6 +39,8 @@ vi.mock("react", async (orig) => {
       return [h.slots[at], set];
     },
     useId: () => (h.on ? "tid" : real.useId()),
+    // Fora do React (expand) o contexto vale o padrao.
+    useContext: (c: { _currentValue: unknown }) => (h.on ? c._currentValue : real.useContext(c as never)),
   };
 });
 
@@ -69,6 +71,14 @@ function expand(node: ReactNode): ReactNode {
   const el = node as El;
   if (el.type === Fragment || el.type === Suspense) {
     return createElement(Fragment, { key: el.key }, expand(el.props.children as ReactNode));
+  }
+  const ctx = el.type as unknown as { $$typeof?: symbol; _currentValue: unknown };
+  if (typeof el.type === "object" && ctx.$$typeof === Symbol.for("react.context")) {
+    const previous = ctx._currentValue;
+    ctx._currentValue = el.props.value;
+    const inner = expand(el.props.children as ReactNode);
+    ctx._currentValue = previous;
+    return inner;
   }
   if (typeof el.type === "function") {
     return expand((el.type as (p: unknown) => ReactNode)(el.props));

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { kitLabels } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import styles from "./kit.module.css";
 
 type DetailsProps = {
@@ -11,10 +11,11 @@ type DetailsProps = {
 };
 
 // <details>/<summary> nativo: abre e fecha por teclado (Enter/Espaco) sem JS.
-export function Details({ summary = kitLabels.details, className, id, open, children }: DetailsProps) {
+export function Details({ summary, className, id, open, children }: DetailsProps) {
+  const { kitLabels } = useLabels();
   return (
     <details className={className ? `${styles.details} ${className}` : styles.details} id={id} open={open}>
-      <summary className={styles.detailsSummary}>{summary}</summary>
+      <summary className={styles.detailsSummary}>{summary ?? kitLabels.details}</summary>
       <div className={styles.detailsBody}>{children}</div>
     </details>
   );

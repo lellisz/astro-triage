@@ -162,10 +162,12 @@ function sealCandidates(): string[] {
   const metas = [
     path.join(WEB, "test", "fixtures", "fixture_v0", "meta.json"),
     path.join(WEB, "data", "full_v0", "meta.json"),
+    path.join(WEB, "test", "fixtures", "fixture_v0", "en", "meta.json"),
+    path.join(WEB, "data", "full_v0", "en", "meta.json"),
   ];
   const rel = process.env.ASTRO_RELEASE;
   const root = process.env.ASTRO_WEB_DATA;
-  if (rel && root) metas.unshift(path.join(root, rel, "meta.json"));
+  if (rel && root) metas.unshift(path.join(root, rel, "meta.json"), path.join(root, rel, "en", "meta.json"));
   const seals: string[] = [];
   for (const p of metas) {
     if (!fs.existsSync(p)) continue;
@@ -194,11 +196,12 @@ describe("saida estatica (web/out)", () => {
   const escape = (s: string) => s.replace(/&/g, "&amp;");
 
   for (const [file, , name] of PAGES) {
-    it(`${file}: lang pt-BR, selo, links do menu, sem CDN de fontes`, () => {
+    it(`${file}: lang en, botao de idioma, selo, links do menu, sem CDN de fontes`, () => {
       const p = path.join(OUT, file);
       expect(fs.existsSync(p), p).toBe(true);
       const html = fs.readFileSync(p, "utf8");
-      expect(html, name).toMatch(/<html[^>]*\blang="pt-BR"/);
+      expect(html, name).toMatch(/<html[^>]*\blang="en"/);
+      expect(html, name).toMatch(/<button[^>]*aria-label="Switch to Portuguese"[^>]*>PT<\/button>/);
       const seals = sealCandidates();
       expect(seals.length).toBeGreaterThan(0);
       expect(seals.some((s) => html.includes(s) || html.includes(escape(s))), `selo ausente; esperado um de ${JSON.stringify(seals)}`).toBe(true);

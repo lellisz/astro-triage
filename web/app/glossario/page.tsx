@@ -1,13 +1,16 @@
 import { PageHeader } from "@/components/shell/PageHeader";
-import { methodLabels as text, pages } from "@/content/labels";
+import { labelsFor } from "@/content";
 import { loadPage } from "@/lib/data";
+import { Bilingual } from "@/lib/lang";
+import type { Lang } from "@/lib/ui-state";
 import styles from "@/components/pages/method.module.css";
 
 // Página própria do glossário, para quem não conhece as siglas. Os termos vêm do mesmo
 // export da página Método (method.glossary), então as duas listas nunca divergem.
-export default function GlossaryPage() {
-  const meta = loadPage("meta");
-  const method = loadPage("method");
+function screen(lang: Lang) {
+  const meta = loadPage("meta", lang);
+  const method = loadPage("method", lang);
+  const { methodLabels: text, pages } = labelsFor(lang);
   const labels = pages.glossary;
 
   return (
@@ -31,6 +34,10 @@ export default function GlossaryPage() {
       </section>
     </div>
   );
+}
+
+export default function GlossaryPage() {
+  return <Bilingual en={screen("en")} pt={screen("pt")} />;
 }
 
 function slug(term: string): string {

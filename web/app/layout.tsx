@@ -26,10 +26,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const meta = loadPage("meta");
+  const metaEn = loadPage("meta", "en");
   return (
-    <html lang="pt-BR" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
-        <Shell meta={meta}>{children}</Shell>
+        <Shell meta={meta} metaEn={metaEn}>{children}</Shell>
       </body>
     </html>
   );

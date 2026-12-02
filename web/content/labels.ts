@@ -405,3 +405,9 @@ export const chartLabels = {
   partialTag: "parcial",
   selectedGlyph: "▸",
 };
+
+// Botao de idioma: o texto e a sigla do outro idioma.
+export const languageLabels = {
+  other: "EN",
+  switchTo: "Mudar para inglês",
+};

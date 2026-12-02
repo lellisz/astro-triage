@@ -2,7 +2,9 @@
 
 import type { CSSProperties } from "react";
 import type { SkyRegion } from "@/lib/schema";
-import { ptInt, ptPct } from "@/lib/fmt";
+import { formatters } from "@/lib/fmt";
+import { useLang } from "@/lib/lang";
+import type { Lang } from "@/lib/ui-state";
 import type { SkyMapLabels } from "@/content/labels";
 import styles from "./sky.module.css";
 
@@ -18,7 +20,9 @@ export function regionDescription(
   region: SkyRegion,
   bandLabel: string,
   labels: SkyMapLabels,
+  lang: Lang = "pt",
 ): string {
+  const { ptInt, ptPct } = formatters(lang);
   const errors = region.errors === null ? labels.notAvailable : ptInt(region.errors);
   const rate =
     region.below_floor || region.rate === null
@@ -29,6 +33,7 @@ export function regionDescription(
 }
 
 export function RegionTooltip({ region, bandLabel, labels, leftPct, topPct }: RegionTooltipProps) {
+  const { ptInt, ptPct } = formatters(useLang());
   const rate =
     region.below_floor || region.rate === null
       ? `${labels.notAvailable} (${labels.belowFloor})`

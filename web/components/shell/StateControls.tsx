@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { acessibilidade, chartsHref, compareHref, controls, glossaryHref, skyHref } from "@/content/labels";
+import { chartsHref, compareHref, glossaryHref, skyHref } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import type { Meta, Prior, Rule } from "@/lib/schema";
 import { readState, withState, type UiState } from "@/lib/ui-state";
 import styles from "./StateControls.module.css";
@@ -34,6 +35,7 @@ function Controls({
   hideRuleAndPrior: boolean;
   onChange?: (next: UiState) => void;
 }) {
+  const { controls } = useLabels();
   const disabled = onChange === undefined;
   const rules = Object.keys(meta.rule_labels) as Rule[];
   const priors = priorsFor(meta, state.rule);
@@ -119,6 +121,7 @@ function ControlsWithState({ meta, hideRuleAndPrior }: Props) {
 
 export function StateControls({ meta, hideRuleAndPrior }: Props) {
   const pathname = usePathname();
+  const { acessibilidade, controls } = useLabels();
   // Comparacao nao usa regra e prior (como no Streamlit), e a barra inteira sai:
   // o modo tecnico dela e alcancado pelo link "Ver detalhes tecnicos" do modo simples.
   if (trimSlash(pathname) === trimSlash(compareHref)) return null;
@@ -140,17 +143,18 @@ export function StateControls({ meta, hideRuleAndPrior }: Props) {
   );
 }
 
-function chipLabel(meta: Meta, state: UiState): string {
+function chipLabel(meta: Meta, state: UiState, techShort: string): string {
   const found = meta.states.find((s) => s.rule === state.rule && s.prior === state.prior);
   const base = found?.label ?? "";
-  return state.tech ? `${base} · ${controls.techShort}` : base;
+  return state.tech ? `${base} · ${techShort}` : base;
 }
 
 // Modo simples (D-06): o rotulo do estado nomeia o prior (P1-P3), entao o chip some.
 function Chip({ meta, state }: { meta: Meta; state: UiState }) {
+  const { controls } = useLabels();
   return state.tech ? (
     <span className={styles.chip} aria-label={controls.currentState}>
-      {chipLabel(meta, state)}
+      {chipLabel(meta, state, controls.techShort)}
     </span>
   ) : null;
 }

@@ -1,4 +1,4 @@
-import { ptInt, ptPct } from "@/lib/fmt";
+import { useFmt } from "@/lib/lang";
 import kit from "@/components/kit/kit.module.css";
 import styles from "./charts.module.css";
 
@@ -29,6 +29,7 @@ function Bar({ value, max, className }: { value: number; max: number; className:
 }
 
 export function ConfidenceTable({ id, caption, bins, bandLabel, rightLabel, wrongLabel }: ConfidenceTableProps) {
+  const { ptInt, ptPct } = useFmt();
   const maxRight = Math.max(0, ...bins.map((b) => b.n_right));
   const maxWrong = Math.max(0, ...bins.map((b) => b.n_wrong));
   return (

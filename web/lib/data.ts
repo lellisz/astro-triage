@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { SCHEMA_VERSION, type PageData, type PageKey } from "./schema";
+import type { Lang } from "./ui-state";
 
 // Mesmo padrao de RELEASE_NAME em web_export/__main__.py e web_export/figures/__init__.py.
 // O primeiro caractere alfanumerico e a falta de separador impedem "..", "." e "a/b".
@@ -27,9 +28,10 @@ function dataDir(rel: string): string {
   return root ? path.join(root, rel) : path.join(process.cwd(), "data", rel);
 }
 
-export function loadPage<K extends PageKey>(page: K): PageData[K] {
+// A versao em ingles fica em <release>/en/, com os mesmos arquivos.
+export function loadPage<K extends PageKey>(page: K, lang: Lang = "pt"): PageData[K] {
   const rel = release();
-  const file = path.join(dataDir(rel), `${page}.json`);
+  const file = path.join(dataDir(rel), lang === "en" ? "en" : "", `${page}.json`);
 
   let raw: string;
   try {

@@ -5,7 +5,9 @@ import { DataTable, type DataColumn } from "@/components/kit/DataTable";
 import { Details } from "@/components/kit/Details";
 import { Kpi } from "@/components/kit/Kpi";
 import kitStyles from "@/components/kit/kit.module.css";
-import { chartsHref, overviewLabels as L } from "@/content/labels";
+import { chartsHref } from "@/content/labels";
+import { useLabels, useLang } from "@/lib/lang";
+import { langHref } from "@/lib/ui-state";
 import { gainFigureId } from "@/lib/figure-ids";
 import type { Figures } from "@/lib/figures";
 import type { Cls, Num, Overview } from "@/lib/schema";
@@ -13,19 +15,6 @@ import overviewStyles from "./overview.module.css";
 import styles from "./page.module.css";
 
 const CLASS_ORDER: readonly Cls[] = ["STAR", "GALAXY", "QSO"];
-
-const errorColumns: readonly DataColumn[] = [
-  { key: "true", label: L.colTrue },
-  { key: "pred", label: L.colPred },
-  { key: "n", label: L.colN, numeric: true },
-  { key: "share", label: L.colShare, numeric: true },
-];
-
-const f1Columns: readonly DataColumn[] = [
-  { key: "model", label: L.colModel },
-  { key: "score", label: L.colScore, numeric: true },
-  { key: "ci", label: L.colCi },
-];
 
 function Facts({ items }: { items: [string, Num][] }) {
   return (
@@ -48,6 +37,20 @@ type Props = {
 };
 
 export function OverviewTechnical({ technical, figures, purities, protocol }: Props) {
+  const { overviewLabels: L } = useLabels();
+  const lang = useLang();
+  const errorColumns: readonly DataColumn[] = [
+    { key: "true", label: L.colTrue },
+    { key: "pred", label: L.colPred },
+    { key: "n", label: L.colN, numeric: true },
+    { key: "share", label: L.colShare, numeric: true },
+  ];
+
+  const f1Columns: readonly DataColumn[] = [
+    { key: "model", label: L.colModel },
+    { key: "score", label: L.colScore, numeric: true },
+    { key: "ci", label: L.colCi },
+  ];
   const { data_box: box, error_directions: directions, triage, dsc, models, confidence_hist: hist } = technical;
   const boxItems: [string, Num][] = [
     [L.nPairs, box.n_pairs],
@@ -167,7 +170,7 @@ export function OverviewTechnical({ technical, figures, purities, protocol }: Pr
         <div className={overviewStyles.techBlock}>
           <h3>{L.calibrationTitle}</h3>
           <p>
-            <Link href={chartsHref}>{L.calibrationLink}</Link>
+            <Link href={langHref(chartsHref, lang)}>{L.calibrationLink}</Link>
           </p>
           {models.map((m) => (
             <p key={m.model} className={overviewStyles.note}>

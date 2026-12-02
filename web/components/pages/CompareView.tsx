@@ -8,7 +8,8 @@ import { DataTable, type DataColumn } from "@/components/kit/DataTable";
 import { Details } from "@/components/kit/Details";
 import { Panel } from "@/components/kit/Panel";
 import { Tabs, type TabItem } from "@/components/kit/Tabs";
-import { compareHref, compareLabels as L, overviewLabels } from "@/content/labels";
+import { compareHref } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import { decisionFigureId } from "@/lib/figure-ids";
 import type { Figures } from "@/lib/figures";
 import type { Compare, Meta } from "@/lib/schema";
@@ -20,21 +21,6 @@ import styles from "./page.module.css";
 type Ok = Extract<Compare, { status: "ok" }>;
 type Unavailable = Exclude<Compare, { status: "ok" }>;
 
-const verdictColumns: readonly DataColumn[] = [
-  { key: "cls", label: L.colClass },
-  { key: "net", label: L.colNet },
-  { key: "word", label: L.colVerdict },
-  { key: "diff", label: L.colDiff, numeric: true },
-];
-
-const descriptiveColumns: readonly DataColumn[] = [
-  { key: "pair", label: L.colPair },
-  { key: "role", label: L.colRole, secondary: true },
-  { key: "cls", label: L.colClass },
-  { key: "diff", label: L.colDiff, numeric: true },
-  { key: "ci", label: L.colCi, secondary: true },
-];
-
 function Scroller({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className={cmp.scroll} role="region" aria-label={label} tabIndex={0}>
@@ -44,6 +30,7 @@ function Scroller({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Models({ c, tech, purityName }: { c: Ok; tech: boolean; purityName: string }) {
+  const L = useLabels().compareLabels;
   const ordered = [...c.purity].sort((a, b) => Number(b.reference) - Number(a.reference));
   return (
     <Panel id="cmp-models" title={L.modelsTitle} subtitle={L.modelsSub(purityName)}>
@@ -80,6 +67,13 @@ function gridClasses(c: Ok): { cls: string; label: string }[] {
 }
 
 function Verdicts({ c }: { c: Ok }) {
+  const L = useLabels().compareLabels;
+  const verdictColumns: readonly DataColumn[] = [
+    { key: "cls", label: L.colClass },
+    { key: "net", label: L.colNet },
+    { key: "word", label: L.colVerdict },
+    { key: "diff", label: L.colDiff, numeric: true },
+  ];
   return (
     <>
       <h3 className={cmp.subTitle}>{L.pairs}</h3>
@@ -106,6 +100,7 @@ function Verdicts({ c }: { c: Ok }) {
 }
 
 function Purity({ c, figures, name }: { c: Ok; figures: Figures; name: string }) {
+  const L = useLabels().compareLabels;
   return (
     <>
       <h3 className={cmp.subTitle}>{name}</h3>
@@ -128,6 +123,14 @@ function Purity({ c, figures, name }: { c: Ok; figures: Figures; name: string })
 }
 
 function Diffs({ c, figures }: { c: Ok; figures: Figures }) {
+  const L = useLabels().compareLabels;
+  const descriptiveColumns: readonly DataColumn[] = [
+    { key: "pair", label: L.colPair },
+    { key: "role", label: L.colRole, secondary: true },
+    { key: "cls", label: L.colClass },
+    { key: "diff", label: L.colDiff, numeric: true },
+    { key: "ci", label: L.colCi, secondary: true },
+  ];
   return (
     <>
       <h3 className={cmp.subTitle}>{L.diffsTitle}</h3>
@@ -158,6 +161,7 @@ function Diffs({ c, figures }: { c: Ok; figures: Figures }) {
 }
 
 function Notes({ c }: { c: Ok }) {
+  const L = useLabels().compareLabels;
   return (
     <>
       <h3 className={cmp.subTitle}>{L.methodTitle}</h3>
@@ -199,6 +203,8 @@ function Available({
   simpleHref: string;
   purityName: string;
 }) {
+  const L = useLabels().compareLabels;
+  const { overviewLabels } = useLabels();
   // "regra" e liberada no modo simples (D-06, opcao a): a faixa aparece nos dois modos.
   const strip = <p className={cmp.strip}>{c.result_text}</p>;
   const tabs: TabItem[] = [
@@ -251,6 +257,7 @@ function Available({
 }
 
 function Missing({ c }: { c: Unavailable }) {
+  const L = useLabels().compareLabels;
   return (
     <Panel id="cmp-unavailable" title={L.unavailable}>
       <p className={styles.muted}>{L.unavailableHint}</p>

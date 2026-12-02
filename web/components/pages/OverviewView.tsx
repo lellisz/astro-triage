@@ -10,7 +10,7 @@ import { Kpi } from "@/components/kit/Kpi";
 import { Panel } from "@/components/kit/Panel";
 import { SkyThumb } from "@/components/sky/SkyThumb";
 import { OverviewTechnical } from "./OverviewTechnical";
-import { chartLabels, overviewLabels as L, routes } from "@/content/labels";
+import { useLabels } from "@/lib/lang";
 import type { Figures } from "@/lib/figures";
 import type { Meta, Overview, OverviewHeadline, Sky, WhyPurity } from "@/lib/schema";
 import { readState, withState, type UiState } from "@/lib/ui-state";
@@ -29,11 +29,6 @@ type Props = {
   sky?: Sky;
   figures: Figures;
 };
-
-const numbersColumns = [
-  { key: "label", label: L.numbersLabel },
-  { key: "value", label: L.numbersValue, numeric: true },
-] as const;
 
 // Card de destaque: pergunta, resposta e o paragrafo dos vereditos; o resto fica em "Ver detalhes".
 function Headline({ h, state }: { h: OverviewHeadline; state: UiState }) {
@@ -67,6 +62,11 @@ function Headline({ h, state }: { h: OverviewHeadline; state: UiState }) {
 
 function Body({ props, state }: { props: Props; state: UiState }) {
   const { meta, headline, whyPurity, purities, protocol, rows, accuracyNote, technical, sky, figures } = props;
+  const { chartLabels, overviewLabels: L, routes } = useLabels();
+  const numbersColumns = [
+    { key: "label", label: L.numbersLabel },
+    { key: "value", label: L.numbersValue, numeric: true },
+  ] as const;
   const row = rows.find((r) => r.rule === state.rule && r.prior === state.prior);
   const partialRow = rows.find((r) => r.partial && r.partial_notice);
   // The static figures draw every row alike; name the chosen one with the same label as the SVG.

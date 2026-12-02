@@ -3,8 +3,11 @@ import { Fragment } from "react";
 import { Kpi } from "@/components/kit/Kpi";
 import { MethodView, SimpleNotice, TechOnly } from "@/components/pages/MethodView";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { glossaryHref, methodLabels as text, pages } from "@/content/labels";
+import { labelsFor, type Labels } from "@/content";
+import { glossaryHref } from "@/content/labels";
 import { loadPage } from "@/lib/data";
+import { Bilingual } from "@/lib/lang";
+import { langHref, type Lang } from "@/lib/ui-state";
 import type { Cls, Method, Num } from "@/lib/schema";
 import styles from "@/components/pages/method.module.css";
 
@@ -28,18 +31,21 @@ function isHttps(url: string): boolean {
   }
 }
 
-const shown = (n: Num): string => (n.value === null ? text.notAvailable : n.text);
+type Text = Labels["methodLabels"];
+
+const shown = (n: Num, text: Text): string => (n.value === null ? text.notAvailable : n.text);
 
 // Fatos sem IC nem n proprio: a procedencia e o tipo do fato (contagem ou parametro).
 const SIMPLE_FACT_KEYS: ReadonlyArray<(typeof FACT_KEYS)[number]> = ["n_test", "n_pixels"];
 
-function factSub(key: (typeof FACT_KEYS)[number]): string {
+function factSub(key: (typeof FACT_KEYS)[number], text: Text): string {
   return SIMPLE_FACT_KEYS.includes(key) ? text.factCount : text.factFixed;
 }
 
-export default function MethodPage() {
-  const meta = loadPage("meta");
-  const method = loadPage("method");
+function screen(lang: Lang) {
+  const meta = loadPage("meta", lang);
+  const method = loadPage("method", lang);
+  const { methodLabels: text, pages } = labelsFor(lang);
   const labels = pages.method;
   const links = method.links.filter((link) => isHttps(link.url));
 
@@ -69,7 +75,7 @@ export default function MethodPage() {
         <div className={styles.kpis}>
           {FACT_KEYS.map((key) => {
             const kpi = (
-              <Kpi label={text.facts[key]} text={shown(method.facts[key])} sub={factSub(key)} compact />
+              <Kpi label={text.facts[key]} text={shown(method.facts[key], text)} sub={factSub(key, text)} compact />
             );
             // Modo simples: so as contagens; os parametros fixos (prior, piso, bootstrap) sao tecnicos.
             return SIMPLE_FACT_KEYS.includes(key) ? (
@@ -92,8 +98,8 @@ export default function MethodPage() {
             <Kpi
               key={cls}
               label={text.classes[cls]}
-              text={shown(method.mix[cls])}
-              sub={`${text.facts.n_test}: ${shown(method.facts.n_test)}`}
+              text={shown(method.mix[cls], text)}
+              sub={`${text.facts.n_test}: ${shown(method.facts.n_test, text)}`}
             />
           ))}
         </div>
@@ -131,7 +137,7 @@ export default function MethodPage() {
           {text.glossary}
         </h2>
         <p>
-          {text.glossaryLead} <Link href={glossaryHref}>{text.glossaryLink}</Link>.
+          {text.glossaryLead} <Link href={langHref(glossaryHref, lang)}>{text.glossaryLink}</Link>.
         </p>
       </section>
 
@@ -170,4 +176,8 @@ export default function MethodPage() {
       </TechOnly>
     </div>
   );
+}
+
+export default function MethodPage() {
+  return <Bilingual en={screen("en")} pt={screen("pt")} />;
 }
