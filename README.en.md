@@ -21,8 +21,10 @@ A portfolio project, with no commercial use.
 > That is why this README contains no metrics. The values live on the [website](https://astro-triage.vercel.app), always marked
 > with the PROVISÓRIO (PROVISIONAL) badge.
 
-The website interface is in Portuguese. Page names and UI labels are quoted as they appear,
-with an English translation in parentheses on first mention.
+The website opens in Portuguese; the **EN** button at the top, or
+[`?lang=en`](https://astro-triage.vercel.app/?lang=en), switches it to English. The video and the
+screenshots below show the Portuguese interface, so page names and UI labels are quoted as they
+appear there, with an English translation in parentheses on first mention.
 
 ## Video (30 s)
 
@@ -84,8 +86,8 @@ comparison against it partly circular (ADR 0002).
 ## The website
 
 A static Next.js site (`web/`), fed by JSON and SVG figures (matplotlib) that the Python exporter
-`astro_triage.web_export` generates from the local data. The site shows aggregates only, never
-per-object data ([ADR 0008](docs/adr/0008-web-frontend-nextjs-static-json.md)).
+`astro_triage.web_export` generates from the local data, in Portuguese and, under `en/`, in
+English. The site shows aggregates only, never per-object data ([ADR 0008](docs/adr/0008-web-frontend-nextjs-static-json.md)).
 
 Address: https://astro-triage.vercel.app
 
@@ -110,13 +112,14 @@ skipped):
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements-dl.txt
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\python.exe -m ruff check .
 ```
 
-Some of the deep-learning comparison tests depend on `torch`, which is not in
-`requirements.txt`: without it, they fail. CI installs `requirements-dl.txt` (which includes the
-CPU build of `torch`); see `.github/workflows/ci.yml`.
+The second install brings `torch`, which is not in `requirements.txt`: without it, some of the
+deep-learning comparison tests fail. On Linux, CI uses the CPU build of `torch`; see
+`.github/workflows/ci.yml`.
 
 Site, in `web\`. The tests read the build made from the synthetic fixture, so produce that build
 first:
@@ -129,6 +132,13 @@ npm run typecheck
 $env:ASTRO_RELEASE = "fixture_v0"; $env:ASTRO_WEB_DATA = "test/fixtures"
 npm run build
 npm test
+```
+
+To open that build in a browser (synthetic data, not the project's results), still in `web\`,
+then visit http://127.0.0.1:8000:
+
+```powershell
+..\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1 --directory out
 ```
 
 Do not run pytest and the site build at the same time.

@@ -7,7 +7,8 @@ espectroscópicos do **SDSS**, e um site que mostra os resultados.
 
 ## Site: [astro-triage.vercel.app](https://astro-triage.vercel.app)
 
-Projeto de portfólio, sem uso comercial.
+Projeto de portfólio, sem uso comercial. O site abre em português; o botão **EN** no topo, ou
+[`?lang=en`](https://astro-triage.vercel.app/?lang=en), mostra a versão em inglês.
 
 > **Todo número deste projeto é PROVISÓRIO.** Os motivos:
 > 1. várias células ficam abaixo do piso de relato (poucos objetos para uma taxa confiável) e
@@ -80,8 +81,8 @@ o que torna a comparação com ele parcialmente circular (ADR 0002).
 ## O site
 
 Site estático em Next.js (`web/`), alimentado por JSON e figuras SVG (matplotlib) que o exportador
-Python `astro_triage.web_export` gera a partir dos dados locais. O site só mostra agregados, nunca
-dado por objeto ([ADR 0008](docs/adr/0008-web-frontend-nextjs-static-json.md)).
+Python `astro_triage.web_export` gera a partir dos dados locais, em português e, na subpasta `en/`,
+em inglês. O site só mostra agregados, nunca dado por objeto ([ADR 0008](docs/adr/0008-web-frontend-nextjs-static-json.md)).
 
 Endereço: https://astro-triage.vercel.app
 
@@ -104,13 +105,14 @@ Python, na raiz (os testes não precisam da pasta de dados; os que dependem dela
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements-dl.txt
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\python.exe -m ruff check .
 ```
 
-Alguns testes da comparação com deep learning dependem do `torch`, que não está em
-`requirements.txt`: sem ele, eles falham. O CI instala `requirements-dl.txt` (que inclui o
-`torch` de CPU); veja `.github/workflows/ci.yml`.
+A segunda instalação traz o `torch`, que não está em `requirements.txt`: sem ele, alguns testes da
+comparação com deep learning falham. No Linux, o CI usa o `torch` de CPU; veja
+`.github/workflows/ci.yml`.
 
 Site, em `web\`. Os testes leem o build feito com a fixture sintética, então gere esse build antes:
 
@@ -122,6 +124,13 @@ npm run typecheck
 $env:ASTRO_RELEASE = "fixture_v0"; $env:ASTRO_WEB_DATA = "test/fixtures"
 npm run build
 npm test
+```
+
+Para abrir esse build no navegador (dados sintéticos, não os resultados do projeto), ainda em
+`web\`, e depois acessar http://127.0.0.1:8000:
+
+```powershell
+..\.venv\Scripts\python.exe -m http.server 8000 --bind 127.0.0.1 --directory out
 ```
 
 Não rode o pytest e o build do site ao mesmo tempo.
