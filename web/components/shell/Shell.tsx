@@ -52,7 +52,7 @@ function InLang({ lang, meta, metaEn = meta, ...rest }: Props & { lang: Lang }) 
 
 function FromUrl(props: Props) {
   const lang = langOf(useSearchParams());
-  // O <html> sai do build em ingles; o idioma da URL so e conhecido no navegador.
+  // O <html> sai do build em portugues; o idioma da URL so e conhecido no navegador.
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[lang];
   }, [lang]);
@@ -61,7 +61,7 @@ function FromUrl(props: Props) {
 
 export function Shell(props: Props) {
   return (
-    <Suspense fallback={<InLang lang="en" {...props} />}>
+    <Suspense fallback={<InLang lang="pt" {...props} />}>
       <FromUrl {...props} />
     </Suspense>
   );

@@ -17,7 +17,7 @@ import { MollweideMapBase } from "./fixtures/legacy/MollweideMap.base";
 import { FIGS } from "./fixture-figures";
 
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams("lang=pt"), // visao PT
+  useSearchParams: () => new URLSearchParams(""),
   usePathname: () => "/",
   useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
 }));

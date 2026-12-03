@@ -8,7 +8,7 @@ import { labelsFor } from "@/content";
 import { formatters } from "./fmt";
 import { langOf, type Lang } from "./ui-state";
 
-// "pt" so para componente renderizado sozinho; no site todo componente esta sob um provider.
+// O padrao so vale para componente renderizado sozinho; no site todo componente esta sob um provider.
 const LangContext = createContext<Lang>("pt");
 
 export const LangProvider = LangContext.Provider;
@@ -25,7 +25,7 @@ function FromUrl({ en, pt }: Both) {
 
 export function Bilingual({ en, pt }: Both) {
   return (
-    <Suspense fallback={<LangProvider value="en">{en}</LangProvider>}>
+    <Suspense fallback={<LangProvider value="pt">{pt}</LangProvider>}>
       <FromUrl en={en} pt={pt} />
     </Suspense>
   );

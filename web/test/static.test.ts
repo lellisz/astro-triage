@@ -196,12 +196,14 @@ describe("saida estatica (web/out)", () => {
   const escape = (s: string) => s.replace(/&/g, "&amp;");
 
   for (const [file, , name] of PAGES) {
-    it(`${file}: lang en, botao de idioma, selo, links do menu, sem CDN de fontes`, () => {
+    it(`${file}: lang pt-BR, botao de idioma, selo, links do menu, sem CDN de fontes`, () => {
       const p = path.join(OUT, file);
       expect(fs.existsSync(p), p).toBe(true);
       const html = fs.readFileSync(p, "utf8");
-      expect(html, name).toMatch(/<html[^>]*\blang="en"/);
-      expect(html, name).toMatch(/<button[^>]*aria-label="Switch to Portuguese"[^>]*>PT<\/button>/);
+      expect(html, name).toMatch(/<html[^>]*\blang="pt-BR"/);
+      expect(html, name).toMatch(/<button[^>]*aria-label="Mudar para inglês"[^>]*>EN<\/button>/);
+      // fallback do Suspense no HTML exportado: menu em portugues
+      expect(html, name).toContain("Visão geral");
       const seals = sealCandidates();
       expect(seals.length).toBeGreaterThan(0);
       expect(seals.some((s) => html.includes(s) || html.includes(escape(s))), `selo ausente; esperado um de ${JSON.stringify(seals)}`).toBe(true);

@@ -30,7 +30,7 @@ import { FIGS } from "./fixture-figures";
 
 const nav = vi.hoisted(() => ({ search: "", path: "/" }));
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams([...new URLSearchParams(nav.search), ["lang", "pt"]]), // visao PT
+  useSearchParams: () => new URLSearchParams(nav.search),
   usePathname: () => nav.path,
   useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
 }));
@@ -1076,7 +1076,7 @@ describe("B10 Metodo, Glossario e Mapa sem repeticao", () => {
     expect(html).not.toContain("<dt");
     // Sem o next.config no vitest, o Link sai sem a barra final; o build (trailingSlash) a mantem.
     const href = glossaryHref.replace(/\/$/, "");
-    const link = html.match(new RegExp(`<a[^>]*href="${href}/?\\?lang=pt"[^>]*>([^<]+)</a>`));
+    const link = html.match(new RegExp(`<a[^>]*href="${href}/?"[^>]*>([^<]+)</a>`));
     expect(link, "link para o glossario").not.toBeNull();
     expect(link![1]).toBe(methodLabels.glossaryLink);
   });
@@ -1114,7 +1114,7 @@ describe("B10 Metodo, Glossario e Mapa sem repeticao", () => {
       expect(text).not.toContain(l.note);
     }
     const href = glossaryHref.replace(/\/$/, "");
-    expect(html).toMatch(new RegExp(`<a[^>]*href="${href}/?\\?lang=pt"[^>]*>${methodLabels.glossaryLink}</a>`));
+    expect(html).toMatch(new RegExp(`<a[^>]*href="${href}/?"[^>]*>${methodLabels.glossaryLink}</a>`));
     // controle: no tecnico tudo isso volta
     const tech = render("tecnico=1");
     for (const id of ["detalhes", "tres-limites", "fontes"]) expect(tech).toContain(`id="${id}"`);

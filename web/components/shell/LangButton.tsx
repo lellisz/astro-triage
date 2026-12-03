@@ -23,8 +23,8 @@ function FromUrl() {
 
   const toggle = () => {
     const query = new URLSearchParams(params.toString());
-    if (lang === "pt") query.delete("lang");
-    else query.set("lang", "pt");
+    if (lang === "en") query.delete("lang");
+    else query.set("lang", "en");
     const search = query.toString();
     router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
   };

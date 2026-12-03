@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/shell/Shell";
 import { loadPage } from "@/lib/data";
+import { HTML_LANG } from "@/lib/ui-state";
 import "./globals.css";
 
 const display = localFont({
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const meta = loadPage("meta");
   const metaEn = loadPage("meta", "en");
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang={HTML_LANG.pt} className={`${display.variable} ${sans.variable}`}>
       <body>
         <Shell meta={meta} metaEn={metaEn}>{children}</Shell>
       </body>

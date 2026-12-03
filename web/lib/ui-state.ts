@@ -2,17 +2,17 @@ import type { Meta, Prior, Rule } from "./schema";
 
 export type Lang = "en" | "pt";
 
-// lang so existe quando e "pt": ingles e o padrao e as URLs sem o parametro nao mudam.
-export type UiState = { rule: Rule; prior: Prior; tech: boolean; lang?: "pt" };
+// lang so existe quando e "en": portugues e o padrao e as URLs sem o parametro nao mudam.
+export type UiState = { rule: Rule; prior: Prior; tech: boolean; lang?: "en" };
 
 export const HTML_LANG: Record<Lang, string> = { en: "en", pt: "pt-BR" };
 
 export function langOf(params: URLSearchParams): Lang {
-  return params.get("lang") === "pt" ? "pt" : "en";
+  return params.get("lang") === "en" ? "en" : "pt";
 }
 
 export function langHref(href: string, lang: Lang): string {
-  return lang === "pt" ? `${href}?lang=pt` : href;
+  return lang === "en" ? `${href}?lang=en` : href;
 }
 
 export function readState(params: URLSearchParams, meta: Meta): UiState {
@@ -23,7 +23,7 @@ export function readState(params: URLSearchParams, meta: Meta): UiState {
     ? meta.states.find((s) => s.rule === params.get("regra") && s.prior === params.get("prior"))
     : undefined;
   const { rule, prior } = found ?? meta.default_state;
-  return langOf(params) === "pt" ? { rule, prior, tech, lang: "pt" } : { rule, prior, tech };
+  return langOf(params) === "en" ? { rule, prior, tech, lang: "en" } : { rule, prior, tech };
 }
 
 // release e apenas eco de leitura: readState nunca o le.
@@ -38,7 +38,7 @@ export function withState(href: string, s: UiState, release: string): string {
   query.set("prior", s.prior);
   query.set("tecnico", s.tech ? "1" : "0");
   query.set("release", release);
-  if (s.lang === "pt") query.set("lang", "pt");
+  if (s.lang === "en") query.set("lang", "en");
   else query.delete("lang");
   return `${base}?${query.toString()}${hash}`;
 }
